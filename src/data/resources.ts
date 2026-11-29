@@ -27,6 +27,8 @@ export const RESOURCES = {
   songs: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0 },
   deadwood: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0.01 },
   resin: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0 },
+  glow: { initial: 0, baseCap: 200, startsVisible: false, decayPerDay: 0 },
+  rings: { initial: 0, baseCap: 1000, startsVisible: false, decayPerDay: 0 },
 } as const satisfies Record<string, ResourceDef>;
 
 export type ResourceId = keyof typeof RESOURCES;

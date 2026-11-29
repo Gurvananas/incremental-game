@@ -2,6 +2,7 @@ import type { DiscoveryId } from './discoveries';
 import type { NicheAmounts, NicheId } from './niches';
 import type { PlantId } from './plants';
 import type { Amounts, ResourceId } from './resources';
+import type { Season } from './time';
 
 /**
  * Animals (the "kittens"). Each one lives in a niche the player assigns to it,
@@ -20,6 +21,10 @@ export const SPECIES_IDS = [
   'woodpecker',
   'squirrel',
   'jay',
+  'roeDeer',
+  'tawnyOwl',
+  'wolf',
+  'firefly',
 ] as const;
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
@@ -54,6 +59,12 @@ export interface SpeciesDef {
   readonly beetleShield: number;
   /** Free seedlings each individual plants per game day (forgotten caches). */
   readonly plantsPerDay: Readonly<Partial<Record<PlantId, number>>>;
+  /** Share of overgrazing each individual prevents (wolves keep grazers moving). */
+  readonly grazingShield: number;
+  /** Keeps clearings open by browsing the young shoots (roe deer). */
+  readonly keepsClearings: boolean;
+  /** Only produces in this season (fireflies glow in summer). */
+  readonly activeSeason: Season | null;
   readonly requires: readonly DiscoveryId[];
 }
 
@@ -70,6 +81,9 @@ const BASE = {
   makesNiches: {},
   beetleShield: 0,
   plantsPerDay: {},
+  grazingShield: 0,
+  keepsClearings: false,
+  activeSeason: null,
 } as const satisfies Omit<SpeciesDef, 'niche' | 'requires'>;
 
 export const SPECIES: Readonly<Record<SpeciesId, SpeciesDef>> = {
@@ -172,7 +186,54 @@ export const SPECIES: Readonly<Record<SpeciesId, SpeciesDef>> = {
       { resource: 'berries', perDay: 0.05 },
     ],
     seedBonus: 0.02,
-    plantsPerDay: { hazel: 0.0005 },
+    // Jays bury acorns too: free oaks once oaks can grow here.
+    plantsPerDay: { hazel: 0.0005, oak: 0.0002 },
     requires: ['migration'],
+  },
+  roeDeer: {
+    ...BASE,
+    niche: 'clearing',
+    diet: [
+      { resource: 'sap', perDay: 0.3 },
+      { resource: 'seeds', perDay: 0.2 },
+    ],
+    birthsPerDay: 0.04,
+    produces: { humus: 0.005 },
+    grazer: true,
+    keepsClearings: true,
+    requires: ['canopy'],
+  },
+  tawnyOwl: {
+    ...BASE,
+    niche: 'cavity',
+    diet: [
+      { prey: 'rabbit', perDay: 0.02 },
+      { resource: 'insects', perDay: 0.05 },
+    ],
+    birthsPerDay: 0.02,
+    arrivalsPerDay: 0.01,
+    produces: { songs: 0.01, glow: 0.003 },
+    requires: ['trophicCascade'],
+  },
+  wolf: {
+    ...BASE,
+    niche: 'territory',
+    diet: [
+      { prey: 'roeDeer', perDay: 0.05 },
+      { prey: 'rabbit', perDay: 0.05 },
+    ],
+    birthsPerDay: 0.02,
+    arrivalsPerDay: 0.01,
+    // A trophic cascade: wolves weigh heavily in the Balance.
+    balanceWeight: 4,
+    grazingShield: 0.05,
+    requires: ['trophicCascade'],
+  },
+  firefly: {
+    ...BASE,
+    niche: 'wetLitter',
+    produces: { glow: 0.02 },
+    activeSeason: 'summer',
+    requires: ['bioluminescence'],
   },
 };

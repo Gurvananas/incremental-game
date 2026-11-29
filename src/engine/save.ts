@@ -4,9 +4,13 @@ import { PLANT_IDS, type PlantId } from '../data/plants';
 import { RESOURCE_IDS } from '../data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
+import { PERK_IDS, PERKS } from '../data/prestige';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
+  NO_LEGACY,
+  noPerks,
+  type Legacy,
   initialResources,
   noAnimals,
   noPlants,
@@ -119,6 +123,31 @@ function isWeatherKind(value: unknown): value is WeatherKind {
   return (WEATHER_KINDS as readonly unknown[]).includes(value);
 }
 
+function hydrateLegacy(raw: unknown): Legacy {
+  if (!isRecord(raw)) {
+    return NO_LEGACY;
+  }
+  const perks = noPerks();
+  if (isRecord(raw.perks)) {
+    for (const id of PERK_IDS) {
+      const level = raw.perks[id];
+      if (isNonNegativeNumber(level) && Number.isInteger(level)) {
+        perks[id] = Math.min(level, PERKS[id].maxLevel);
+      }
+    }
+  }
+  const whole = (value: unknown): number => (isNonNegativeNumber(value) ? Math.floor(value) : 0);
+  return {
+    ash: whole(raw.ash),
+    dormantSeeds: whole(raw.dormantSeeds),
+    perks,
+    fires: whole(raw.fires),
+    notebook: Array.isArray(raw.notebook)
+      ? [...new Set(raw.notebook.filter((id): id is string => typeof id === 'string'))]
+      : [],
+  };
+}
+
 function hydrateWeather(raw: unknown): Weather {
   if (
     isRecord(raw) &&
@@ -201,6 +230,7 @@ function hydrate(raw: unknown): GameState {
     animals: hydrateSpecies(raw.animals, false),
     assignments: hydrateSpecies(raw.assignments, true),
     weather: hydrateWeather(raw.weather),
+    clearings: isNonNegativeNumber(raw.clearings) ? raw.clearings : 0,
     mastYear:
       isNonNegativeNumber(raw.mastYear) && Number.isInteger(raw.mastYear)
         ? raw.mastYear
@@ -213,6 +243,7 @@ function hydrate(raw: unknown): GameState {
     // Past events were already told; the journal starts afresh after a load.
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,
+    legacy: hydrateLegacy(raw.legacy),
     rng: raw.rng >>> 0,
   };
 }

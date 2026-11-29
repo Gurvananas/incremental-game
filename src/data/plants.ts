@@ -22,6 +22,10 @@ export const PLANT_IDS = [
   'fungi',
   'hollowStump',
   'deadwoodPile',
+  'oak',
+  'beech',
+  'motherTree',
+  'venerable',
 ] as const;
 export type PlantId = (typeof PLANT_IDS)[number];
 
@@ -68,6 +72,12 @@ export interface PlantDef {
   readonly fallDeadwood: number;
   /** Share of all Humus production lost per adult (acid litter), capped at half. */
   readonly humusPenalty: number;
+  /** Built from one old tree of this kind, which it replaces (mother tree, venerable). */
+  readonly fromOld: PlantId | null;
+  /** Production bonus for every tree, per adult (a mother tree feeds the network). */
+  readonly treeBonus: number;
+  /** Added to the multiplier of a whole resource, per adult (beech and spores). */
+  readonly boosts: Amounts;
   /** When the plantation appears in the list. */
   readonly requires: Requirement;
 }
@@ -90,6 +100,9 @@ const BASE = {
   oldNiches: {},
   fallDeadwood: 0,
   humusPenalty: 0,
+  fromOld: null,
+  treeBonus: 0,
+  boosts: {},
   requires: {},
 } as const satisfies Omit<PlantDef, 'cost'>;
 
@@ -153,6 +166,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     // Collects the runoff of the slope around it.
     produces: { water: 0.2 },
     storage: { water: 500 },
+    niches: { wetLitter: 1 },
     requires: { discoveries: ['dispersal'] },
   },
   // Era III
@@ -249,5 +263,68 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     storage: { insects: 20 },
     niches: { groundShelter: 1, deadwood: 1 },
     requires: { discoveries: ['decomposition'] },
+  },
+  // Era V
+  oak: {
+    ...BASE,
+    cost: { seeds: 1500, humus: 400 },
+    growthDays: 1200,
+    produces: { sap: 1, litter: 0.2, deadwood: 0.01, spores: 0.02 },
+    drinks: 0.1,
+    storage: { sap: 20, spores: 100 },
+    niches: { branch: 2, soil: 1 },
+    biomass: 50,
+    crown: 4,
+    // Oaks live long: about 50 game years before growing old, 50 more before falling.
+    lifespanDays: 20000,
+    oldAgeDays: 20000,
+    oldProduces: { deadwood: 0.03 },
+    oldNiches: { cavity: 2 },
+    fallDeadwood: 50,
+    requires: { discoveries: ['canopy'] },
+  },
+  beech: {
+    ...BASE,
+    cost: { seeds: 1200, humus: 500 },
+    growthDays: 800,
+    produces: { sap: 0.5, litter: 0.15, deadwood: 0.005, spores: 0.03 },
+    boosts: { spores: 0.02 },
+    drinks: 0.08,
+    storage: { sap: 10, spores: 150 },
+    niches: { branch: 1, soil: 1 },
+    biomass: 40,
+    crown: 5,
+    lifespanDays: 15000,
+    oldAgeDays: 10000,
+    oldProduces: { deadwood: 0.02 },
+    oldNiches: { cavity: 1 },
+    fallDeadwood: 40,
+    requires: { discoveries: ['canopy'] },
+  },
+  motherTree: {
+    ...BASE,
+    cost: { spores: 200 },
+    costGrowth: 1.25,
+    fromOld: 'oak',
+    produces: { glow: 0.01, spores: 0.05 },
+    storage: { spores: 200 },
+    niches: { branch: 2, cavity: 2, soil: 1 },
+    treeBonus: 0.02,
+    biomass: 80,
+    crown: 4,
+    requires: { discoveries: ['motherTrees'] },
+  },
+  // Era VI
+  venerable: {
+    ...BASE,
+    cost: { glow: 50 },
+    costGrowth: 1.25,
+    fromOld: 'oak',
+    // One ring a year: a game year is 800 real seconds.
+    produces: { rings: 0.00125, glow: 0.01, deadwood: 0.02 },
+    niches: { branch: 2, cavity: 3 },
+    biomass: 200,
+    crown: 4,
+    requires: { discoveries: ['memory'] },
   },
 };

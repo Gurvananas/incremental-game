@@ -1,6 +1,7 @@
 import type { AdaptationId } from '../data/adaptations';
 import type { DiscoveryId } from '../data/discoveries';
 import { PLANT_IDS, type PlantId } from '../data/plants';
+import { PERK_IDS, type PerkId } from '../data/prestige';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
@@ -37,6 +38,7 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
   | { readonly kind: 'lightning'; readonly plant: PlantId; readonly count: number }
   | { readonly kind: 'beetles'; readonly phase: 'risk' | 'start' | 'end' }
   | { readonly kind: 'seedlingsLost'; readonly count: number }
+  | { readonly kind: 'fire'; readonly ash: number; readonly dormantSeeds: number }
   | {
       readonly kind: 'planted';
       readonly species: SpeciesId;
@@ -44,6 +46,35 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
       readonly count: number;
     }
 );
+
+/** What survives the Fire, from one run to the next. */
+export interface Legacy {
+  /** Each point: +1% to all production. */
+  readonly ash: number;
+  /** Unspent dormant seeds, for the seed bank. */
+  readonly dormantSeeds: number;
+  /** Level of each seed bank advantage. */
+  readonly perks: Readonly<Record<PerkId, number>>;
+  readonly fires: number;
+  /** Every plant and species ever seen, across runs (the naturalist's notebook). */
+  readonly notebook: readonly string[];
+}
+
+export function noPerks(): Record<PerkId, number> {
+  const perks = {} as Record<PerkId, number>;
+  for (const id of PERK_IDS) {
+    perks[id] = 0;
+  }
+  return perks;
+}
+
+export const NO_LEGACY: Legacy = {
+  ash: 0,
+  dormantSeeds: 0,
+  perks: noPerks(),
+  fires: 0,
+  notebook: [],
+};
 
 /**
  * The whole game state. It must stay a plain, JSON-serialisable object:
@@ -68,6 +99,8 @@ export interface GameState {
   /** Niches the player gave to each species (whole numbers). */
   readonly assignments: SpeciesCounts;
   readonly weather: Weather;
+  /** Open ground left by fallen trees (fractional: they close slowly). */
+  readonly clearings: number;
   /** The year of the current or next mast (seeds ×3 all that year). */
   readonly mastYear: number;
   /** Days in a row with bark beetle conditions (negative: calm days in a row). */
@@ -77,6 +110,8 @@ export interface GameState {
   readonly events: readonly GameEvent[];
   /** Id of the last event ever logged. */
   readonly eventCount: number;
+  /** Kept through the Fire. */
+  readonly legacy: Legacy;
   /** Internal state of the seeded RNG (see engine/rng.ts). */
   readonly rng: number;
 }
@@ -127,11 +162,13 @@ export function createInitialState(seed: number): GameState {
     animals: noAnimals(),
     assignments: noAnimals(),
     weather: INITIAL_WEATHER,
+    clearings: 0,
     mastYear: FIRST_MAST_YEAR,
     beetleRiskDays: 0,
     outbreak: false,
     events: [],
     eventCount: 0,
+    legacy: NO_LEGACY,
     rng: seed >>> 0,
   };
 }

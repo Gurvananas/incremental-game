@@ -13,7 +13,10 @@ import {
 } from '../engine/unlocks';
 import { getLocale, t } from '../i18n';
 import { button, classSlot, h, hiddenSlot, slot, textSlot } from './dom';
+import { ASH_PRODUCTION_BONUS } from '../data/prestige';
+import { canBurn } from '../engine/prestige';
 import { createAdaptationsTab } from './adaptationsTab';
+import { createFireTab } from './fireTab';
 import { createFaunaTab } from './faunaTab';
 import { createForestTab, type Act } from './forestTab';
 import { formatNumber, formatPercent, roman } from './format';
@@ -22,7 +25,7 @@ import { createMyceliumTab } from './myceliumTab';
 import { createNarrator } from './narrator';
 import { createResourcesPanel } from './resourcesPanel';
 
-type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations';
+type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'fire';
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -39,6 +42,9 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const setDate = textSlot(date);
   const sky = h('p', { className: 'sky' });
   const setSky = textSlot(sky);
+  const legacy = h('p', { className: 'balance ash' });
+  const setLegacy = textSlot(legacy);
+  const setLegacyHidden = hiddenSlot(legacy);
   const balance = h('p', { className: 'balance' });
   const setBalance = textSlot(balance);
   const setBalanceHidden = hiddenSlot(balance);
@@ -51,6 +57,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const mycelium = createMyceliumTab(act);
   const fauna = createFaunaTab(act);
   const adaptations = createAdaptationsTab(act);
+  const fire = createFireTab(act);
   const narrate = createNarrator(journal);
 
   let active: TabId = 'forest';
@@ -59,6 +66,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium: false,
     fauna: false,
     adaptations: false,
+    fire: false,
   };
   const applyTabs = (): void => {
     for (const tab of tabs) {
@@ -73,6 +81,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       { id: 'mycelium', label: t('tab.mycelium'), panel: mycelium.element },
       { id: 'fauna', label: t('tab.fauna'), panel: fauna.element },
       { id: 'adaptations', label: t('tab.adaptations'), panel: adaptations.element },
+      { id: 'fire', label: t('tab.fire'), panel: fire.element },
     ] as const
   ).map((tab) => {
     const element = button({ className: 'tab', text: tab.label }, [], () => {
@@ -94,6 +103,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       h('h1', { text: t('game.title') }),
       era,
       balance,
+      legacy,
       sky,
       date,
       h('span', { className: 'version', text: `v${__APP_VERSION__}` }),
@@ -152,6 +162,14 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     open.fauna = SPECIES_IDS.some((id) => isSpeciesUnlocked(state, id));
     open.adaptations =
       state.adaptations.length > 0 || ADAPTATION_IDS.some((id) => isAdaptationAvailable(state, id));
+    open.fire = canBurn(state) || state.legacy.fires > 0 || state.legacy.dormantSeeds > 0;
+    setLegacyHidden(state.legacy.ash === 0);
+    setLegacy(
+      t('ash.label', {
+        value: state.legacy.ash,
+        percent: formatPercent(state.legacy.ash * ASH_PRODUCTION_BONUS, { locale }),
+      }),
+    );
     if (!open[active]) {
       active = 'forest';
     }
@@ -163,6 +181,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium.render(state);
     fauna.render(state);
     adaptations.render(state);
+    fire.render(state);
     narrate.observe(state);
   };
 

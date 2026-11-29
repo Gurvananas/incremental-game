@@ -146,6 +146,19 @@ Les bâtiments sont des plantations. Leur prix est multiplié par 1,15 à chaque
 
 Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » environ 40 minutes. Les chiffres sont des valeurs de départ à régler au simulateur.
 
+**Règles précisées en v0.4 (Ères V–VI et l'Incendie)**
+
+- **Chêne** : 1 500 Graines et 400 Humus, adulte en 3 ans, couronne 4, +1 Sève/s ; vieux après environ 50 ans (au hasard), puis 2 Cavités. **Hêtre** : couronne 5, +2 % de Spores pour toute la forêt par hêtre.
+- **Arbre-mère** et **Chêne vénérable** remplacent chacun un vieux chêne. Arbre-mère : 200 Spores (×1,25 par exemplaire), +2 % pour chaque arbre. Vénérable : 50 Lueur (×1,25), 1 Cerne par an, 3 Cavités.
+- **Clairières** : chaque arbre qui tombe ou brûle en ouvre une ; elles se referment de 1 % par jour, moins quand des chevreuils les broutent. Elles logent les chevreuils.
+- **Territoire** : une niche de loup pour 20 arbres adultes. Les loups chassent chevreuils et lapins, comptent quatre fois dans l'Équilibre et protègent les semis (5 % par loup).
+- **Chouette hulotte** (Cavité) : lapins, sinon insectes ; Chants et un peu de Lueur. **Luciole** (Litière humide, une par Mare) : Lueur l'été seulement.
+- **Geais** : ils plantent aussi des chênes (0,0002 par jour), dès que les chênes sont débloqués ; **Glands lourds** double les semis plantés par les animaux.
+- **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 200 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 20 Cernes. Arbres-mères et Mémoire doublent chacun le stockage de Spores.
+- **Incendie** : possible dès l'Ère IV. Cendre = plancher((biomasse − 5 000) / 500), doublée avec la Pyrophytie ; chaque point donne +1 % à toute la production. Graines dormantes = espèces vivantes − 10. Tout le reste repart de zéro, calendrier compris.
+- **Banque de graines** (7 avantages) : Sol fertile 1, Racines profondes 3 (×5 niveaux), Graines ailées 3, Banque du sol 3, Mémoire du lichen 5, Pins pyrophytes 5, Chant ancestral 5. Sol fertile et Mémoire du lichen s'appliquent dès l'achat, puis au début de chaque forêt. Esprit précoce et Feux contrôlés attendent la v0.5 (Esprit, Épreuves).
+- **Pas encore** : Ambre, Clairière sacrée, rituels de l'Esprit, Mémoire, Territoire et Épreuves (v0.5).
+
 **Règles précisées en v0.3 (la forêt, Ère IV)**
 
 - **Stades.** Un semis passé la moitié de sa croissance est _jeune_ et produit déjà 50 %. Les arbres (Bouleau, Pin) vieillissent au hasard : en moyenne 15 ans pour le bouleau (30 pour le pin) avant d'être vieux, puis 5 ans (10) avant de tomber. Un vieil arbre ajoute du Bois mort et une Cavité ; en tombant, il laisse 15 à 20 Bois mort.
@@ -452,7 +465,7 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 2. **v0.1 — Le noyau.** Ressources et plafonds, plantations à prix croissant, Murmurer, saisons, premières Découvertes. Terminée quand on joue 15 minutes jusqu'à la Floraison. _Fait : le joueur simulé l'atteint en 15 min 02._
 3. **v0.2 — La prairie et la faune.** Mycélium, Fleurs et Graines, niches et espèces, nourriture, Équilibre. Ères II et III. Terminée quand on joue 3 heures sans blocage et que le simulateur tourne. _Fait : Ère II à 15 min, Ère III à 1 h 12, Ère IV à 2 h 50, jamais plus de 4 min 20 sans achat._
 4. **v0.3 — La forêt.** Stades de croissance, canopée, bois mort, champignons, adaptations, météo et menaces. Ère IV. _Fait : Ère IV à 3 h, Canopée (porte de l'Ère V) à 7 h 12 pour le joueur simulé._
-5. **v0.4 — Le feu.** L'essentiel des Ères V et VI, Incendie, Cendre, Graines dormantes. Terminée quand une boucle complète de prestige fonctionne.
+5. **v0.4 — Le feu.** L'essentiel des Ères V et VI, Incendie, Cendre, Graines dormantes. Terminée quand une boucle complète de prestige fonctionne. _Fait : Ère V à 7 h 12, Ère VI à 12 h 10, Pyrophytie à 20 h 26 ; un Feu en Ère IV rend la partie suivante plus rapide (testé en CI)._
 6. **v0.5 — Les couches profondes.** Échanges, Esprit, Mémoire, Territoire, Épreuves.
 7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète.
 

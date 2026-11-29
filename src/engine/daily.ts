@@ -1,5 +1,5 @@
 import { ADAPTATIONS } from '../data/adaptations';
-import { EVENT_LOG_SIZE } from '../data/forest';
+import { CLEARING_CLOSING_PER_DAY, CLEARING_MIN_CLOSING, EVENT_LOG_SIZE } from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -28,6 +28,7 @@ import {
 import { getCalendar } from './calendar';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
+import { isPlantUnlocked } from './unlocks';
 import type { GameEvent, GameState, Seedling, Weather } from './state';
 
 type EventBody = GameEvent extends infer E
@@ -103,6 +104,7 @@ export function runDay(state: GameState, day: number): GameState {
   const old = { ...state.old } as Record<PlantId, number>;
   let seedlings: Seedling[] = [...state.seedlings];
   let deadwood = 0;
+  let clearings = state.clearings;
   const adopted = state.adaptations.map((id) => ADAPTATIONS[id]);
 
   // Weather moves on; the next one is drawn ahead and announced the day before.
@@ -145,6 +147,8 @@ export function runDay(state: GameState, day: number): GameState {
     plants[plant] -= count;
     old[plant] -= fromOld;
     deadwood += count * PLANTS[plant].fallDeadwood;
+    // A fallen tree opens a clearing in the canopy.
+    clearings += count;
     events.push({ kind: 'fell', plant, count, cause });
   };
 
@@ -223,17 +227,31 @@ export function runDay(state: GameState, day: number): GameState {
         );
         plants[target] -= burned;
         old[target] -= burnedOld;
+        if (PLANTS[target].crown > 0) {
+          clearings += burned;
+        }
         events.push({ kind: 'lightning', plant: target, count: burned });
       }
     }
   }
 
+  // Clearings close as seedlings fill them, unless roe deer keep browsing them.
+  if (clearings > 0) {
+    const browsers = SPECIES_IDS.reduce(
+      (sum, id) => sum + (SPECIES[id].keepsClearings ? state.animals[id] : 0),
+      0,
+    );
+    const closing = Math.max(CLEARING_MIN_CLOSING, 1 - browsers / clearings);
+    clearings = Math.max(0, clearings * (1 - CLEARING_CLOSING_PER_DAY * closing));
+  }
+
   // Squirrels and jays bury seeds and forget some: free seedlings.
+  const planting = adopted.reduce((product, a) => product * a.planting, 1);
   for (const species of SPECIES_IDS) {
     const n = state.animals[species];
     for (const plant of PLANT_IDS) {
-      const rate = SPECIES[species].plantsPerDay[plant] ?? 0;
-      if (rate <= 0 || n <= 0) {
+      const rate = (SPECIES[species].plantsPerDay[plant] ?? 0) * planting;
+      if (rate <= 0 || n <= 0 || !isPlantUnlocked(state, plant)) {
         continue;
       }
       const expected = n * rate;
@@ -260,6 +278,7 @@ export function runDay(state: GameState, day: number): GameState {
     seedlings,
     resources,
     weather,
+    clearings,
     mastYear,
     beetleRiskDays,
     outbreak,

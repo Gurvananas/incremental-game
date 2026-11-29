@@ -1,12 +1,14 @@
 import { ADAPTATIONS, ADAPTATION_IDS } from '../src/data/adaptations';
 import { DISCOVERIES, DISCOVERY_IDS } from '../src/data/discoveries';
 import { NICHE_IDS } from '../src/data/niches';
+import type { PerkId } from '../src/data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId } from '../src/data/plants';
 import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resources';
 import { SPECIES_IDS } from '../src/data/species';
 import {
   adapt,
   assignNiches,
+  hasOldTreeFor,
   callSize,
   callSpecies,
   discover,
@@ -15,6 +17,7 @@ import {
 } from '../src/engine/actions';
 import { canAfford, getAffordability, getPlantCost } from '../src/engine/costs';
 import { freeNiches, getNiches, speciesIn } from '../src/engine/habitat';
+import { buyPerk } from '../src/engine/prestige';
 import { getCaps, getProduction } from '../src/engine/production';
 import type { GameState } from '../src/engine/state';
 import {
@@ -90,7 +93,7 @@ function target(state: GameState, patience: number): PlantId | undefined {
   const blocked = blockedStorage(state);
   const production = getProduction(state);
   const candidates = PLANT_IDS.filter((id) => {
-    if (!isPlantUnlocked(state, id) || !isUseful(state, id, blocked)) {
+    if (!isPlantUnlocked(state, id) || !isUseful(state, id, blocked) || !hasOldTreeFor(state, id)) {
       return false;
     }
     const affordability = getAffordability(state, getPlantCost(state, id), production);
@@ -137,6 +140,32 @@ function assignAll(state: GameState, profile: BotProfile): GameState {
         break;
       }
       next = assigned;
+    }
+  }
+  return next;
+}
+
+/** The order in which the simulated player spends dormant seeds. */
+const PERK_ORDER: readonly PerkId[] = [
+  'lichenMemory',
+  'fertileSoil',
+  'deepRoots',
+  'wingedSeeds',
+  'soilBank',
+  'ancestralSong',
+  'pyrophyticPines',
+];
+
+/** Spends dormant seeds on the seed bank, in a sensible order. */
+export function buyPerks(state: GameState): GameState {
+  let next = state;
+  for (const id of PERK_ORDER) {
+    for (let level = 0; level < 5; level++) {
+      const bought = buyPerk(next, id);
+      if (bought === next) {
+        break;
+      }
+      next = bought;
     }
   }
   return next;

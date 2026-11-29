@@ -1,5 +1,6 @@
 import { GROWTH_PAUSED_SEASONS } from '../data/climate';
 import { LEAVING_PER_DAY, STARVATION_PER_DAY } from '../data/ecology';
+import { WINGED_SEEDS_GROWTH } from '../data/prestige';
 import type { PlantId } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
@@ -26,8 +27,10 @@ function grow(state: GameState, days: number, grazing: number): GameState {
   }
   const plants = { ...state.plants } as Record<PlantId, number>;
   const seedlings: Seedling[] = [];
+  const wingedSeeds = state.legacy.perks.wingedSeeds > 0 ? WINGED_SEEDS_GROWTH : 1;
   for (const seedling of state.seedlings) {
-    const daysLeft = seedling.daysLeft - days * grazing;
+    const speed = seedling.plant === 'birch' ? wingedSeeds : 1;
+    const daysLeft = seedling.daysLeft - days * grazing * speed;
     if (daysLeft <= 1e-9) {
       plants[seedling.plant] += 1;
     } else {

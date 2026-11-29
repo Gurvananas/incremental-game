@@ -1,6 +1,8 @@
+import { TREES_PER_TERRITORY } from '../data/forest';
 import { NICHE_IDS, type NicheId } from '../data/niches';
 import { PLANTS, PLANT_IDS } from '../data/plants';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
+import { adultTrees } from './forest';
 import type { GameState } from './state';
 
 /** Niches offered by adult plantations, old trees and animals that make some, per type. */
@@ -19,6 +21,8 @@ export function getNiches(state: GameState): Record<NicheId, number> {
     // Only whole niches can be given to a species.
     niches[niche] = total + Math.floor(made);
   }
+  niches.clearing += Math.floor(state.clearings);
+  niches.territory += Math.floor(adultTrees(state) / TREES_PER_TERRITORY);
   return niches;
 }
 

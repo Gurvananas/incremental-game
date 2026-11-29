@@ -1,6 +1,6 @@
 import { MURMUR_SAP } from '../data/actions';
 import { PLANTS, PLANT_IDS } from '../data/plants';
-import { murmur, plant } from '../engine/actions';
+import { hasOldTreeFor, murmur, plant } from '../engine/actions';
 import { getPlantCost } from '../engine/costs';
 import type { GameState } from '../engine/state';
 import { isPlantUnlocked } from '../engine/unlocks';
@@ -33,6 +33,11 @@ export function createForestTab(act: Act): {
 
   const cards = PLANT_IDS.map((id) => {
     const count = h('span', { className: 'card-count' });
+    const from = PLANTS[id].fromOld;
+    const needsOld = h('span', {
+      className: 'card-note',
+      text: from === null ? '' : t('plant.needsOld', { name: plantName(from) }),
+    });
     const cost = createCostView(costResources(PLANTS[id].cost));
     const element = button(
       { className: 'card', title: t(`plant.${id}.desc`) },
@@ -42,6 +47,7 @@ export function createForestTab(act: Act): {
           count,
         ]),
         cost.element,
+        needsOld,
         h('span', { className: 'card-effect', text: describePlantEffects(id).join(' · ') }),
       ],
       () => act((state) => plant(state, id)),
@@ -50,6 +56,7 @@ export function createForestTab(act: Act): {
       id,
       element,
       cost,
+      setNeedsOldHidden: hiddenSlot(needsOld),
       setCount: textSlot(count),
       setHidden: hiddenSlot(element),
       setDisabled: slot((disabled: boolean) => {
@@ -81,7 +88,9 @@ export function createForestTab(act: Act): {
           parts.push(`· ${t('plant.old', { count: state.old[card.id] })}`);
         }
         card.setCount(parts.join(' '));
-        card.setDisabled(!card.cost.update(state, getPlantCost(state, card.id)));
+        const oldTree = hasOldTreeFor(state, card.id);
+        card.setNeedsOldHidden(oldTree);
+        card.setDisabled(!card.cost.update(state, getPlantCost(state, card.id)) || !oldTree);
       }
     },
   };

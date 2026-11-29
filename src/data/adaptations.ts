@@ -11,6 +11,7 @@ export const ADAPTATION_IDS = [
   'thickBark',
   'deepMycorrhizae',
   'territorialSong',
+  'heavyAcorns',
 ] as const;
 export type AdaptationId = (typeof ADAPTATION_IDS)[number];
 
@@ -31,6 +32,8 @@ export interface AdaptationDef {
   readonly sapPerTree: number;
   /** Share taken off the price of Calls. */
   readonly callDiscount: number;
+  /** Multiplies the free seedlings animals plant. */
+  readonly planting: number;
 }
 
 const BASE = {
@@ -43,6 +46,7 @@ const BASE = {
   beetleShield: 0,
   sapPerTree: 0,
   callDiscount: 0,
+  planting: 1,
 } as const satisfies Omit<AdaptationDef, 'cost'>;
 
 export const ADAPTATIONS: Readonly<Record<AdaptationId, AdaptationDef>> = {
@@ -63,4 +67,5 @@ export const ADAPTATIONS: Readonly<Record<AdaptationId, AdaptationDef>> = {
     productionMultiplier: { songs: 1.25 },
     callDiscount: 0.2,
   },
+  heavyAcorns: { ...BASE, cost: { seeds: 2000 }, requires: ['canopy'], planting: 2 },
 };
