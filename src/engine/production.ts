@@ -13,7 +13,7 @@ import {
   PEST_MAX_SAP_LOSS,
   PEST_THRESHOLD,
 } from '../data/ecology';
-import { SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
+import { MAX_HUMUS_PENALTY, SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantDef, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type Food, type SpeciesId } from '../data/species';
@@ -393,7 +393,7 @@ export function getProduction(state: GameState): Production {
     );
   };
   scale('seeds', seedBonus, true);
-  scale('humus', Math.max(0.5, 1 - humusPenalty), false);
+  scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty), false);
   for (const id of RESOURCE_IDS) {
     let factor = 1;
     for (const discovery of state.discoveries) {
