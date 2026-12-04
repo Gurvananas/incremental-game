@@ -1,5 +1,10 @@
 import { ADAPTATIONS } from '../data/adaptations';
-import { CLEARING_CLOSING_PER_DAY, CLEARING_MIN_CLOSING, EVENT_LOG_SIZE } from '../data/forest';
+import {
+  CLEARING_CLOSING_PER_DAY,
+  CLEARING_MIN_CLOSING,
+  EVENT_LOG_SIZE,
+  LAND_SURFACE,
+} from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -246,8 +251,12 @@ export function runDay(state: GameState, day: number): GameState {
     clearings = Math.max(0, clearings * (1 - CLEARING_CLOSING_PER_DAY * closing));
   }
 
-  // Squirrels and jays bury seeds and forget some: free seedlings.
-  const planting = adopted.reduce((product, a) => product * a.planting, 1);
+  // Squirrels and jays bury seeds and forget some: free seedlings. They only take
+  // where the ground is still open: under a closed canopy, forgotten seeds rot.
+  // (Without this limit, free oaks housed more jays that planted more oaks, forever.)
+  const crowns = PLANT_IDS.reduce((sum, p) => sum + plants[p] * PLANTS[p].crown, 0);
+  const openGround = Math.max(0, 1 - crowns / LAND_SURFACE);
+  const planting = openGround * adopted.reduce((product, a) => product * a.planting, 1);
   for (const species of SPECIES_IDS) {
     const n = state.animals[species];
     for (const plant of PLANT_IDS) {

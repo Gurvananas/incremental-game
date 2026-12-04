@@ -145,6 +145,31 @@ function assignAll(state: GameState, profile: BotProfile): GameState {
   return next;
 }
 
+/**
+ * An old oak does not wait: storms bring old trees down, so the player turns each
+ * one into a mother tree or a venerable at once, the one owned the least first.
+ */
+function convertOldTrees(state: GameState): { state: GameState; bought: boolean } {
+  let next = state;
+  let bought = false;
+  for (let i = 0; i < 20; i++) {
+    const options = PLANT_IDS.filter(
+      (id) =>
+        PLANTS[id].fromOld !== null &&
+        isPlantUnlocked(next, id) &&
+        hasOldTreeFor(next, id) &&
+        canAfford(next, getPlantCost(next, id)),
+    ).sort((a, b) => ownedCount(next, a) - ownedCount(next, b));
+    const id = options[0];
+    if (id === undefined) {
+      break;
+    }
+    next = plant(next, id);
+    bought = true;
+  }
+  return { state: next, bought };
+}
+
 /** The order in which the simulated player spends dormant seeds. */
 const PERK_ORDER: readonly PerkId[] = [
   'lichenMemory',
@@ -204,6 +229,9 @@ export function botTurn(
       next = called;
     }
   }
+  const converted = convertOldTrees(next);
+  next = converted.state;
+  bought ||= converted.bought;
   const patience = profile.patienceSeconds + profile.patienceGrowth * elapsedSeconds;
   for (let i = 0; i < 20; i++) {
     const id = target(next, patience);

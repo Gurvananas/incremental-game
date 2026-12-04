@@ -90,7 +90,7 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
   bioluminescence: { ...BASE, cost: { spores: 30000 }, requires: ['mycorrhizae', 'canopy'] },
   memory: {
     ...BASE,
-    cost: { spores: 200000 },
+    cost: { spores: 125000 },
     requires: ['motherTrees'],
     storageMultiplier: { spores: 2 },
     era: 6,
@@ -98,7 +98,7 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
   // Pine cones that only open in a fire: the forest is ready to burn and come back.
   pyrophytia: {
     ...BASE,
-    cost: { spores: 150000, rings: 20 },
+    cost: { spores: 150000, rings: 500 },
     requires: ['memory'],
     ashMultiplier: 2,
   },

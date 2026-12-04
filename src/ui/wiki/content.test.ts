@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ADAPTATION_IDS } from '../../data/adaptations';
 import { DISCOVERY_IDS } from '../../data/discoveries';
 import { NICHE_IDS } from '../../data/niches';
+import { PERK_IDS } from '../../data/prestige';
 import { PLANT_IDS } from '../../data/plants';
 import { RESOURCE_IDS } from '../../data/resources';
 import { SPECIES_IDS } from '../../data/species';
@@ -74,6 +75,7 @@ describe.each(LOCALES)('the wiki in %s', (locale) => {
       ...NICHE_IDS.map((id) => anchor('niche', id)),
       ...ADAPTATION_IDS.map((id) => anchor('adaptation', id)),
       ...WEATHER_KINDS.map((id) => anchor('weather', id)),
+      ...PERK_IDS.map((id) => anchor('perk', id)),
     ];
     for (const id of expected) {
       expect(all, id).toContain(id);
@@ -144,6 +146,38 @@ describe('the English wiki', () => {
     expect(fact('threat-lightning', 'Counter')).toBe(
       'each Forest pond cuts the risk by 3%, at most −80%',
     );
+  });
+});
+
+describe('the Fire in the English wiki', () => {
+  const wiki = buildWiki('0.0.0');
+  const fire = wiki.sections.find((section) => section.id === 'fire');
+  const text = (fire?.blocks ?? [])
+    .flatMap((block) => {
+      if (block.kind === 'paragraph') {
+        return [block.text];
+      }
+      if (block.kind === 'formula') {
+        return [[block.text]];
+      }
+      if (block.kind === 'entries') {
+        return block.entries.flatMap((entry) => [
+          [entry.title, entry.summary ?? ''],
+          ...entry.facts.flatMap((f) => f.items),
+        ]);
+      }
+      return [];
+    })
+    .map((item) => item.map((part) => (typeof part === 'string' ? part : part.text)).join(''))
+    .join(' | ');
+
+  it('reads the gain formulas and the seed bank from the data', () => {
+    expect(text).toContain('Ash = floor((biomass − 1k) / 100)');
+    expect(text).toContain('each point adds 1% to all production');
+    expect(text).toContain('one per living species above 10');
+    expect(text).toContain('Pyrophytia ×2');
+    expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens.');
+    expect(text).toContain('3 dormant seeds');
   });
 });
 

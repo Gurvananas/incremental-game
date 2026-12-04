@@ -16,7 +16,8 @@ npm install          # une fois
 npm run dev          # jeu en local, panneau de debug visible
 npm run check        # TOUT : types, lint, format, tests, simulateur, build. Doit passer avant chaque commit.
 npm test             # tests seuls (npm run test:watch pour le mode continu)
-npm run sim -- --days=800 --seed=1   # simulation sans interface
+npm run sim -- --minutes=480 --seed=1   # simulation sans interface (8 h de jeu)
+npm run sim:long     # une première partie complète (45 h de jeu, quelques minutes) : rythme de fin de partie
 npm run format       # reformate le code
 ```
 

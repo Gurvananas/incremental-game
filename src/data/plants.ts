@@ -307,7 +307,8 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     costGrowth: 1.25,
     fromOld: 'oak',
     produces: { glow: 0.01, spores: 0.05 },
-    storage: { spores: 200 },
+    // The network's hub: its stores carry the forest towards the Memory of rings.
+    storage: { spores: 1000 },
     niches: { branch: 2, cavity: 2, soil: 1 },
     treeBonus: 0.02,
     biomass: 80,

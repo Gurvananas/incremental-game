@@ -3,6 +3,7 @@ import { ASH_PRODUCTION_BONUS } from '../data/prestige';
 import { buyPerk, burn, canBurn, getFireGains, perkCost } from '../engine/prestige';
 import type { GameState } from '../engine/state';
 import { getLocale, t } from '../i18n';
+import { describePerk } from './describe';
 import { button, h, hiddenSlot, slot, textSlot } from './dom';
 import type { Act } from './forestTab';
 import { formatNumber, formatPercent } from './format';
@@ -36,14 +37,14 @@ export function createFireTab(act: Act): {
     const level = h('span', { className: 'card-count' });
     const cost = h('span', { className: 'cost' });
     const element = button(
-      { className: 'card', title: t(`perk.${id}.desc`) },
+      { className: 'card' },
       [
         h('span', { className: 'card-head' }, [
           h('span', { className: 'card-name', text: t(`perk.${id}.name`) }),
           level,
         ]),
         cost,
-        h('span', { className: 'card-effect', text: t(`perk.${id}.desc`) }),
+        h('span', { className: 'card-effect', text: describePerk(id) }),
       ],
       () => act((state) => buyPerk(state, id)),
     );
