@@ -177,6 +177,16 @@ describe('threats', () => {
 });
 
 describe('animals planting trees', () => {
+  it('only plant where the ground is still open', () => {
+    // 30 oaks with crowns of 4 cover more than the 100 of land: no room left.
+    const closed = makeState({
+      animals: { jay: 4000 },
+      plants: { oak: 30 },
+      discoveries: ['fruiting', 'canopy'],
+    });
+    expect(runDay(closed, 1).seedlings).toEqual([]);
+  });
+
   it('jays and squirrels forget some seeds, which become free seedlings', () => {
     // Hazel must be unlocked (Fruiting) for animals to plant it.
     const state = makeState({ animals: { jay: 4000 }, discoveries: ['fruiting'] });
