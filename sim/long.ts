@@ -1,3 +1,4 @@
+import { getFireGains } from '../src/engine/prestige';
 import { runSimulation } from './simulate';
 
 /**
@@ -7,6 +8,9 @@ import { runSimulation } from './simulate';
  * Usage: npm run sim:long
  */
 const HOURS = 45;
+
+/** A Fire at the end of the run must be worth it: at least this much Ash. */
+const MIN_ASH = 20;
 
 interface Target {
   readonly label: string;
@@ -43,6 +47,12 @@ for (const target of targets) {
     `${ok ? 'ok  ' : 'FAIL'} ${target.label.padEnd(30)} ${clock(target.seconds).padEnd(12)} (target ${target.fromHours} to ${target.toHours} h)`,
   );
 }
+const { ash, biomass } = getFireGains(report.final);
+const ashOk = ash >= MIN_ASH;
+failed ||= !ashOk;
+console.log(
+  `${ashOk ? 'ok  ' : 'FAIL'} ${'Ash of a Fire at the end'.padEnd(30)} ${String(ash).padEnd(12)} (biomass ${Math.round(biomass)}, target at least ${MIN_ASH})`,
+);
 if (report.violations.length > 0) {
   console.error(
     `${report.violations.length} invariant violation(s), first: ${report.violations[0]}`,

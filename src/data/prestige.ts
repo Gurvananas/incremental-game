@@ -4,8 +4,8 @@
 export const FIRE_MIN_ERA = 4;
 
 /** Ash = floor((biomass − threshold) / per point). */
-export const ASH_BIOMASS_THRESHOLD = 5000;
-export const ASH_BIOMASS_PER_POINT = 500;
+export const ASH_BIOMASS_THRESHOLD = 1000;
+export const ASH_BIOMASS_PER_POINT = 100;
 
 /** Each point of Ash adds this much to all production, for good. */
 export const ASH_PRODUCTION_BONUS = 0.01;

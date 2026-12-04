@@ -172,7 +172,7 @@ describe('the Fire in the English wiki', () => {
     .join(' | ');
 
   it('reads the gain formulas and the seed bank from the data', () => {
-    expect(text).toContain('Ash = floor((biomass − 5k) / 500)');
+    expect(text).toContain('Ash = floor((biomass − 1k) / 100)');
     expect(text).toContain('each point adds 1% to all production');
     expect(text).toContain('one per living species above 10');
     expect(text).toContain('Pyrophytia ×2');

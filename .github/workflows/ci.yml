@@ -20,3 +20,15 @@ jobs:
       - run: npm test
       - run: npm run sim
       - run: npm run build
+
+  # A whole first run (45 h of play, a few minutes): the pacing of Eras V and VI and the Fire.
+  long-simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sim:long
