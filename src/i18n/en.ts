@@ -379,19 +379,19 @@ export const en = {
   'bank.level': 'level {level} of {max}',
   'bank.cost': '{cost} dormant seeds',
   'perk.fertileSoil.name': 'Fertile soil',
-  'perk.fertileSoil.desc': 'Every forest starts with 50 Humus and 5 Lichens.',
+  'perk.fertileSoil.desc': 'Every forest starts with {humus} Humus and {lichens} Lichens.',
   'perk.deepRoots.name': 'Deep roots',
-  'perk.deepRoots.desc': '+10% to every storage, per level.',
+  'perk.deepRoots.desc': '+{percent}% to every storage, per level.',
   'perk.wingedSeeds.name': 'Winged seeds',
-  'perk.wingedSeeds.desc': 'Birches grow twice as fast.',
+  'perk.wingedSeeds.desc': 'Birches grow {factor} times as fast.',
   'perk.soilBank.name': 'Soil bank',
-  'perk.soilBank.desc': '10% of the Seeds survive the Fire.',
+  'perk.soilBank.desc': '{percent}% of the Seeds survive the Fire.',
   'perk.lichenMemory.name': 'Lichen memory',
-  'perk.lichenMemory.desc': 'The first three discoveries are known from the start.',
+  'perk.lichenMemory.desc': 'The first {count} discoveries are known from the start.',
   'perk.pyrophyticPines.name': 'Pyrophytic pines',
-  'perk.pyrophyticPines.desc': 'After the Fire, 20% of the pines come back as seedlings.',
+  'perk.pyrophyticPines.desc': 'After the Fire, {percent}% of the pines come back as seedlings.',
   'perk.ancestralSong.name': 'Ancestral song',
-  'perk.ancestralSong.desc': '+25% Songs.',
+  'perk.ancestralSong.desc': '+{percent}% Songs.',
 
   'journal.first.oak': 'An oak takes root. It has centuries ahead of it.',
   'journal.first.beech': 'A beech spreads its deep shade.',
@@ -666,6 +666,24 @@ export const en = {
     'seedlings grow slower, down to ×{factor} when the niches are full',
   'wiki.threat.pests.when': '{insects} above {percent}% of their storage',
   'wiki.threat.pests.effect': '{sap} falls, down to −{percent}% when the storage is full',
+
+  'wiki.section.fire': 'The Fire',
+  'wiki.tab.fire.opens': 'In {era}',
+  'wiki.tab.fire.holds': '{fire} and the seed bank',
+  'wiki.head.plantation': 'Plantation',
+  'wiki.head.biomass': 'Biomass',
+  'wiki.fact.levels': 'Levels',
+  'wiki.fire.p1':
+    'The Fire burns the whole forest down to bare ground, and a new one starts. It is possible from {era}, but it only truly pays off once the forest weighs a lot: oaks, beeches, venerables.',
+  'wiki.fire.ash':
+    'What burns becomes Ash: each point adds {bonus}% to all production, in every later forest, for good. Discoveries that multiply it: {boosters}.',
+  'wiki.fire.ashFormula': 'Ash = floor((biomass − {threshold}) / {per})',
+  'wiki.fire.seeds':
+    'Diversity becomes dormant seeds: one per living species above {threshold}. A plant counts once it has an adult, an animal once it has at least one individual.',
+  'wiki.fire.kept':
+    'What survives the Fire: Ash, dormant seeds, the seed bank and the naturalist’s notebook. Everything else burns: plantations, animals, discoveries, adaptations and resources, and the calendar starts again. Biomass of each living plantation:',
+  'wiki.fire.bank':
+    'The seed bank sells advantages for dormant seeds. They are kept forever. Head starts (fertile soil, lichen memory) apply as soon as they are bought, then at the start of every forest.',
 
   'debug.title': 'Debug',
   'debug.speed': 'Speed',

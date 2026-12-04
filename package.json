@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sim": "tsx sim/run.ts",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run sim && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run sim && npm run build",
+    "sim:long": "tsx sim/long.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

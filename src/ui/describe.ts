@@ -4,6 +4,17 @@ import { NICHE_IDS, type NicheId } from '../data/niches';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
+import {
+  DEEP_ROOTS_STORAGE,
+  FERTILE_SOIL_HUMUS,
+  FERTILE_SOIL_LICHENS,
+  LICHEN_MEMORY_DISCOVERIES,
+  PYROPHYTIC_PINES_SHARE,
+  SOIL_BANK_SHARE,
+  WINGED_SEEDS_GROWTH,
+  ANCESTRAL_SONG_BONUS,
+  type PerkId,
+} from '../data/prestige';
 import { DAYS_PER_YEAR } from '../data/time';
 import type { RateSource } from '../engine/production';
 import { getLocale, t } from '../i18n';
@@ -252,4 +263,27 @@ export function describeAdaptationEffects(id: AdaptationId): string[] {
     lines.push(t('effect.planting', { factor: amount(def.planting) }));
   }
   return lines;
+}
+
+/** What a seed bank advantage does, with its numbers read from the data. */
+export function describePerk(id: PerkId): string {
+  switch (id) {
+    case 'fertileSoil':
+      return t('perk.fertileSoil.desc', {
+        humus: amount(FERTILE_SOIL_HUMUS),
+        lichens: amount(FERTILE_SOIL_LICHENS),
+      });
+    case 'deepRoots':
+      return t('perk.deepRoots.desc', { percent: percent(DEEP_ROOTS_STORAGE) });
+    case 'wingedSeeds':
+      return t('perk.wingedSeeds.desc', { factor: amount(WINGED_SEEDS_GROWTH) });
+    case 'soilBank':
+      return t('perk.soilBank.desc', { percent: percent(SOIL_BANK_SHARE) });
+    case 'lichenMemory':
+      return t('perk.lichenMemory.desc', { count: amount(LICHEN_MEMORY_DISCOVERIES) });
+    case 'pyrophyticPines':
+      return t('perk.pyrophyticPines.desc', { percent: percent(PYROPHYTIC_PINES_SHARE) });
+    case 'ancestralSong':
+      return t('perk.ancestralSong.desc', { percent: percent(ANCESTRAL_SONG_BONUS) });
+  }
 }

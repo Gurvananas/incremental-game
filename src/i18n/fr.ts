@@ -395,19 +395,19 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'bank.level': 'niveau {level} sur {max}',
   'bank.cost': '{cost} graines dormantes',
   'perk.fertileSoil.name': 'Sol fertile',
-  'perk.fertileSoil.desc': 'Chaque forêt commence avec 50 Humus et 5 Lichens.',
+  'perk.fertileSoil.desc': 'Chaque forêt commence avec {humus} Humus et {lichens} Lichens.',
   'perk.deepRoots.name': 'Racines profondes',
-  'perk.deepRoots.desc': '+10 % à tous les stockages, par niveau.',
+  'perk.deepRoots.desc': '+{percent} % à tous les stockages, par niveau.',
   'perk.wingedSeeds.name': 'Graines ailées',
-  'perk.wingedSeeds.desc': 'Les bouleaux poussent deux fois plus vite.',
+  'perk.wingedSeeds.desc': 'Les bouleaux poussent {factor} fois plus vite.',
   'perk.soilBank.name': 'Banque du sol',
-  'perk.soilBank.desc': "10 % des Graines survivent à l'Incendie.",
+  'perk.soilBank.desc': "{percent} % des Graines survivent à l'Incendie.",
   'perk.lichenMemory.name': 'Mémoire du lichen',
-  'perk.lichenMemory.desc': 'Les trois premières découvertes sont acquises dès le départ.',
+  'perk.lichenMemory.desc': 'Les {count} premières découvertes sont acquises dès le départ.',
   'perk.pyrophyticPines.name': 'Pins pyrophytes',
-  'perk.pyrophyticPines.desc': "Après l'Incendie, 20 % des pins repoussent en semis.",
+  'perk.pyrophyticPines.desc': "Après l'Incendie, {percent} % des pins repoussent en semis.",
   'perk.ancestralSong.name': 'Chant ancestral',
-  'perk.ancestralSong.desc': '+25 % de Chants.',
+  'perk.ancestralSong.desc': '+{percent} % de Chants.',
 
   'journal.first.oak': 'Un chêne prend racine. Il a des siècles devant lui.',
   'journal.first.beech': 'Un hêtre étend son ombre dense.',
@@ -694,6 +694,24 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'les semis poussent moins vite, jusqu’à ×{factor} quand les niches sont pleines',
   'wiki.threat.pests.when': '{insects} au-dessus de {percent} % de leur stockage',
   'wiki.threat.pests.effect': 'la {sap} baisse, jusqu’à −{percent} % quand le stockage est plein',
+
+  'wiki.section.fire': "L'Incendie",
+  'wiki.tab.fire.opens': 'En {era}',
+  'wiki.tab.fire.holds': '{fire} et la banque de graines',
+  'wiki.head.plantation': 'Plantation',
+  'wiki.head.biomass': 'Biomasse',
+  'wiki.fact.levels': 'Niveaux',
+  'wiki.fire.p1':
+    "L'Incendie brûle toute la forêt jusqu'à la terre nue, et une nouvelle commence. Il est possible dès {era}, mais ne rapporte vraiment qu'une fois la forêt bien lourde : chênes, hêtres, vénérables.",
+  'wiki.fire.ash':
+    'Ce qui brûle devient Cendre : chaque point ajoute {bonus} % à toute la production, dans chaque forêt suivante, pour toujours. Découvertes qui la multiplient : {boosters}.',
+  'wiki.fire.ashFormula': 'Cendre = plancher((biomasse − {threshold}) / {per})',
+  'wiki.fire.seeds':
+    "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
+  'wiki.fire.kept':
+    "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
+  'wiki.fire.bank':
+    "La banque de graines vend des avantages contre des graines dormantes. Ils sont gardés pour toujours. Les coups de pouce de départ (sol fertile, mémoire du lichen) s'appliquent dès l'achat, puis au début de chaque forêt.",
 
   'debug.title': 'Debug',
   'debug.speed': 'Vitesse',

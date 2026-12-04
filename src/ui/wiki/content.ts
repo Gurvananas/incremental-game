@@ -26,6 +26,15 @@ import {
   YOUNG_PRODUCTION,
 } from '../../data/forest';
 import { NICHE_IDS, type NicheAmounts, type NicheId } from '../../data/niches';
+import {
+  ASH_BIOMASS_PER_POINT,
+  ASH_BIOMASS_THRESHOLD,
+  ASH_PRODUCTION_BONUS,
+  DORMANT_SPECIES_THRESHOLD,
+  FIRE_MIN_ERA,
+  PERKS,
+  PERK_IDS,
+} from '../../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
 import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
@@ -65,6 +74,7 @@ import { speciesIn } from '../../engine/habitat';
 import { getLocale, t, type MessageKey } from '../../i18n';
 import {
   adaptationName,
+  describePerk,
   discoveryName,
   nicheName,
   plantName,
@@ -131,6 +141,7 @@ export const SECTION_IDS = [
   'growth',
   'balance',
   'threats',
+  'fire',
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
@@ -155,7 +166,8 @@ type AnchorKind =
   | 'niche'
   | 'adaptation'
   | 'weather'
-  | 'threat';
+  | 'threat'
+  | 'perk';
 
 /** Id of the element that describes something: "plant-grass", "era-2". */
 export function anchor(kind: AnchorKind, id: string | number): string {
@@ -210,6 +222,7 @@ const nicheLink = (id: NicheId): Link => to(nicheName(id), anchor('niche', id));
 const weatherLink = (id: WeatherKind): Link => to(t(`weather.${id}`), anchor('weather', id));
 const threatLink = (id: ThreatId): Link => to(t(`wiki.threat.${id}.name`), anchor('threat', id));
 const sectionLink = (id: SectionId): Link => to(t(`wiki.section.${id}`), id);
+const eraLink = (era: Era): Link => to(eraName(era), anchor('era', era));
 const eraName = (era: Era): string =>
   t('era.label', { numeral: roman(era), name: t(`era.${era}`) });
 
@@ -362,6 +375,13 @@ function startSection(): Block[] {
             [[t('tab.adaptations')]],
             withDiscovery(adaptations),
             [[sectionLink('adaptations')]],
+          ],
+        },
+        {
+          cells: [
+            [[t('tab.fire')]],
+            [rich('wiki.tab.fire.opens', { era: eraLink(FIRE_MIN_ERA) })],
+            [rich('wiki.tab.fire.holds', { fire: sectionLink('fire') })],
           ],
         },
       ],
@@ -1108,6 +1128,59 @@ function threatsSection(): Block[] {
   ];
 }
 
+function fireSection(): Block[] {
+  const doublers = DISCOVERY_IDS.filter((id) => (DISCOVERIES[id].ashMultiplier ?? 1) !== 1);
+  const living = PLANT_IDS.filter((id) => PLANTS[id].biomass > 0).sort(
+    (a, b) => PLANTS[a].biomass - PLANTS[b].biomass,
+  );
+  return [
+    { kind: 'paragraph', text: rich('wiki.fire.p1', { era: eraLink(FIRE_MIN_ERA) }) },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.ash', {
+        bonus: pct(ASH_PRODUCTION_BONUS),
+        boosters: doublers.flatMap((id, i) => [
+          ...(i > 0 ? [', '] : []),
+          discoveryLink(id),
+          ` ×${num(DISCOVERIES[id].ashMultiplier ?? 1)}`,
+        ]),
+      }),
+    },
+    {
+      kind: 'formula',
+      text: t('wiki.fire.ashFormula', {
+        threshold: num(ASH_BIOMASS_THRESHOLD),
+        per: num(ASH_BIOMASS_PER_POINT),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.seeds', { threshold: num(DORMANT_SPECIES_THRESHOLD) }),
+    },
+    { kind: 'paragraph', text: rich('wiki.fire.kept') },
+    {
+      kind: 'table',
+      head: [t('wiki.head.plantation'), t('wiki.head.biomass')],
+      rows: living.map((id) => ({
+        cells: [[[plantLink(id)]], [[num(PLANTS[id].biomass)]]],
+      })),
+    },
+    { kind: 'paragraph', text: rich('wiki.fire.bank') },
+    {
+      kind: 'entries',
+      entries: PERK_IDS.map((id) => ({
+        id: anchor('perk', id),
+        title: t(`perk.${id}.name`),
+        summary: describePerk(id),
+        facts: [
+          ...fact('wiki.fact.cost', [[t('bank.cost', { cost: num(PERKS[id].cost) })]]),
+          ...fact('wiki.fact.levels', [[num(PERKS[id].maxLevel)]]),
+        ],
+      })),
+    },
+  ];
+}
+
 const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   start: startSection,
   eras: erasSection,
@@ -1122,6 +1195,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   growth: growthSection,
   balance: balanceSection,
   threats: threatsSection,
+  fire: fireSection,
 };
 
 /** The whole wiki in the current language. */
