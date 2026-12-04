@@ -42,11 +42,20 @@ describe('eras', () => {
   });
 
   it('lists the eras the data reaches, each with its opening discovery', () => {
-    expect(erasInGame()).toEqual([1, 2, 3, 4, 5]);
+    expect(erasInGame()).toEqual([1, 2, 3, 4, 5, 6]);
     expect(eraOpener(1)).toBeUndefined();
     expect(eraOpener(4)).toBe('lignification');
     expect(ids(eraContent(1))).toEqual(['grass', 'moss', 'lichen', 'clover', 'earthworm']);
-    expect(eraContent(5)).toEqual([]);
+    expect(ids(eraContent(5))).toEqual([
+      'oak',
+      'beech',
+      'motherTree',
+      'roeDeer',
+      'tawnyOwl',
+      'wolf',
+      'firefly',
+    ]);
+    expect(ids(eraContent(6))).toEqual(['venerable']);
   });
 });
 
@@ -67,9 +76,25 @@ describe('weatherChance', () => {
 
 describe('resource links', () => {
   it('finds who makes a resource, old trees included', () => {
-    expect(ids(producersOf('spores'))).toEqual(['lichen', 'hazel', 'birch', 'pine', 'fungi']);
-    expect(ids(producersOf('songs'))).toEqual(['tit']);
-    expect(ids(producersOf('deadwood'))).toEqual(['hazel', 'birch', 'pine']);
+    expect(ids(producersOf('spores'))).toEqual([
+      'lichen',
+      'hazel',
+      'birch',
+      'pine',
+      'fungi',
+      'oak',
+      'beech',
+      'motherTree',
+    ]);
+    expect(ids(producersOf('songs'))).toEqual(['tit', 'tawnyOwl']);
+    expect(ids(producersOf('deadwood'))).toEqual([
+      'hazel',
+      'birch',
+      'pine',
+      'oak',
+      'beech',
+      'venerable',
+    ]);
   });
 
   it('finds who drinks water and who eats a food, fallback foods included', () => {
@@ -105,12 +130,16 @@ describe('links between things', () => {
       { ref: { kind: 'plant', id: 'birch' }, count: 1, old: true },
       { ref: { kind: 'plant', id: 'pine' }, count: 1, old: true },
       { ref: { kind: 'plant', id: 'hollowStump' }, count: 1, old: false },
+      { ref: { kind: 'plant', id: 'oak' }, count: 2, old: true },
+      { ref: { kind: 'plant', id: 'beech' }, count: 1, old: true },
+      { ref: { kind: 'plant', id: 'motherTree' }, count: 2, old: false },
+      { ref: { kind: 'plant', id: 'venerable' }, count: 3, old: false },
       { ref: { kind: 'species', id: 'woodpecker' }, count: 0.5, old: false },
     ]);
   });
 
   it('finds the counters of threats', () => {
-    expect(predatorsOf(['rabbit'])).toEqual(['fox']);
+    expect(predatorsOf(['rabbit'])).toEqual(['fox', 'tawnyOwl', 'wolf']);
     expect(ids(waterKeepers())).toEqual(['moss', 'pond', 'taproots', 'waxyLeaves']);
     expect(beetleShields().map((shield) => [shield.ref.id, shield.share])).toEqual([
       ['woodpecker', 0.05],

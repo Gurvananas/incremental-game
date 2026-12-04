@@ -26,12 +26,27 @@ export function murmur(state: GameState): GameState {
   return sap === state.resources.sap ? state : { ...state, resources: { ...state.resources, sap } };
 }
 
+/** A plantation built from an old tree needs one to be standing. */
+export function hasOldTreeFor(state: GameState, id: PlantId): boolean {
+  const from = PLANTS[id].fromOld;
+  return from === null || state.old[from] >= 1;
+}
+
 export function plant(state: GameState, id: PlantId): GameState {
   const cost = getPlantCost(state, id);
-  if (!isPlantUnlocked(state, id) || !canAfford(state, cost)) {
+  if (!isPlantUnlocked(state, id) || !canAfford(state, cost) || !hasOldTreeFor(state, id)) {
     return state;
   }
   const paid = pay(state, cost);
+  const from = PLANTS[id].fromOld;
+  if (from !== null) {
+    // The old tree becomes the new one: a mother tree, a venerable.
+    return {
+      ...paid,
+      plants: { ...paid.plants, [from]: paid.plants[from] - 1, [id]: paid.plants[id] + 1 },
+      old: { ...paid.old, [from]: paid.old[from] - 1 },
+    };
+  }
   if (PLANTS[id].growthDays === 0) {
     return { ...paid, plants: { ...paid.plants, [id]: paid.plants[id] + 1 } };
   }

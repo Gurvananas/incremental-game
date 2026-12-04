@@ -14,6 +14,7 @@ import {
   PEST_THRESHOLD,
 } from '../data/ecology';
 import { MAX_HUMUS_PENALTY, SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
+import { ANCESTRAL_SONG_BONUS, ASH_PRODUCTION_BONUS, DEEP_ROOTS_STORAGE } from '../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantDef, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type Food, type SpeciesId } from '../data/species';
@@ -21,7 +22,7 @@ import { DROUGHT_PRODUCTION, DROUGHT_WATER_SHARE } from '../data/threats';
 import { SECONDS_PER_DAY, type Season } from '../data/time';
 import { MAST_SEED_MULTIPLIER, WEATHER } from '../data/weather';
 import { getCalendar } from './calendar';
-import { adultTrees, getCanopy, youngCounts } from './forest';
+import { adultTrees, getCanopy, isTree, youngCounts } from './forest';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
 import { isBalanceActive } from './unlocks';
@@ -65,6 +66,10 @@ export interface Modifiers {
   readonly drought: boolean;
   /** Mast year: seeds ×3. */
   readonly mast: boolean;
+  /** Multiplier from Ash (prestige) on all production. */
+  readonly ash: number;
+  /** Multiplier from mother trees on what trees produce. */
+  readonly trees: number;
 }
 
 export interface Production {
@@ -117,7 +122,7 @@ export function getCaps(state: GameState): PerResource {
     for (const adaptation of state.adaptations) {
       cap *= ADAPTATIONS[adaptation].storageMultiplier[id] ?? 1;
     }
-    caps[id] = cap;
+    caps[id] = cap * (1 + DEEP_ROOTS_STORAGE * state.legacy.perks.deepRoots);
   }
   return caps;
 }
@@ -211,10 +216,15 @@ export function getProduction(state: GameState): Production {
   let sapBonus = 1;
   let shield = 0;
   let humusPenalty = 0;
+  let treeMultiplier = 1;
   for (const plant of PLANT_IDS) {
     sapBonus += state.plants[plant] * PLANTS[plant].sapBonus;
     shield += state.plants[plant] * PLANTS[plant].grazingShield;
     humusPenalty += state.plants[plant] * PLANTS[plant].humusPenalty;
+    treeMultiplier += state.plants[plant] * PLANTS[plant].treeBonus;
+  }
+  for (const species of SPECIES_IDS) {
+    shield += state.animals[species] * SPECIES[species].grazingShield;
   }
   sapBonus += adultTrees(state) * adopted.reduce((sum, a) => sum + a.sapPerTree, 0);
   const grazers = SPECIES_IDS.reduce(
@@ -276,7 +286,8 @@ export function getProduction(state: GameState): Production {
         if (id === 'sap') {
           amount *= sapBonus * pests;
         }
-        amount = (amount + old * fromOld) * balanceMultiplier;
+        amount =
+          (amount + old * fromOld) * balanceMultiplier * (isTree(plant) ? treeMultiplier : 1);
         lines[id].push({ source: plant, count: adults, amount });
       }
     }
@@ -298,9 +309,10 @@ export function getProduction(state: GameState): Production {
   });
   const preyNeed = perSpecies(0);
   for (const id of active) {
-    const first = SPECIES[id].diet[0];
-    if (first !== undefined && 'prey' in first) {
-      preyNeed[first.prey] += state.animals[id] * first.perDay;
+    for (const food of SPECIES[id].diet) {
+      if ('prey' in food) {
+        preyNeed[food.prey] += state.animals[id] * food.perDay;
+      }
     }
   }
   const preySupply = (prey: SpeciesId): number =>
@@ -368,9 +380,10 @@ export function getProduction(state: GameState): Production {
       }
     }
 
+    const inSeason = def.activeSeason === null || def.activeSeason === season;
     for (const resource of RESOURCE_IDS) {
       const base = def.produces[resource];
-      if (base !== undefined) {
+      if (base !== undefined && inSeason) {
         const amount = n * base * fed[id] * balanceMultiplier;
         lines[resource].push({ source: id, count: n, amount });
       }
@@ -394,13 +407,22 @@ export function getProduction(state: GameState): Production {
   };
   scale('seeds', seedBonus, true);
   scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty), false);
+  const ash = 1 + ASH_PRODUCTION_BONUS * state.legacy.ash;
   for (const id of RESOURCE_IDS) {
-    let factor = 1;
+    let factor = ash;
     for (const discovery of state.discoveries) {
       factor *= DISCOVERIES[discovery].productionMultiplier[id] ?? 1;
     }
     for (const adaptation of adopted) {
       factor *= adaptation.productionMultiplier[id] ?? 1;
+    }
+    let boost = 1;
+    for (const plant of PLANT_IDS) {
+      boost += state.plants[plant] * (PLANTS[plant].boosts[id] ?? 0);
+    }
+    factor *= boost;
+    if (id === 'songs' && state.legacy.perks.ancestralSong > 0) {
+      factor *= 1 + ANCESTRAL_SONG_BONUS;
     }
     scale(id, factor, false);
   }
@@ -436,6 +458,8 @@ export function getProduction(state: GameState): Production {
       canopy,
       drought,
       mast,
+      ash,
+      trees: treeMultiplier,
     },
     fed,
     eaten,

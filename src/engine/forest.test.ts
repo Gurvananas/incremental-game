@@ -178,7 +178,8 @@ describe('threats', () => {
 
 describe('animals planting trees', () => {
   it('jays and squirrels forget some seeds, which become free seedlings', () => {
-    const state = makeState({ animals: { jay: 4000 } });
+    // Hazel must be unlocked (Fruiting) for animals to plant it.
+    const state = makeState({ animals: { jay: 4000 }, discoveries: ['fruiting'] });
     const after = runDay(state, 1);
     expect(after.seedlings.some((s) => s.plant === 'hazel')).toBe(true);
   });

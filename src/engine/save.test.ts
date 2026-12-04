@@ -103,8 +103,8 @@ describe('serialize / deserialize', () => {
       state: {
         days: 0,
         rng: 1,
-        plants: { grass: 2.5, moss: 3, oak: 9 },
-        seedlings: [{ plant: 'grass', daysLeft: 4 }, { plant: 'oak', daysLeft: 1 }, 'junk'],
+        plants: { grass: 2.5, moss: 3, baobab: 9 },
+        seedlings: [{ plant: 'grass', daysLeft: 4 }, { plant: 'baobab', daysLeft: 1 }, 'junk'],
         discoveries: ['symbiosis', 'symbiosis', 'telepathy'],
       },
     });

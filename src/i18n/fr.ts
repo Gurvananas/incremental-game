@@ -320,6 +320,109 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.seedlingsLost': 'Sécheresse : {count} semis ont séché.',
   'journal.planted': '{species} a oublié une réserve : des semis de {name} germent ({count}).',
 
+  'resource.glow': 'Lueur',
+  'resource.rings': 'Cernes',
+
+  'plant.oak.name': 'Chêne',
+  'plant.oak.desc': 'Lent, large et vivant longtemps. Un seul chêne abrite tout un monde.',
+  'plant.beech.name': 'Hêtre',
+  'plant.beech.desc': "Sa couronne fait l'ombre la plus dense. Les champignons s'y plaisent.",
+  'plant.motherTree.name': 'Arbre-mère',
+  'plant.motherTree.desc':
+    'Un vieux chêne au cœur du réseau des champignons : il nourrit les arbres autour de lui.',
+  'plant.venerable.name': 'Chêne vénérable',
+  'plant.venerable.desc':
+    'Un chêne plus vieux que la mémoire. Chaque année ajoute un cerne, et la forêt se souvient.',
+  'plant.needsOld': 'il faut un {name} vieux',
+
+  'species.roeDeer.name': 'Chevreuil',
+  'species.roeDeer.desc': 'Broute les jeunes pousses des clairières et les garde ouvertes.',
+  'species.tawnyOwl.name': 'Chouette hulotte',
+  'species.tawnyOwl.desc': 'Chasse la nuit depuis les vieilles cavités. Son cri porte loin.',
+  'species.wolf.name': 'Loup',
+  'species.wolf.desc':
+    'Chasse les chevreuils : les brouteurs se déplacent, et toute la forêt repousse. Une cascade trophique.',
+  'species.firefly.name': 'Luciole',
+  'species.firefly.desc': "Brille au-dessus de la litière humide, les nuits d'été.",
+  'niche.wetLitter': 'Litière humide',
+  'niche.clearing': 'Clairière',
+  'niche.territory': 'Territoire',
+
+  'discovery.motherTrees.name': 'Arbres-mères',
+  'discovery.motherTrees.desc':
+    'Les plus vieux arbres nourrissent les jeunes par le réseau des champignons.',
+  'discovery.trophicCascade.name': 'Cascade trophique',
+  'discovery.trophicCascade.desc':
+    'Faire revenir les chasseurs, et toute la chaîne se rééquilibre.',
+  'discovery.bioluminescence.name': 'Bioluminescence',
+  'discovery.bioluminescence.desc': 'Du vivant qui fait sa propre lumière.',
+  'discovery.memory.name': 'Mémoire des cernes',
+  'discovery.memory.desc':
+    'Le bois garde un cerne pour chaque année : la forêt commence à se souvenir.',
+  'discovery.pyrophytia.name': 'Pyrophytie',
+  'discovery.pyrophytia.desc':
+    "Des cônes qui ne s'ouvrent que dans le feu : la forêt est prête à brûler et à revenir.",
+  'adaptation.heavyAcorns.name': 'Glands lourds',
+  'adaptation.heavyAcorns.desc':
+    "Des glands qui valent la peine d'être enterrés : les geais en plantent plus.",
+
+  'effect.treeBonus': '+{percent} % pour chaque arbre',
+  'effect.boosts': '+{percent} % de {resource} pour toute la forêt',
+  'effect.fromOld': 'remplace un {name} vieux',
+  'effect.keepsClearings': 'garde les clairières ouvertes',
+  'effect.activeSeason': 'seulement en {season}',
+  'effect.planting': 'les animaux plantent ×{factor} plus de semis',
+  'effect.ashMultiplier': "l'Incendie donne ×{factor} de Cendre",
+  'breakdown.ash': 'Cendre : ×{factor}',
+  'breakdown.trees': 'Arbres-mères : ×{factor}',
+  'ash.label': 'Cendre {value} (+{percent} %)',
+
+  'tab.fire': 'Incendie',
+  'fire.intro':
+    "L'Incendie rase la forêt jusqu'à la terre nue. Ce qui brûle devient Cendre, qui fait pousser plus vite chaque forêt suivante, et la diversité laissée devient des graines dormantes.",
+  'fire.locked':
+    "L'Incendie devient possible en Ère IV. Il ne rapporte vraiment qu'une fois les chênes là.",
+  'fire.biomass': 'Biomasse : {value}',
+  'fire.species': 'Espèces vivantes : {count}',
+  'fire.ash': 'Cendre : +{count} (+{percent} % de production dans chaque forêt suivante)',
+  'fire.seeds': 'Graines dormantes : +{count}',
+  'fire.button': 'Laisser brûler la forêt',
+  'fire.confirm':
+    'Toute la forêt va brûler. Tu gardes la Cendre, les graines dormantes et la banque de graines. Laisser brûler ?',
+  'fire.legacy': 'Incendies : {fires} · Carnet naturaliste : {seen} espèces',
+  'bank.title': 'Banque de graines',
+  'bank.intro': 'Graines dormantes : {count}. Ces avantages sont gardés pour toujours.',
+  'bank.level': 'niveau {level} sur {max}',
+  'bank.cost': '{cost} graines dormantes',
+  'perk.fertileSoil.name': 'Sol fertile',
+  'perk.fertileSoil.desc': 'Chaque forêt commence avec 50 Humus et 5 Lichens.',
+  'perk.deepRoots.name': 'Racines profondes',
+  'perk.deepRoots.desc': '+10 % à tous les stockages, par niveau.',
+  'perk.wingedSeeds.name': 'Graines ailées',
+  'perk.wingedSeeds.desc': 'Les bouleaux poussent deux fois plus vite.',
+  'perk.soilBank.name': 'Banque du sol',
+  'perk.soilBank.desc': "10 % des Graines survivent à l'Incendie.",
+  'perk.lichenMemory.name': 'Mémoire du lichen',
+  'perk.lichenMemory.desc': 'Les trois premières découvertes sont acquises dès le départ.',
+  'perk.pyrophyticPines.name': 'Pins pyrophytes',
+  'perk.pyrophyticPines.desc': "Après l'Incendie, 20 % des pins repoussent en semis.",
+  'perk.ancestralSong.name': 'Chant ancestral',
+  'perk.ancestralSong.desc': '+25 % de Chants.',
+
+  'journal.first.oak': 'Un chêne prend racine. Il a des siècles devant lui.',
+  'journal.first.beech': 'Un hêtre étend son ombre dense.',
+  'journal.first.motherTree':
+    'Un vieux chêne devient arbre-mère : le réseau se rassemble autour de lui.',
+  'journal.first.venerable': 'Un chêne devient vénérable. La forêt commence à se souvenir.',
+  'journal.arrival.roeDeer': "Un chevreuil s'avance dans une clairière.",
+  'journal.arrival.tawnyOwl': 'Au crépuscule, une chouette hulotte appelle depuis un vieux chêne.',
+  'journal.arrival.wolf':
+    'Un loup hurle. Les chevreuils se déplacent, et les clairières reverdissent.',
+  'journal.arrival.firefly': "Des lucioles s'allument au-dessus de la mare.",
+  'journal.era.6':
+    "La forêt garde chaque année dans ses cernes : l'Ère VI, la forêt ancienne, commence.",
+  'journal.fire':
+    'La forêt brûle. Dans la cendre tiède, des pousses percent déjà : +{ash} Cendre, +{seeds} graines dormantes.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -448,6 +551,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.resource.deadwood.desc':
     'Branches et troncs tombés : champignons, souches et tas de bois en sont faits.',
   'wiki.resource.resin.desc': 'La résine des pins. Elle paie certaines adaptations.',
+  'wiki.resource.glow.desc':
+    'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables.',
+  'wiki.resource.rings.desc':
+    'Un cerne par an pour chaque chêne vénérable. La forêt se souvient : la Pyrophytie en a besoin.',
 
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',

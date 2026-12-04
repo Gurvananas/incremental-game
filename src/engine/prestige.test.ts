@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { PLANTS } from '../data/plants';
+import {
+  ASH_BIOMASS_PER_POINT,
+  ASH_BIOMASS_THRESHOLD,
+  ASH_PRODUCTION_BONUS,
+  FERTILE_SOIL_LICHENS,
+  PERKS,
+} from '../data/prestige';
+import { RESOURCES } from '../data/resources';
+import { plant } from './actions';
+import { getNiches } from './habitat';
+import { buyPerk, burn, canBurn, getBiomass, getFireGains } from './prestige';
+import { getCaps, getProduction } from './production';
+import { makeState } from './testing';
+
+const ERA_IV = [
+  'symbiosis',
+  'rooting',
+  'flowering',
+  'pollination',
+  'dispersal',
+  'fruiting',
+  'lignification',
+] as const;
+
+describe('the Fire', () => {
+  const forest = makeState({
+    plants: { grass: 50, oak: 150, birch: 20, hazel: 30 },
+    animals: { earthworm: 10, bee: 10, tit: 10, fox: 2 },
+    discoveries: ERA_IV,
+    resources: { seeds: 500 },
+  });
+
+  it('needs Era IV', () => {
+    expect(canBurn(makeState())).toBe(false);
+    expect(canBurn(forest)).toBe(true);
+  });
+
+  it('turns biomass into Ash and diversity into dormant seeds', () => {
+    const gains = getFireGains(forest);
+    expect(gains.biomass).toBeCloseTo(getBiomass(forest));
+    expect(gains.ash).toBe(
+      Math.floor((gains.biomass - ASH_BIOMASS_THRESHOLD) / ASH_BIOMASS_PER_POINT),
+    );
+    // 4 living plants and 4 animals: 8 species, under the threshold of 10.
+    expect(gains.species).toBe(8);
+    expect(gains.dormantSeeds).toBe(0);
+  });
+
+  it('doubles the Ash with Pyrophytia', () => {
+    const ready = { ...forest, discoveries: [...ERA_IV, 'pyrophytia'] as const };
+    expect(getFireGains(ready).ash).toBe(2 * getFireGains(forest).ash);
+  });
+
+  it('starts again from bare ground, keeping the legacy', () => {
+    const gains = getFireGains(forest);
+    const reborn = burn(forest);
+    expect(reborn.days).toBe(0);
+    expect(reborn.plants.oak).toBe(0);
+    expect(reborn.discoveries).toEqual([]);
+    expect(reborn.legacy.ash).toBe(gains.ash);
+    expect(reborn.legacy.fires).toBe(1);
+    expect(reborn.legacy.notebook).toContain('oak');
+    expect(reborn.events.at(-1)).toMatchObject({ kind: 'fire', ash: gains.ash });
+  });
+
+  it('makes every later run produce more', () => {
+    const plain = makeState({ plants: { grass: 10 } });
+    const withAsh = { ...plain, legacy: { ...plain.legacy, ash: 50 } };
+    expect(getProduction(withAsh).rates.sap).toBeCloseTo(
+      getProduction(plain).rates.sap * (1 + 50 * ASH_PRODUCTION_BONUS),
+    );
+  });
+});
+
+describe('the seed bank', () => {
+  const rich = {
+    ...makeState({ discoveries: ERA_IV }),
+    legacy: { ...makeState().legacy, dormantSeeds: 20 },
+  };
+
+  it('sells advantages for dormant seeds, up to their level cap', () => {
+    const bought = buyPerk(rich, 'fertileSoil');
+    expect(bought.legacy.dormantSeeds).toBe(20 - PERKS.fertileSoil.cost);
+    expect(bought.legacy.perks.fertileSoil).toBe(1);
+    expect(buyPerk(bought, 'fertileSoil')).toBe(bought);
+  });
+
+  it('gives their head start at once when bought', () => {
+    const now = buyPerk(buyPerk(rich, 'fertileSoil'), 'lichenMemory');
+    expect(now.plants.lichen).toBe(FERTILE_SOIL_LICHENS);
+    expect(now.discoveries).toEqual(expect.arrayContaining(['symbiosis', 'rooting', 'flowering']));
+  });
+
+  it('applies them to the next run', () => {
+    let state = rich;
+    for (const id of ['fertileSoil', 'lichenMemory', 'deepRoots'] as const) {
+      state = buyPerk(state, id);
+    }
+    const reborn = burn(state);
+    expect(reborn.plants.lichen).toBe(FERTILE_SOIL_LICHENS);
+    expect(reborn.discoveries).toEqual(['symbiosis', 'rooting', 'flowering']);
+    expect(getCaps(reborn).water).toBeCloseTo(RESOURCES.water.baseCap * 1.1);
+  });
+});
+
+describe('Era V and VI', () => {
+  it('turns an old oak into a mother tree that feeds every tree', () => {
+    const state = makeState({
+      plants: { oak: 5, birch: 5 },
+      old: { oak: 1 },
+      resources: { spores: 500 },
+      discoveries: ['mycorrhizae', 'canopy', 'motherTrees'],
+    });
+    const next = plant(state, 'motherTree');
+    expect(next.plants.oak).toBe(4);
+    expect(next.old.oak).toBe(0);
+    expect(next.plants.motherTree).toBe(1);
+    expect(getProduction(next).modifiers.trees).toBeCloseTo(1 + PLANTS.motherTree.treeBonus);
+    // No old oak left: no second one.
+    expect(plant(next, 'motherTree')).toBe(next);
+  });
+
+  it('gives wolves a territory for every 20 trees', () => {
+    expect(getNiches(makeState({ plants: { oak: 45 } })).territory).toBe(2);
+  });
+
+  it('opens clearings where trees fall', () => {
+    expect(getNiches({ ...makeState(), clearings: 3.7 }).clearing).toBe(3);
+  });
+
+  it('makes fireflies glow in summer only', () => {
+    const night = makeState({
+      plants: { pond: 5 },
+      animals: { firefly: 5 },
+      assignments: { firefly: 5 },
+    });
+    expect(getProduction(night).rates.glow).toBe(0);
+    const summer = { ...night, days: 100 };
+    expect(getProduction(summer).rates.glow).toBeGreaterThan(0);
+  });
+});

@@ -9,6 +9,9 @@ export const NICHE_IDS = [
   'branch',
   'cavity',
   'deadwood',
+  'wetLitter',
+  'clearing',
+  'territory',
 ] as const;
 export type NicheId = (typeof NICHE_IDS)[number];
 

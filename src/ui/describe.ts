@@ -92,6 +92,18 @@ export function describePlantEffects(id: PlantId): string[] {
   if (def.grazingShield > 0) {
     lines.push(t('effect.grazingShield'));
   }
+  if (def.fromOld !== null) {
+    lines.push(t('effect.fromOld', { name: plantName(def.fromOld) }));
+  }
+  if (def.treeBonus > 0) {
+    lines.push(t('effect.treeBonus', { percent: percent(def.treeBonus) }));
+  }
+  for (const resource of RESOURCE_IDS) {
+    const boost = def.boosts[resource];
+    if (boost !== undefined) {
+      lines.push(t('effect.boosts', { percent: percent(boost), resource: resourceName(resource) }));
+    }
+  }
   if (def.crown > 0) {
     lines.push(t('effect.crown', { amount: amount(def.crown) }));
   }
@@ -128,6 +140,15 @@ export function describeSpeciesEffects(id: SpeciesId): string[] {
   lines.push(...nicheLines(def.makesNiches));
   if (def.beetleShield > 0) {
     lines.push(t('effect.beetleShield'));
+  }
+  if (def.grazingShield > 0) {
+    lines.push(t('effect.grazingShield'));
+  }
+  if (def.keepsClearings) {
+    lines.push(t('effect.keepsClearings'));
+  }
+  if (def.activeSeason !== null) {
+    lines.push(t('effect.activeSeason', { season: t(`season.${def.activeSeason}`) }));
   }
   for (const plant of PLANT_IDS) {
     if ((def.plantsPerDay[plant] ?? 0) > 0) {
@@ -177,6 +198,9 @@ export function describeDiscoveryEffects(id: DiscoveryId): string[] {
   if (def.revealsBalance === true) {
     lines.push(t('effect.balance'));
   }
+  if (def.ashMultiplier !== undefined) {
+    lines.push(t('effect.ashMultiplier', { factor: amount(def.ashMultiplier) }));
+  }
   if (def.era !== undefined) {
     lines.push(t('effect.era', { numeral: roman(def.era) }));
   }
@@ -223,6 +247,9 @@ export function describeAdaptationEffects(id: AdaptationId): string[] {
   }
   if (def.callDiscount > 0) {
     lines.push(t('effect.callDiscount', { percent: percent(def.callDiscount) }));
+  }
+  if (def.planting !== 1) {
+    lines.push(t('effect.planting', { factor: amount(def.planting) }));
   }
   return lines;
 }

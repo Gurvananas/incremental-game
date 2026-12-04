@@ -1,3 +1,4 @@
+import { PLANTS } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { MAST_SEED_MULTIPLIER } from '../data/weather';
 import { getCaps, getProduction, type Production } from '../engine/production';
@@ -40,6 +41,17 @@ function breakdown(id: ResourceId, production: Production): string {
   }
   if (id === 'seeds' && seedBonus > 1) {
     lines.push(t('breakdown.seedBonus', { factor: factor(seedBonus) }));
+  }
+  const { ash, trees } = production.modifiers;
+  const produced = production.lines[id].some((line) => line.amount > 0 && line.source !== 'rain');
+  const fromTrees = production.lines[id].some(
+    (line) => line.amount > 0 && isPlantSource(line.source) && PLANTS[line.source].crown > 0,
+  );
+  if (fromTrees && trees > 1) {
+    lines.push(t('breakdown.trees', { factor: factor(trees) }));
+  }
+  if (produced && ash > 1) {
+    lines.push(t('breakdown.ash', { factor: factor(ash) }));
   }
   if (
     balanceMultiplier !== 1 &&

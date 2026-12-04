@@ -1,0 +1,59 @@
+/** The Fire, the prestige (docs/design.md, "Prestige : l'Incendie"). */
+
+/** A Fire is possible from this era on (it only pays off later). */
+export const FIRE_MIN_ERA = 4;
+
+/** Ash = floor((biomass − threshold) / per point). */
+export const ASH_BIOMASS_THRESHOLD = 5000;
+export const ASH_BIOMASS_PER_POINT = 500;
+
+/** Each point of Ash adds this much to all production, for good. */
+export const ASH_PRODUCTION_BONUS = 0.01;
+
+/** Dormant seeds = living species at the Fire minus this. */
+export const DORMANT_SPECIES_THRESHOLD = 10;
+
+export const PERK_IDS = [
+  'fertileSoil',
+  'deepRoots',
+  'wingedSeeds',
+  'soilBank',
+  'lichenMemory',
+  'pyrophyticPines',
+  'ancestralSong',
+] as const;
+export type PerkId = (typeof PERK_IDS)[number];
+
+export interface PerkDef {
+  /** Dormant seeds for each level. */
+  readonly cost: number;
+  /** How many times it can be bought. */
+  readonly maxLevel: number;
+}
+
+/** The seed bank: permanent advantages bought with dormant seeds. */
+export const PERKS: Readonly<Record<PerkId, PerkDef>> = {
+  fertileSoil: { cost: 1, maxLevel: 1 },
+  deepRoots: { cost: 3, maxLevel: 5 },
+  wingedSeeds: { cost: 3, maxLevel: 1 },
+  soilBank: { cost: 3, maxLevel: 1 },
+  lichenMemory: { cost: 5, maxLevel: 1 },
+  pyrophyticPines: { cost: 5, maxLevel: 1 },
+  ancestralSong: { cost: 5, maxLevel: 1 },
+};
+
+/** Fertile soil: the next runs start with this. */
+export const FERTILE_SOIL_HUMUS = 50;
+export const FERTILE_SOIL_LICHENS = 5;
+/** Deep roots: +10% to all storage caps per level. */
+export const DEEP_ROOTS_STORAGE = 0.1;
+/** Winged seeds: birches grow this many times faster. */
+export const WINGED_SEEDS_GROWTH = 2;
+/** Soil bank: share of the seeds that survive the Fire. */
+export const SOIL_BANK_SHARE = 0.1;
+/** Lichen memory: the first discoveries are known from the start. */
+export const LICHEN_MEMORY_DISCOVERIES = 3;
+/** Pyrophytic pines: share of the pines that come back as seedlings after the Fire. */
+export const PYROPHYTIC_PINES_SHARE = 0.2;
+/** Ancestral song: more Songs. */
+export const ANCESTRAL_SONG_BONUS = 0.25;

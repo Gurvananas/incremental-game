@@ -1,0 +1,124 @@
+import { PERKS, PERK_IDS } from '../data/prestige';
+import { ASH_PRODUCTION_BONUS } from '../data/prestige';
+import { buyPerk, burn, canBurn, getFireGains, perkCost } from '../engine/prestige';
+import type { GameState } from '../engine/state';
+import { getLocale, t } from '../i18n';
+import { button, h, hiddenSlot, slot, textSlot } from './dom';
+import type { Act } from './forestTab';
+import { formatNumber, formatPercent } from './format';
+
+/** The Fire: a preview of what burning gives now, the button, and the seed bank. */
+export function createFireTab(act: Act): {
+  element: HTMLElement;
+  render: (state: GameState) => void;
+} {
+  const locked = h('p', { className: 'muted', text: t('fire.locked') });
+  const setLockedHidden = hiddenSlot(locked);
+  const lines = ['biomass', 'species', 'ash', 'seeds'].map(() => {
+    const element = h('li');
+    return { element, set: textSlot(element) };
+  });
+  const burnButton = button({ className: 'card fire-button', text: t('fire.button') }, [], () => {
+    if (window.confirm(t('fire.confirm'))) {
+      act(burn);
+    }
+  });
+  const setBurnDisabled = slot((disabled: boolean) => {
+    burnButton.disabled = disabled;
+  });
+  const legacy = h('p', { className: 'muted' });
+  const setLegacy = textSlot(legacy);
+  const setLegacyHidden = hiddenSlot(legacy);
+
+  const bankIntro = h('p', { className: 'muted' });
+  const setBankIntro = textSlot(bankIntro);
+  const perks = PERK_IDS.map((id) => {
+    const level = h('span', { className: 'card-count' });
+    const cost = h('span', { className: 'cost' });
+    const element = button(
+      { className: 'card', title: t(`perk.${id}.desc`) },
+      [
+        h('span', { className: 'card-head' }, [
+          h('span', { className: 'card-name', text: t(`perk.${id}.name`) }),
+          level,
+        ]),
+        cost,
+        h('span', { className: 'card-effect', text: t(`perk.${id}.desc`) }),
+      ],
+      () => act((state) => buyPerk(state, id)),
+    );
+    return {
+      id,
+      element,
+      setLevel: textSlot(level),
+      setCost: textSlot(cost),
+      setDisabled: slot((disabled: boolean) => {
+        element.disabled = disabled;
+      }),
+    };
+  });
+  const bank = h('section', { className: 'bank' }, [
+    h('h3', { text: t('bank.title') }),
+    bankIntro,
+    h(
+      'div',
+      { className: 'cards' },
+      perks.map((perk) => perk.element),
+    ),
+  ]);
+  const setBankHidden = hiddenSlot(bank);
+
+  const gainsList = h(
+    'ul',
+    { className: 'fire-gains' },
+    lines.map((line) => line.element),
+  );
+  const setGainsHidden = hiddenSlot(gainsList);
+  const setButtonHidden = hiddenSlot(burnButton);
+  const element = h('div', {}, [
+    h('p', { className: 'muted intro', text: t('fire.intro') }),
+    locked,
+    gainsList,
+    burnButton,
+    legacy,
+    bank,
+  ]);
+
+  return {
+    element,
+    render(state) {
+      const locale = getLocale();
+      const open = canBurn(state);
+      setLockedHidden(open);
+      setGainsHidden(!open);
+      setButtonHidden(!open);
+      setBurnDisabled(!open);
+      const gains = getFireGains(state);
+      const [biomass, species, ash, seeds] = lines;
+      biomass?.set(t('fire.biomass', { value: formatNumber(gains.biomass, { locale }) }));
+      species?.set(t('fire.species', { count: gains.species }));
+      ash?.set(
+        t('fire.ash', {
+          count: gains.ash,
+          percent: formatPercent(gains.ash * ASH_PRODUCTION_BONUS, { locale }),
+        }),
+      );
+      seeds?.set(t('fire.seeds', { count: gains.dormantSeeds }));
+
+      const { fires, notebook, dormantSeeds } = state.legacy;
+      setLegacyHidden(fires === 0);
+      setLegacy(t('fire.legacy', { fires, seen: notebook.length }));
+
+      const anything = fires > 0 || dormantSeeds > 0;
+      setBankHidden(!anything);
+      setBankIntro(t('bank.intro', { count: dormantSeeds }));
+      for (const perk of perks) {
+        const level = state.legacy.perks[perk.id];
+        perk.setLevel(t('bank.level', { level, max: PERKS[perk.id].maxLevel }));
+        const cost = perkCost(state, perk.id);
+        perk.setCost(cost === null ? '' : t('bank.cost', { cost }));
+        perk.setDisabled(cost === null || dormantSeeds < cost);
+      }
+    },
+  };
+}

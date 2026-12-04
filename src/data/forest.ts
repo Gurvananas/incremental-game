@@ -17,3 +17,12 @@ export const YOUNG_PRODUCTION = 0.5;
 
 /** The engine keeps this many recent events for the journal. */
 export const EVENT_LOG_SIZE = 30;
+
+/** A fallen tree leaves a clearing; clearings close up by this share each day. */
+export const CLEARING_CLOSING_PER_DAY = 0.01;
+
+/** Roe deer browsing slows that closing, down to this share at most. */
+export const CLEARING_MIN_CLOSING = 0.1;
+
+/** One wolf territory for this many adult trees. */
+export const TREES_PER_TERRITORY = 20;

@@ -15,6 +15,8 @@ const LATE_DECISION_EVERY = 5;
 
 export interface SimulationOptions {
   readonly seed: number;
+  /** Start from this state instead of bare ground (e.g. right after a Fire). */
+  readonly initial?: GameState;
   /** Real seconds to play. */
   readonly seconds: number;
   readonly profile?: BotProfile;
@@ -70,10 +72,11 @@ function checkInvariants(state: GameState, second: number, violations: string[])
  */
 export function runSimulation({
   seed,
+  initial,
   seconds,
   profile = ACTIVE_PLAYER,
 }: SimulationOptions): SimulationReport {
-  let state = createInitialState(seed);
+  let state = initial ?? createInitialState(seed);
   let firstPlant: number | undefined;
   const discoveries: Partial<Record<DiscoveryId, number>> = {};
   const eras: Partial<Record<Era, number>> = { 1: 0 };
@@ -81,9 +84,14 @@ export function runSimulation({
   let lastPurchase = 0;
   let longestWait = 0;
   let longestWaitFrom = 0;
-  const samples: Sample[] = [{ second: 0, date: getCalendar(0), state }];
+  const samples: Sample[] = [{ second: 0, date: getCalendar(state.days), state }];
+  // A run that starts with discoveries already made (lichen memory) counts them at 0.
+  for (const id of state.discoveries) {
+    discoveries[id] = 0;
+  }
+  eras[getEra(state)] ??= 0;
   const violations: string[] = [];
-  let lastSeason = getCalendar(0).season;
+  let lastSeason = getCalendar(state.days).season;
 
   for (let second = 0; second < seconds; second++) {
     // After the first hour the player checks in every few seconds, not every second.

@@ -414,3 +414,32 @@ body {
   opacity: 0.5;
   cursor: default;
 }
+
+.card-note {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.fire-gains {
+  margin: 8px 0 12px;
+}
+
+.fire-gains li {
+  padding: 2px 0;
+}
+
+.fire-button {
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.bank h3 {
+  margin: 16px 0 4px;
+  font-size: 14px;
+}
+
+.ash {
+  background: var(--border);
+}

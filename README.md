@@ -6,7 +6,7 @@ food web, then let it burn and grow back stronger.
 Un jeu incrémental sur une forêt : faire pousser une friche jusqu'à la forêt ancienne, équilibrer
 un réseau vivant, puis la laisser brûler pour renaître plus forte.
 
-**Status:** v0.3. Eras I to IV are playable (about 7 hours): plantations, discoveries, fauna and food web, the Balance index, trees that grow old and fall, canopy and shade, daily weather, threats and adaptations.
+**Status:** v0.4. All six eras are playable and the Fire closes the loop: burn the forest, keep Ash and dormant seeds, buy permanent advantages, grow back faster.
 
 ## Develop
 

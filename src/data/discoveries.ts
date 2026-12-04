@@ -17,6 +17,11 @@ export const DISCOVERY_IDS = [
   'mycorrhizae',
   'migration',
   'canopy',
+  'motherTrees',
+  'trophicCascade',
+  'bioluminescence',
+  'memory',
+  'pyrophytia',
 ] as const;
 export type DiscoveryId = (typeof DISCOVERY_IDS)[number];
 
@@ -33,6 +38,8 @@ export interface DiscoveryDef {
   readonly era?: Era;
   /** Turns on the Balance index (biodiversity multiplier). */
   readonly revealsBalance?: boolean;
+  /** Multiplies the Ash a Fire gives. */
+  readonly ashMultiplier?: number;
 }
 
 const BASE = { requires: [], storageMultiplier: {}, productionMultiplier: {}, grants: {} } as const;
@@ -73,4 +80,26 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
   },
   migration: { ...BASE, cost: { spores: 5000 }, requires: ['lignification'] },
   canopy: { ...BASE, cost: { spores: 9000 }, requires: ['lignification'], era: 5 },
+  motherTrees: {
+    ...BASE,
+    cost: { spores: 15000 },
+    requires: ['mycorrhizae', 'canopy'],
+    storageMultiplier: { spores: 2 },
+  },
+  trophicCascade: { ...BASE, cost: { spores: 25000 }, requires: ['predation', 'canopy'] },
+  bioluminescence: { ...BASE, cost: { spores: 30000 }, requires: ['mycorrhizae', 'canopy'] },
+  memory: {
+    ...BASE,
+    cost: { spores: 200000 },
+    requires: ['motherTrees'],
+    storageMultiplier: { spores: 2 },
+    era: 6,
+  },
+  // Pine cones that only open in a fire: the forest is ready to burn and come back.
+  pyrophytia: {
+    ...BASE,
+    cost: { spores: 150000, rings: 20 },
+    requires: ['memory'],
+    ashMultiplier: 2,
+  },
 };

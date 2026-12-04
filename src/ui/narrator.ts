@@ -37,6 +37,8 @@ function tellEvent(event: GameState['events'][number]): string | undefined {
       return t(`journal.beetles.${event.phase}`);
     case 'seedlingsLost':
       return t('journal.seedlingsLost', { count: event.count });
+    case 'fire':
+      return t('journal.fire', { ash: event.ash, seeds: event.dormantSeeds });
     case 'planted':
       return t('journal.planted', {
         species: speciesName(event.species),
@@ -69,6 +71,16 @@ export function createNarrator(journal: Journal): Narrator {
       return;
     }
     if (before === state) {
+      return;
+    }
+    if (state.legacy.fires !== before.legacy.fires) {
+      for (const event of state.events) {
+        const text = tellEvent(event);
+        if (text !== undefined) {
+          journal.add(text);
+        }
+      }
+      lastEvent = state.eventCount;
       return;
     }
 
@@ -113,6 +125,9 @@ export function createNarrator(journal: Journal): Narrator {
     }
     if (eraBefore < 5 && era >= 5) {
       journal.add(t('journal.era.5'));
+    }
+    if (eraBefore < 6 && era >= 6) {
+      journal.add(t('journal.era.6'));
     }
 
     if (!isBalanceActive(before) && isBalanceActive(state)) {
