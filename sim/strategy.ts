@@ -7,7 +7,8 @@ import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resourc
 import { SPECIES_IDS } from '../src/data/species';
 import { DROUGHT_WATER_SHARE } from '../src/data/threats';
 import { getCalendar } from '../src/engine/calendar';
-import { castRitual } from '../src/engine/spirit';
+import type { RitualId } from '../src/data/spirit';
+import { castRitual, getRitualCost } from '../src/engine/spirit';
 import {
   adapt,
   assignNiches,
@@ -180,15 +181,23 @@ function convertOldTrees(state: GameState): { state: GameState; bought: boolean 
 function castRituals(state: GameState): { state: GameState; bought: boolean } {
   const { season } = getCalendar(state.days);
   const { active } = state.rituals;
+  // Glow kept for the next venerable: an old oak that finds it short becomes a mother tree.
+  const reserve = isPlantUnlocked(state, 'venerable')
+    ? (getPlantCost(state, 'venerable').glow ?? 0)
+    : 0;
+  const cast = (current: GameState, id: RitualId): GameState =>
+    current.resources.glow - (getRitualCost(current, id).glow ?? 0) >= reserve
+      ? castRitual(current, id)
+      : current;
   let next = state;
   const thirsty = state.resources.water < 2 * DROUGHT_WATER_SHARE * getCaps(state).water;
   if (season === 'summer' && thirsty && active.rainCall === 0) {
-    next = castRitual(next, 'rainCall');
+    next = cast(next, 'rainCall');
   }
   const growing = season === 'spring' || season === 'summer';
   const trees = next.seedlings.filter((s) => PLANTS[s.plant].crown > 0).length;
   if (growing && trees > 0 && active.seedBlessing === 0) {
-    next = castRitual(next, 'seedBlessing');
+    next = cast(next, 'seedBlessing');
   }
   return { state: next, bought: next !== state };
 }
