@@ -6,6 +6,7 @@ import {
   BEETLE_CALM_DAYS,
   BEETLE_DEATH_PER_DAY,
   BEETLE_MAX_SHIELD,
+  BEETLE_MIN_PINES,
   BEETLE_PINE_SHARE,
   BEETLE_RISK_DAYS,
   DROUGHT_SEEDLING_DEATH_PER_DAY,
@@ -179,7 +180,7 @@ export function runDay(state: GameState, day: number): GameState {
   // Bark beetles: too many pines, plus drought or heat, for a few days in a row.
   const trees = PLANT_IDS.reduce((sum, p) => sum + (PLANTS[p].crown > 0 ? plants[p] : 0), 0);
   const risky =
-    plants.pine >= 5 &&
+    plants.pine >= BEETLE_MIN_PINES &&
     plants.pine / trees >= BEETLE_PINE_SHARE &&
     (drought || weather.kind === 'heatwave');
   // Positive: risky days in a row; negative: calm days in a row (so it does not flicker).

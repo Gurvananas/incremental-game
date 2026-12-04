@@ -28,7 +28,9 @@ src/
   engine/   logique pure : state, step/advance, production, calendrier, hors ligne, sauvegarde, RNG.
   i18n/     textes de l'interface (en = référence, fr = traduction partielle avec repli).
   ui/       affichage, boucle temps réel, stockage navigateur, debug. Seule couche qui touche au DOM.
-  main.ts   point d'entrée : charge la sauvegarde, lance la boucle, l'autosave.
+    wiki/   le wiki : derive.ts (lit les données), content.ts (pages, sans DOM), render.ts (affichage).
+  main.ts   point d'entrée du jeu (index.html) : charge la sauvegarde, lance la boucle, l'autosave.
+  wiki.ts   point d'entrée du wiki (wiki.html), lié depuis le bandeau du jeu.
 sim/        simulateur d'équilibrage (Node), lancé en CI.
 docs/       design et décisions.
 ```
@@ -53,6 +55,10 @@ Flux : `data` → `engine` (calcule un nouvel état) → `ui` (affiche). Jamais 
 9. **Affichage** : construire le DOM une fois, puis n'écrire que ce qui change (`textSlot`).
 10. **Le simulateur doit rester vert.** Quand une mécanique arrive, enrichir `sim/simulate.ts`
     (stratégie, objectifs de rythme par ère tirés de `docs/design.md`).
+11. **Le wiki suit le jeu.** Plantations, espèces, découvertes, adaptations, météo et ressources
+    y apparaissent seules, à partir de `src/data`. Une nouvelle mécanique ou un nouveau chiffre de
+    règle y ajoute sa section ou sa ligne (`src/ui/wiki/content.ts`, textes `wiki.*`), jamais un
+    chiffre écrit dans le texte.
 
 ## Façon de travailler
 

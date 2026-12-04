@@ -12,7 +12,7 @@ import {
   isSpeciesUnlocked,
 } from '../engine/unlocks';
 import { getLocale, t } from '../i18n';
-import { button, classSlot, h, hiddenSlot, slot, textSlot } from './dom';
+import { button, classSlot, h, hiddenSlot, link, slot, textSlot } from './dom';
 import { createAdaptationsTab } from './adaptationsTab';
 import { createFaunaTab } from './faunaTab';
 import { createForestTab, type Act } from './forestTab';
@@ -20,6 +20,7 @@ import { formatNumber, formatPercent, roman } from './format';
 import type { Journal } from './journal';
 import { createMyceliumTab } from './myceliumTab';
 import { createNarrator } from './narrator';
+import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 
 type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations';
@@ -52,6 +53,13 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const fauna = createFaunaTab(act);
   const adaptations = createAdaptationsTab(act);
   const narrate = createNarrator(journal);
+  // The wiki opens beside the game, which keeps growing meanwhile.
+  const wikiLink = link(
+    { className: 'wiki-link', text: t('wiki.link') },
+    pageHref('wiki', getLocale()),
+  );
+  wikiLink.target = '_blank';
+  wikiLink.rel = 'noopener';
 
   let active: TabId = 'forest';
   const open: Record<TabId, boolean> = {
@@ -97,6 +105,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       sky,
       date,
       h('span', { className: 'version', text: `v${__APP_VERSION__}` }),
+      wikiLink,
     ]),
     h('main', { className: 'layout' }, [
       resources.element,

@@ -18,6 +18,7 @@ npm run dev      # play locally, with the debug panel
 npm run check    # types, lint, format, tests, simulation, build
 ```
 
+- Wiki for players: `wiki.html` (linked from the game header), built from the game data
 - Game design: [`docs/design.md`](docs/design.md)
 - Decision log: [`docs/decisions.md`](docs/decisions.md)
 - Working rules (for humans and AI assistants): [`CLAUDE.md`](CLAUDE.md)

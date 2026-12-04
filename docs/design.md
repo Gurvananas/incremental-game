@@ -407,6 +407,7 @@ L'interface garde la sobriété textuelle de Kittens Game : ressources à gauche
 - **Colonne des ressources** : valeur, plafond, taux par seconde et barre de remplissage. L'infobulle détaille chaque source et chaque multiplicateur, ce qui rend la profondeur lisible.
 - **Onglet central** : boutons avec leur coût. Un coût qui dépasse le plafond s'affiche en rouge ; sinon, le bouton indique le temps restant avant de pouvoir payer.
 - **Journal** : événements, menaces annoncées, événements à cliquer et textes d'ambiance.
+- **Wiki** : une page à part (`wiki.html`), ouverte depuis le bandeau. Elle décrit ce qui est jouable (ères, ressources, plantations, découvertes, faune, niches, adaptations, saisons, météo, Équilibre, menaces) et lit ses chiffres dans les données du jeu.
 
 **Onglets, révélés au fil de la partie**
 
