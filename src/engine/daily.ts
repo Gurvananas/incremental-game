@@ -34,6 +34,7 @@ import {
 import { getCalendar } from './calendar';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
+import { passRitualDay } from './spirit';
 import { isPlantUnlocked } from './unlocks';
 import type { GameEvent, GameState, Seedling, Weather } from './state';
 
@@ -292,6 +293,7 @@ export function runDay(state: GameState, day: number): GameState {
     mastYear,
     beetleRiskDays,
     outbreak,
+    rituals: passRitualDay(state.rituals),
     events: [...state.events, ...logged].slice(-EVENT_LOG_SIZE),
     eventCount,
     rng: dice.state,

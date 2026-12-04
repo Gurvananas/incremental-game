@@ -5,6 +5,9 @@ import type { PerkId } from '../src/data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId } from '../src/data/plants';
 import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resources';
 import { SPECIES_IDS } from '../src/data/species';
+import { DROUGHT_WATER_SHARE } from '../src/data/threats';
+import { getCalendar } from '../src/engine/calendar';
+import { castRitual } from '../src/engine/spirit';
 import {
   adapt,
   assignNiches,
@@ -170,6 +173,26 @@ function convertOldTrees(state: GameState): { state: GameState; bought: boolean 
   return { state: next, bought };
 }
 
+/**
+ * Rituals: rain when a summer drought looms, a blessing in spring or summer
+ * when tree seedlings are waiting. Old oaks are converted first.
+ */
+function castRituals(state: GameState): { state: GameState; bought: boolean } {
+  const { season } = getCalendar(state.days);
+  const { active } = state.rituals;
+  let next = state;
+  const thirsty = state.resources.water < 2 * DROUGHT_WATER_SHARE * getCaps(state).water;
+  if (season === 'summer' && thirsty && active.rainCall === 0) {
+    next = castRitual(next, 'rainCall');
+  }
+  const growing = season === 'spring' || season === 'summer';
+  const trees = next.seedlings.filter((s) => PLANTS[s.plant].crown > 0).length;
+  if (growing && trees > 0 && active.seedBlessing === 0) {
+    next = castRitual(next, 'seedBlessing');
+  }
+  return { state: next, bought: next !== state };
+}
+
 /** The order in which the simulated player spends dormant seeds. */
 const PERK_ORDER: readonly PerkId[] = [
   'lichenMemory',
@@ -232,6 +255,9 @@ export function botTurn(
   const converted = convertOldTrees(next);
   next = converted.state;
   bought ||= converted.bought;
+  const cast = castRituals(next);
+  next = cast.state;
+  bought ||= cast.bought;
   const patience = profile.patienceSeconds + profile.patienceGrowth * elapsedSeconds;
   for (let i = 0; i < 20; i++) {
     const id = target(next, patience);

@@ -8,6 +8,7 @@ import { SECONDS_PER_DAY } from '../data/time';
 import { getCalendar } from './calendar';
 import { runDay } from './daily';
 import { getCaps, getProduction, type Production } from './production';
+import { ritualGrowth } from './spirit';
 import type { GameState, Seedling } from './state';
 
 /** Fixed simulation step, in real seconds (5 ticks per second). */
@@ -28,9 +29,10 @@ function grow(state: GameState, days: number, grazing: number): GameState {
   const plants = { ...state.plants } as Record<PlantId, number>;
   const seedlings: Seedling[] = [];
   const wingedSeeds = state.legacy.perks.wingedSeeds > 0 ? WINGED_SEEDS_GROWTH : 1;
+  const blessed = ritualGrowth(state);
   for (const seedling of state.seedlings) {
     const speed = seedling.plant === 'birch' ? wingedSeeds : 1;
-    const daysLeft = seedling.daysLeft - days * grazing * speed;
+    const daysLeft = seedling.daysLeft - days * grazing * speed * blessed;
     if (daysLeft <= 1e-9) {
       plants[seedling.plant] += 1;
     } else {

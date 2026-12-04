@@ -5,12 +5,16 @@ import { RESOURCE_IDS } from '../data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
 import { PERK_IDS, PERKS } from '../data/prestige';
+import { RITUAL_IDS } from '../data/spirit';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
   NO_LEGACY,
+  NO_RITUALS,
   noPerks,
+  noRituals,
   type Legacy,
+  type Rituals,
   initialResources,
   noAnimals,
   noPlants,
@@ -148,6 +152,28 @@ function hydrateLegacy(raw: unknown): Legacy {
   };
 }
 
+function hydrateRituals(raw: unknown): Rituals {
+  if (!isRecord(raw) || !isNonNegativeNumber(raw.year) || !Number.isInteger(raw.year)) {
+    return NO_RITUALS;
+  }
+  const counts = (
+    value: unknown,
+    wholeNumbers: boolean,
+  ): Record<(typeof RITUAL_IDS)[number], number> => {
+    const result = noRituals();
+    if (isRecord(value)) {
+      for (const id of RITUAL_IDS) {
+        const count = value[id];
+        if (isNonNegativeNumber(count) && (!wholeNumbers || Number.isInteger(count))) {
+          result[id] = count;
+        }
+      }
+    }
+    return result;
+  };
+  return { year: raw.year, uses: counts(raw.uses, true), active: counts(raw.active, false) };
+}
+
 function hydrateWeather(raw: unknown): Weather {
   if (
     isRecord(raw) &&
@@ -240,6 +266,7 @@ function hydrate(raw: unknown): GameState {
         ? raw.beetleRiskDays
         : 0,
     outbreak: raw.outbreak === true,
+    rituals: hydrateRituals(raw.rituals),
     // Past events were already told; the journal starts afresh after a load.
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,

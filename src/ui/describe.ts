@@ -15,6 +15,7 @@ import {
   ANCESTRAL_SONG_BONUS,
   type PerkId,
 } from '../data/prestige';
+import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
 import { DAYS_PER_YEAR } from '../data/time';
 import type { RateSource } from '../engine/production';
 import { getLocale, t } from '../i18n';
@@ -48,6 +49,25 @@ export function nicheName(id: NicheId): string {
 
 export function discoveryName(id: DiscoveryId): string {
   return t(`discovery.${id}.name`);
+}
+
+export function ritualName(id: RitualId): string {
+  return t(`ritual.${id}.name`);
+}
+
+/** What a ritual does, with its numbers read from the data. */
+export function describeRitualEffects(id: RitualId): string[] {
+  const def = RITUALS[id];
+  const lines: string[] = [];
+  if (def.weather !== undefined) {
+    lines.push(
+      t('ritual.effect.weather', { weather: t(`weather.${def.weather}`), days: amount(def.days) }),
+    );
+  }
+  if (def.growth !== 1) {
+    lines.push(t('ritual.effect.growth', { factor: amount(def.growth), days: amount(def.days) }));
+  }
+  return lines;
 }
 
 export function adaptationName(id: AdaptationId): string {
@@ -183,6 +203,11 @@ export function describeDiscoveryEffects(id: DiscoveryId): string[] {
   for (const species of SPECIES_IDS) {
     if (SPECIES[species].requires.includes(id)) {
       lines.push(t('effect.attracts', { name: speciesName(species) }));
+    }
+  }
+  for (const ritual of RITUAL_IDS) {
+    if (RITUALS[ritual].requires.includes(id)) {
+      lines.push(t('effect.ritual', { name: ritualName(ritual) }));
     }
   }
   for (const resource of RESOURCE_IDS) {

@@ -141,6 +141,7 @@ export const en = {
   'effect.grants': '+{amount} {resource} at once',
   'effect.balance': 'reveals the Balance',
   'effect.attracts': 'attracts {name}',
+  'effect.ritual': 'ritual: {name}',
   'effect.niches': '{count} {niche} niche',
   'effect.seedBonus': '+{percent}% Seeds',
   'effect.grazingShield': 'shields seedlings from grazers',
@@ -362,6 +363,21 @@ export const en = {
   'breakdown.trees': 'Mother trees: ×{factor}',
   'ash.label': 'Ash {value} (+{percent}%)',
 
+  'tab.spirit': 'Spirit',
+  'spirit.intro':
+    'The forest’s light, gathered by fireflies and old trees, can be spent on rituals. Each one changes the forest for a while.',
+  'spirit.prices':
+    'A ritual costs ×{factor} more each time it is cast in the same year. Prices go back down when a new year begins.',
+  'ritual.active': '{days} days left',
+  'ritual.effect.weather': '{weather} for {days} days',
+  'ritual.effect.growth': 'seedlings grow ×{factor} as fast for {days} days',
+  'ritual.rainCall.name': 'Rain call',
+  'ritual.rainCall.desc': 'The forest breathes out, and clouds gather above it.',
+  'ritual.seedBlessing.name': 'Seed blessing',
+  'ritual.seedBlessing.desc': 'Light flows down the roots to every young plant.',
+  'journal.ritual.rainCall': 'Clouds gather over the canopy. The first drops fall.',
+  'journal.ritual.seedBlessing': 'A faint glow runs through the soil. The seedlings stretch.',
+
   'tab.fire': 'Fire',
   'fire.intro':
     'Fire clears the forest down to bare ground. What burns becomes Ash, which makes every later forest grow faster, and the diversity you leave turns into dormant seeds.',
@@ -423,6 +439,7 @@ export const en = {
   'wiki.section.fauna': 'Fauna',
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
+  'wiki.section.spirit': 'Spirit',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
   'wiki.section.growth': 'Growth, water and light',
@@ -531,7 +548,7 @@ export const en = {
     'Branches and fallen trunks: fungi, stumps and wood piles are made of it.',
   'wiki.resource.resin.desc': 'Pine resin. It pays for some adaptations.',
   'wiki.resource.glow.desc':
-    'Light made by fireflies, owls and old trees. It pays for venerable oaks.',
+    'Light made by fireflies, owls and old trees. It pays for venerable oaks and the Spirit’s rituals.',
   'wiki.resource.rings.desc':
     'One ring a year from each venerable oak. The forest remembers: Pyrophytia needs them.',
 
@@ -580,6 +597,10 @@ export const en = {
   'wiki.niches.old': '{source} ×{count}, when old',
   'wiki.niches.made': '{source} ×{count} each',
 
+  'wiki.spirit.p1':
+    'Rituals are paid in {glow} in the Spirit tab. Each one changes the forest for a few days or a whole season, then wears off.',
+  'wiki.spirit.prices':
+    'A ritual costs ×{factor} more each time it is cast in the same year; prices go back down when a new year begins. Casting a ritual that still runs adds its whole duration. Seedlings still rest in winter, blessed or not (see {growth}).',
   'wiki.adaptations.p1':
     'Adaptations are lasting changes of the whole forest, paid once in the Adaptations tab.',
   'wiki.adaptation.frost': 'flowers ignore {threat}',

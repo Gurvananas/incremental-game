@@ -142,6 +142,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'effect.grants': "+{amount} {resource} d'un coup",
   'effect.balance': "révèle l'Équilibre",
   'effect.attracts': 'attire : {name}',
+  'effect.ritual': 'rituel : {name}',
   'effect.niches': '{count} niche {niche}',
   'effect.seedBonus': '+{percent} % de Graines',
   'effect.grazingShield': 'protège les semis des brouteurs',
@@ -377,6 +378,21 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.trees': 'Arbres-mères : ×{factor}',
   'ash.label': 'Cendre {value} (+{percent} %)',
 
+  'tab.spirit': 'Esprit',
+  'spirit.intro':
+    'La lumière de la forêt, recueillie par les lucioles et les vieux arbres, se dépense en rituels. Chacun change la forêt pour un temps.',
+  'spirit.prices':
+    'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année. Les prix redescendent au début de chaque année.',
+  'ritual.active': 'encore {days} jours',
+  'ritual.effect.weather': '{weather} pendant {days} jours',
+  'ritual.effect.growth': 'les semis poussent ×{factor} plus vite pendant {days} jours',
+  'ritual.rainCall.name': 'Appel de la pluie',
+  'ritual.rainCall.desc': 'La forêt expire, et les nuages s’amassent au-dessus d’elle.',
+  'ritual.seedBlessing.name': 'Bénédiction des semis',
+  'ritual.seedBlessing.desc': 'La lumière descend les racines jusqu’à chaque jeune plante.',
+  'journal.ritual.rainCall': 'Les nuages s’amassent sur la canopée. Les premières gouttes tombent.',
+  'journal.ritual.seedBlessing': 'Une lueur pâle court dans le sol. Les semis s’étirent.',
+
   'tab.fire': 'Incendie',
   'fire.intro':
     "L'Incendie rase la forêt jusqu'à la terre nue. Ce qui brûle devient Cendre, qui fait pousser plus vite chaque forêt suivante, et la diversité laissée devient des graines dormantes.",
@@ -439,6 +455,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.fauna': 'Faune',
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
+  'wiki.section.spirit': 'Esprit',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
   'wiki.section.growth': 'Croissance, eau et lumière',
@@ -552,7 +569,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Branches et troncs tombés : champignons, souches et tas de bois en sont faits.',
   'wiki.resource.resin.desc': 'La résine des pins. Elle paie certaines adaptations.',
   'wiki.resource.glow.desc':
-    'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables.',
+    'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables et les rituels de l’Esprit.',
   'wiki.resource.rings.desc':
     'Un cerne par an pour chaque chêne vénérable. La forêt se souvient : la Pyrophytie en a besoin.',
 
@@ -606,6 +623,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.niches.old': '{source} ×{count}, vieux',
   'wiki.niches.made': '{source} ×{count} chacun',
 
+  'wiki.spirit.p1':
+    'Les rituels se paient en {glow} dans l’onglet Esprit. Chacun change la forêt pour quelques jours ou une saison entière, puis s’estompe.',
+  'wiki.spirit.prices':
+    'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année ; les prix redescendent au début de chaque année. Relancer un rituel en cours ajoute toute sa durée. Les semis se reposent toujours l’hiver, bénis ou non (voir {growth}).',
   'wiki.adaptations.p1':
     'Les adaptations sont des changements durables de toute la forêt, payés une fois dans l’onglet Adaptations.',
   'wiki.adaptation.frost': 'les fleurs ignorent le {threat}',

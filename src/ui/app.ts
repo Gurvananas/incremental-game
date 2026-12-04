@@ -25,8 +25,9 @@ import { createMyceliumTab } from './myceliumTab';
 import { createNarrator } from './narrator';
 import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
+import { createSpiritTab, isSpiritOpen } from './spiritTab';
 
-type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'fire';
+type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'spirit' | 'fire';
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -58,6 +59,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const mycelium = createMyceliumTab(act);
   const fauna = createFaunaTab(act);
   const adaptations = createAdaptationsTab(act);
+  const spirit = createSpiritTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
   // The wiki opens beside the game, which keeps growing meanwhile.
@@ -74,6 +76,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium: false,
     fauna: false,
     adaptations: false,
+    spirit: false,
     fire: false,
   };
   const applyTabs = (): void => {
@@ -89,6 +92,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       { id: 'mycelium', label: t('tab.mycelium'), panel: mycelium.element },
       { id: 'fauna', label: t('tab.fauna'), panel: fauna.element },
       { id: 'adaptations', label: t('tab.adaptations'), panel: adaptations.element },
+      { id: 'spirit', label: t('tab.spirit'), panel: spirit.element },
       { id: 'fire', label: t('tab.fire'), panel: fire.element },
     ] as const
   ).map((tab) => {
@@ -171,6 +175,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     open.fauna = SPECIES_IDS.some((id) => isSpeciesUnlocked(state, id));
     open.adaptations =
       state.adaptations.length > 0 || ADAPTATION_IDS.some((id) => isAdaptationAvailable(state, id));
+    open.spirit = isSpiritOpen(state);
     open.fire = canBurn(state) || state.legacy.fires > 0 || state.legacy.dormantSeeds > 0;
     setLegacyHidden(state.legacy.ash === 0);
     setLegacy(
@@ -190,6 +195,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium.render(state);
     fauna.render(state);
     adaptations.render(state);
+    spirit.render(state);
     fire.render(state);
     narrate.observe(state);
   };

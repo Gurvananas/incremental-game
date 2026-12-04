@@ -3,6 +3,7 @@ import type { DiscoveryId } from '../data/discoveries';
 import { PLANT_IDS, type PlantId } from '../data/plants';
 import { PERK_IDS, type PerkId } from '../data/prestige';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
+import { RITUAL_IDS, type RitualId } from '../data/spirit';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
 
@@ -46,6 +47,26 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
       readonly count: number;
     }
 );
+
+/** The Spirit's rituals in this run. */
+export interface Rituals {
+  /** The year `uses` counts for: prices go back to their base each new year. */
+  readonly year: number;
+  /** Times each ritual was cast that year. */
+  readonly uses: Readonly<Record<RitualId, number>>;
+  /** Game days left of each ritual's effect (0: not active). */
+  readonly active: Readonly<Record<RitualId, number>>;
+}
+
+export function noRituals(): Record<RitualId, number> {
+  const counts = {} as Record<RitualId, number>;
+  for (const id of RITUAL_IDS) {
+    counts[id] = 0;
+  }
+  return counts;
+}
+
+export const NO_RITUALS: Rituals = { year: 1, uses: noRituals(), active: noRituals() };
 
 /** What survives the Fire, from one run to the next. */
 export interface Legacy {
@@ -106,6 +127,7 @@ export interface GameState {
   /** Days in a row with bark beetle conditions (negative: calm days in a row). */
   readonly beetleRiskDays: number;
   readonly outbreak: boolean;
+  readonly rituals: Rituals;
   /** Recent events, oldest first, for the journal. */
   readonly events: readonly GameEvent[];
   /** Id of the last event ever logged. */
@@ -166,6 +188,7 @@ export function createInitialState(seed: number): GameState {
     mastYear: FIRST_MAST_YEAR,
     beetleRiskDays: 0,
     outbreak: false,
+    rituals: NO_RITUALS,
     events: [],
     eventCount: 0,
     legacy: NO_LEGACY,

@@ -38,6 +38,7 @@ import {
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
 import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
+import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import {
   BEETLE_CALM_DAYS,
   BEETLE_DEATH_PER_DAY,
@@ -79,6 +80,7 @@ import {
   nicheName,
   plantName,
   resourceName,
+  ritualName,
   speciesName,
 } from '../describe';
 import { formatDuration, formatNumber, formatPercent, roman } from '../format';
@@ -136,6 +138,7 @@ export const SECTION_IDS = [
   'fauna',
   'niches',
   'adaptations',
+  'spirit',
   'seasons',
   'weather',
   'growth',
@@ -165,6 +168,7 @@ type AnchorKind =
   | 'species'
   | 'niche'
   | 'adaptation'
+  | 'ritual'
   | 'weather'
   | 'threat'
   | 'perk';
@@ -218,6 +222,7 @@ const plantLink = (id: PlantId): Link => to(plantName(id), anchor('plant', id));
 const speciesLink = (id: SpeciesId): Link => to(speciesName(id), anchor('species', id));
 const discoveryLink = (id: DiscoveryId): Link => to(discoveryName(id), anchor('discovery', id));
 const adaptationLink = (id: AdaptationId): Link => to(adaptationName(id), anchor('adaptation', id));
+const ritualLink = (id: RitualId): Link => to(ritualName(id), anchor('ritual', id));
 const nicheLink = (id: NicheId): Link => to(nicheName(id), anchor('niche', id));
 const weatherLink = (id: WeatherKind): Link => to(t(`weather.${id}`), anchor('weather', id));
 const threatLink = (id: ThreatId): Link => to(t(`wiki.threat.${id}.name`), anchor('threat', id));
@@ -236,6 +241,8 @@ function refLink(ref: derive.Ref): Link {
       return discoveryLink(ref.id);
     case 'adaptation':
       return adaptationLink(ref.id);
+    case 'ritual':
+      return ritualLink(ref.id);
   }
 }
 
@@ -322,6 +329,7 @@ function discoveriesNeeded(requires: readonly DiscoveryId[]): Items {
 function startSection(): Block[] {
   const fauna = derive.faunaDiscovery();
   const adaptations = derive.adaptationsDiscovery();
+  const spirit = derive.spiritDiscovery();
   const withDiscovery = (id: DiscoveryId | undefined): Items =>
     id === undefined ? [] : [rich('wiki.req.discovery', { discovery: discoveryLink(id) })];
   return [
@@ -376,6 +384,9 @@ function startSection(): Block[] {
             withDiscovery(adaptations),
             [[sectionLink('adaptations')]],
           ],
+        },
+        {
+          cells: [[[t('tab.spirit')]], withDiscovery(spirit), [[sectionLink('spirit')]]],
         },
         {
           cells: [
@@ -776,6 +787,43 @@ function adaptationsSection(): Block[] {
   return [
     { kind: 'paragraph', text: rich('wiki.adaptations.p1') },
     { kind: 'entries', entries: ADAPTATION_IDS.map(adaptationEntry) },
+  ];
+}
+
+function ritualEntry(id: RitualId): Entry {
+  const def = RITUALS[id];
+  const effects: Rich[] = [];
+  if (def.weather !== undefined) {
+    effects.push(
+      rich('ritual.effect.weather', { weather: weatherLink(def.weather), days: num(def.days) }),
+    );
+  }
+  if (def.growth !== 1) {
+    effects.push(rich('ritual.effect.growth', { factor: num(def.growth), days: num(def.days) }));
+  }
+  return {
+    id: anchor('ritual', id),
+    title: ritualName(id),
+    summary: t(`ritual.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.cost', costItems(def.cost)),
+      ...fact('wiki.fact.requires', discoveriesNeeded(def.requires)),
+      ...fact('wiki.fact.effects', effects),
+    ],
+  };
+}
+
+function spiritSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.spirit.p1', { glow: resourceLink('glow') }) },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.spirit.prices', {
+        factor: num(RITUAL_COST_GROWTH),
+        growth: sectionLink('growth'),
+      }),
+    },
+    { kind: 'entries', entries: RITUAL_IDS.map(ritualEntry) },
   ];
 }
 
@@ -1190,6 +1238,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   fauna: faunaSection,
   niches: nichesSection,
   adaptations: adaptationsSection,
+  spirit: spiritSection,
   seasons: seasonsSection,
   weather: weatherSection,
   growth: growthSection,

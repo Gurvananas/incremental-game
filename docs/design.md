@@ -146,6 +146,11 @@ Les bâtiments sont des plantations. Leur prix est multiplié par 1,15 à chaque
 
 Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » environ 40 minutes. Les chiffres sont des valeurs de départ à régler au simulateur.
 
+**Règles précisées en v0.5 (les couches profondes)**
+
+- **Esprit** (onglet ouvert par la Bioluminescence). Rituels payés en Lueur, à effet temporaire. **Appel de la pluie** : 100 Lueur, 10 jours de pluie. **Bénédiction des semis** : 150 Lueur, les semis poussent deux fois plus vite pendant une saison (100 jours ; l'hiver les arrête toujours). Chaque lancer dans la même année coûte ×1,25 ; les prix reviennent à la base au début de chaque année. Relancer un rituel en cours ajoute toute sa durée.
+- **Plus tard dans la v0.5** : Clairière sacrée (500 Lueur, 200 Ambre ; +500 stockage de Lueur) et son rituel **Veille des anciens** (400 Lueur, les vieux chênes vieillissent deux fois plus vite pendant un an) ; Ambre (0,5 % de la Résine stockée par jour, après la Mémoire des cernes) ; Mémoire (Saison rêvée 25 Cernes, Long été 15 Cernes, ×1,25 par usage) ; Échanges, Territoire et Épreuves selon le plan du 4 décembre 2026 (voir `docs/decisions.md`).
+
 **Règles précisées en v0.4 (Ères V–VI et l'Incendie)**
 
 - **Chêne** : 1 500 Graines et 400 Humus, adulte en 3 ans, couronne 4, +1 Sève/s ; vieux après environ 50 ans (au hasard), puis 2 Cavités. **Hêtre** : couronne 5, +2 % de Spores pour toute la forêt par hêtre.
@@ -157,7 +162,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 125 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 500 Cernes. Arbres-mères et Mémoire doublent chacun le stockage de Spores.
 - **Incendie** : possible dès l'Ère IV. Cendre = plancher((biomasse − 1 000) / 100), doublée avec la Pyrophytie ; chaque point donne +1 % à toute la production. Graines dormantes = espèces vivantes − 10. Tout le reste repart de zéro, calendrier compris.
 - **Banque de graines** (7 avantages) : Sol fertile 1, Racines profondes 3 (×5 niveaux), Graines ailées 3, Banque du sol 3, Mémoire du lichen 5, Pins pyrophytes 5, Chant ancestral 5. Sol fertile et Mémoire du lichen s'appliquent dès l'achat, puis au début de chaque forêt. Esprit précoce et Feux contrôlés attendent la v0.5 (Esprit, Épreuves).
-- **Pas encore** : Ambre, Clairière sacrée, rituels de l'Esprit, Mémoire, Territoire et Épreuves (v0.5).
+- **Pas encore** : Ambre, Clairière sacrée, Mémoire, Territoire et Épreuves (v0.5). Les premiers rituels de l'Esprit arrivent en v0.5 (voir plus haut).
 
 **Règles précisées en v0.3 (la forêt, Ère IV)**
 
