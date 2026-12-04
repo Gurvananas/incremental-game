@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const { version } = JSON.parse(
@@ -16,6 +17,13 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // Two pages: the game, and the wiki built from the same game data.
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        wiki: fileURLToPath(new URL('./wiki.html', import.meta.url)),
+      },
+    },
   },
   test: {
     include: ['src/**/*.test.ts', 'sim/**/*.test.ts'],

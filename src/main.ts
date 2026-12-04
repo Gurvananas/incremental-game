@@ -1,12 +1,13 @@
 import { simulateOffline } from './engine/offline';
 import { SaveError, decodeSave, deserialize, encodeSave, serialize } from './engine/save';
 import { createInitialState, type GameState } from './engine/state';
-import { getLocale, isLocale, setLocale, t } from './i18n';
+import { getLocale, setLocale, t } from './i18n';
 import { mountApp } from './ui/app';
 import { mountDebugPanel } from './ui/debug';
 import { formatDuration } from './ui/format';
 import { createJournal } from './ui/journal';
 import { startLoop } from './ui/loop';
+import { localeFromSearch } from './ui/pages';
 import { clearSave, loadSave, writeSave } from './ui/storage';
 import './ui/style.css';
 
@@ -15,10 +16,7 @@ const AUTOSAVE_MS = 30_000;
 const WELCOME_BACK_MIN_SECONDS = 60;
 
 const params = new URLSearchParams(window.location.search);
-const lang = params.get('lang');
-if (lang !== null && isLocale(lang)) {
-  setLocale(lang);
-}
+setLocale(localeFromSearch(window.location.search));
 document.documentElement.lang = getLocale();
 document.title = t('game.title');
 

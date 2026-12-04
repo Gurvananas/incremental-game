@@ -405,6 +405,267 @@ export const en = {
     'The forest remembers every year in its rings: Era VI, the old-growth forest, begins.',
   'journal.fire':
     'The forest burns. In the warm ash, shoots already push through: +{ash} Ash, +{seeds} dormant seeds.',
+  'wiki.link': 'Wiki',
+  'wiki.title': 'Sylve wiki',
+  'wiki.intro':
+    'Everything the forest holds in version {version}. Every number on this page comes straight from the game.',
+  'wiki.play': 'Play',
+  'wiki.contents': 'Contents',
+  'wiki.languages': 'Language',
+  'language.en': 'English',
+  'language.fr': 'Français',
+
+  'wiki.section.start': 'Getting started',
+  'wiki.section.eras': 'Eras',
+  'wiki.section.resources': 'Resources',
+  'wiki.section.plants': 'Plantations',
+  'wiki.section.discoveries': 'Discoveries',
+  'wiki.section.fauna': 'Fauna',
+  'wiki.section.niches': 'Niches',
+  'wiki.section.adaptations': 'Adaptations',
+  'wiki.section.seasons': 'Time and seasons',
+  'wiki.section.weather': 'Weather',
+  'wiki.section.growth': 'Growth, water and light',
+  'wiki.section.balance': 'Balance',
+  'wiki.section.threats': 'Threats',
+
+  'wiki.head.tab': 'Tab',
+  'wiki.head.opens': 'Opens',
+  'wiki.head.holds': 'Holds',
+  'wiki.head.era': 'Era',
+  'wiki.head.opensWith': 'Opens with',
+  'wiki.head.brings': 'Brings',
+  'wiki.head.niche': 'Niche',
+  'wiki.head.offeredBy': 'Offered by',
+  'wiki.head.species': 'Species',
+  'wiki.head.season': 'Season',
+  'wiki.head.rain': 'Rain',
+  'wiki.head.weather': 'Weather',
+  'wiki.head.lasts': 'Lasts',
+  'wiki.head.effects': 'Effects',
+  'wiki.head.light': 'Light',
+  'wiki.head.production': 'Production',
+  'wiki.head.plants': 'Plants',
+
+  'wiki.fact.cost': 'Cost',
+  'wiki.fact.available': 'Available',
+  'wiki.fact.growth': 'Growth',
+  'wiki.fact.produces': 'Produces',
+  'wiki.fact.drinks': 'Drinks',
+  'wiki.fact.storage': 'Storage',
+  'wiki.fact.niches': 'Niches',
+  'wiki.fact.light': 'Light',
+  'wiki.fact.oldAge': 'Old age',
+  'wiki.fact.balance': 'Balance',
+  'wiki.fact.also': 'Also',
+  'wiki.fact.requires': 'Needs',
+  'wiki.fact.unlocks': 'Unlocks',
+  'wiki.fact.effects': 'Effects',
+  'wiki.fact.leadsTo': 'Leads to',
+  'wiki.fact.niche': 'Lives in',
+  'wiki.fact.arrives': 'Comes with',
+  'wiki.fact.eats': 'Eats',
+  'wiki.fact.gives': 'Gives',
+  'wiki.fact.life': 'Life',
+  'wiki.fact.baseStorage': 'Base storage',
+  'wiki.fact.madeBy': 'Made by',
+  'wiki.fact.takenBy': 'Taken by',
+  'wiki.fact.paysFor': 'Pays for',
+  'wiki.fact.storageFrom': 'More storage',
+  'wiki.fact.seasons': 'Seasons',
+  'wiki.fact.loss': 'Loss',
+  'wiki.fact.when': 'When',
+  'wiki.fact.effect': 'Effect',
+  'wiki.fact.counter': 'Counter',
+  'wiki.fact.upside': 'Upside',
+
+  'wiki.factor': '×{factor}',
+  'wiki.percent': '{percent}%',
+  'wiki.perSecond': '{amount} {resource}/s',
+  'wiki.weight': 'weighs {weight} in the {balance}',
+  'wiki.req.start': 'From the start',
+  'wiki.req.none': 'Nothing',
+  'wiki.req.plant': 'After {plant} ×{count}',
+  'wiki.req.discovery': 'With {discovery}',
+
+  'wiki.start.p1':
+    'You are the spirit of a forest. Grow bare ground into woodland: every resource comes from something alive, and feeds something else.',
+  'wiki.start.murmur':
+    'Click {murmur}: +{amount} {sap} each time, the only Sap there is before the first plant.',
+  'wiki.start.grass': 'Plant {grass}. Adult in {duration}, it turns light and water into Sap.',
+  'wiki.start.spores': '{lichen} sheds Spores, which pay for discoveries. Each era opens with one.',
+  'wiki.start.winter': 'Get ready for winter: Sap falls to ×{factor} and seedlings stop growing.',
+  'wiki.start.tooltip':
+    'Hover a resource to see what makes it, what takes it and what multiplies it.',
+  'wiki.tab.forest.holds': 'Plantations and {murmur}',
+  'wiki.tab.mycelium.opens': 'When {spores} appear',
+  'wiki.tab.fauna.holds': 'Species, {niches} and Calls',
+
+  'wiki.eras.p1':
+    'The forest follows real ecological succession. Each era opens with a discovery and brings new plants and animals.',
+  'wiki.eras.later': 'Its plants and animals come in a later version.',
+
+  'wiki.resources.p1':
+    'Each resource has a storage cap, and what goes beyond it is lost. Plantations, animals and discoveries raise the caps. A resource shows up once something makes it.',
+  'wiki.resource.rain': 'Rain',
+  'wiki.resource.fallen': 'Fallen trees',
+  'wiki.resource.calls': 'Calls',
+  'wiki.resource.rots': '{percent}% of the stock is lost each day',
+  'wiki.season.factor': '{season} ×{factor}',
+  'wiki.resource.water.desc': 'Rain and dew. Every plant that grows drinks it.',
+  'wiki.resource.sap.desc': 'Light and water turned into sugar: the first currency of the forest.',
+  'wiki.resource.humus.desc':
+    'Rich soil, made by lichen and earthworms. The bigger plants need it.',
+  'wiki.resource.litter.desc':
+    'Fallen leaves and dead stems, most of all in autumn. Earthworms feed on it.',
+  'wiki.resource.spores.desc':
+    'Shed by lichen and by the fungi of the soil. They pay for discoveries.',
+  'wiki.resource.nectar.desc': 'Made by flowers, drunk by pollinators and ants.',
+  'wiki.resource.seeds.desc': 'The next generation, and the currency of later plantations.',
+  'wiki.resource.berries.desc':
+    'Fruit of brambles and hazels, and a fallback food for many animals. They rot quickly.',
+  'wiki.resource.insects.desc':
+    'Food for birds and hedgehogs. Too many of them, and they become pests.',
+  'wiki.resource.songs.desc': 'Bird song. It pays for the Calls that bring animals.',
+  'wiki.resource.deadwood.desc':
+    'Branches and fallen trunks: fungi, stumps and wood piles are made of it.',
+  'wiki.resource.resin.desc': 'Pine resin. It pays for some adaptations.',
+  'wiki.resource.glow.desc':
+    'Light made by fireflies, owls and old trees. It pays for venerable oaks.',
+  'wiki.resource.rings.desc':
+    'One ring a year from each venerable oak. The forest remembers: Pyrophytia needs them.',
+
+  'wiki.plants.p1':
+    'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
+  'wiki.plant.costGrowth': '×{factor} for each one owned',
+  'wiki.plant.instant': 'Adult at once',
+  'wiki.plant.growth': '{days} days ({duration}) to adulthood',
+  'wiki.plant.ageing': 'grows old after about {years} years ({duration})',
+  'wiki.plant.falls': 'falls about {years} years later',
+  'wiki.plant.whenOld': 'when old: {effect}',
+  'wiki.plant.fallen': 'leaves {amount} {resource} when it falls',
+  'wiki.plant.grazingShield': 'shields {percent}% of {threat}',
+  'wiki.plant.acidLitter': 'acid litter: −{percent}% {humus} for the whole forest, at most −{max}%',
+
+  'wiki.discoveries.p1':
+    'Discoveries are paid in {spores}, in the Mycelium tab, once the discoveries they need are made.',
+  'wiki.discovery.era': 'opens {era}',
+  'wiki.discovery.balance': 'turns on the {balance}',
+
+  'wiki.fauna.p1':
+    'Adult plantations offer {niches}. In the Fauna tab, give them to species that can live there: newcomers arrive, then fed animals breed until the niches are full.',
+  'wiki.fauna.hunger':
+    'A species short of food loses up to {percent}% a day, in proportion to what is missing. A second food only covers what the first one cannot.',
+  'wiki.fauna.leaving':
+    'Take niches back and the extra animals leave: {percent}% of the excess each day, about a season in all.',
+  'wiki.fauna.shrink':
+    'If plantations disappear, the species living in their niches shrink in proportion.',
+  'wiki.fauna.predation': 'Predators never take more than {percent}% of their prey in a day.',
+  'wiki.fauna.hibernation':
+    'Hibernating species sleep through winter: they eat nothing, give nothing and do not breed.',
+  'wiki.fauna.calls':
+    'A Call costs {cost} {songs} and brings up to {count} individuals at once into free niches already given to the species.',
+  'wiki.species.seedBonus': '+{percent}% {seeds} from plants, per fed individual',
+  'wiki.species.makesNiches': 'makes {count} {niche} niche each',
+  'wiki.species.beetles': 'each one shields pines {percent}% from {threat}',
+  'wiki.species.plants': 'each one plants a {plant} about every {years} years (forgotten caches)',
+  'wiki.species.births': 'births: {percent}% a day when fed, fewer as the niches fill up',
+  'wiki.species.arrivals': 'newcomers: {percent}% of the free niches a day when fed',
+  'wiki.species.hibernates': 'sleeps through winter',
+  'wiki.species.grazer': 'a grazer: watch out for {threat}',
+
+  'wiki.niches.p1':
+    'Each niche holds one animal. Some niches only come with old trees, or are made by animals.',
+  'wiki.niches.plant': '{source} ×{count}',
+  'wiki.niches.old': '{source} ×{count}, when old',
+  'wiki.niches.made': '{source} ×{count} each',
+
+  'wiki.adaptations.p1':
+    'Adaptations are lasting changes of the whole forest, paid once in the Adaptations tab.',
+  'wiki.adaptation.frost': 'flowers ignore {threat}',
+  'wiki.adaptation.beetles': '{threat} do {percent}% less harm',
+
+  'wiki.seasons.p1':
+    'A game day lasts {day}. A season lasts {days} days ({season}), and a year has {seasons} seasons ({year}).',
+  'wiki.seasons.p2': 'Seasons multiply the rain and what plants produce:',
+  'wiki.seasons.paused': 'Dormant season: {season}. Seedlings do not grow then.',
+  'wiki.seasons.mast':
+    'Every {min} to {max} years, at random, comes a mast year: shrubs and trees fruit together, {seeds} ×{factor} all year.',
+  'wiki.seasons.offline':
+    'When the game is closed, the forest goes on living: up to {duration} are caught up when you come back.',
+
+  'wiki.weather.p1':
+    'Each day has a weather, drawn at random for a few days. The journal announces threatening weather the day before. The chances are those of each new weather drawn in that season.',
+  'wiki.weather.days': '{min} to {max} days',
+  'wiki.weather.rain': 'rain ×{factor}',
+  'wiki.weather.drinking': 'plants drink ×{factor}',
+  'wiki.weather.unless': 'not with {adaptation}',
+  'wiki.weather.threat': 'risk of {threat}',
+  'wiki.weather.announced': 'announced the day before',
+  'wiki.weather.none': 'nothing special',
+
+  'wiki.growth.stages':
+    'A plantation starts as a seedling: it drinks, but gives nothing yet. Past half its growth it is young and gives {percent}%, then it is adult.',
+  'wiki.growth.trees':
+    'Trees grow old at random, after many years. An old tree gives more (see each tree), then falls and leaves {deadwood} behind.',
+  'wiki.growth.water':
+    'Rain brings {amount} {water}/s, times the season and the weather. Plants that drink, seedlings too, share what there is: once the stock is empty, they only produce in proportion to what flows in. In summer, beware of {drought}.',
+  'wiki.growth.canopy':
+    'Tree crowns cover the ground. The canopy is the share of the land under crowns, for a land of {surface}, and it never goes above {max}%.',
+  'wiki.growth.formula': 'canopy = min({max}%, Σ crowns ÷ {surface})',
+  'wiki.growth.sun': 'Sun plants',
+  'wiki.growth.shade': 'Shade plants',
+  'wiki.growth.sunFactor': '×(1 − canopy)',
+  'wiki.growth.shadeFactor': '×({base} + canopy), at most ×1',
+  'wiki.growth.tradeoff':
+    'Closing the forest smothers the meadow that grew it: that is the main choice of the middle game.',
+
+  'wiki.balance.p1':
+    'The Balance measures biodiversity: the effective number of species. Ten species in equal shares give 10; one species crushing all the others brings it close to 1.',
+  'wiki.balance.p2':
+    'It counts from the {discovery} discovery on. Each point above 1 adds {percent}% to everything living things produce.',
+  'wiki.balance.p3':
+    'Plants count by biomass, adults only; animals by population, from one individual on. Each group weighs half. Every plantation and species above shows its weight.',
+  'wiki.balance.formula': 'D = exp(−Σ pᵢ × ln pᵢ)   →   production × (1 + {bonus} × (D − 1))',
+  'wiki.balance.tip':
+    'A monoculture pays fast, then it costs: grow many kinds of plants and give niches to many species.',
+
+  'wiki.threats.p1':
+    'Threats grow out of imbalance, and the journal reports them. Weather threats are announced the day before. Each one has a counter.',
+  'wiki.threat.drought.name': 'Drought',
+  'wiki.threat.storm.name': 'Windfall',
+  'wiki.threat.beetles.name': 'Bark beetles',
+  'wiki.threat.lightning.name': 'Lightning',
+  'wiki.threat.overgrazing.name': 'Overgrazing',
+  'wiki.threat.pests.name': 'Pests',
+  'wiki.threat.frost.name': 'Late frost',
+  'wiki.threat.weatherDays': '{weather} days',
+  'wiki.threat.shield': '{name}: −{percent}%',
+  'wiki.threat.shieldEach': '{name}: −{percent}% each',
+  'wiki.threat.predator': '{name} hunts the grazers',
+  'wiki.threat.drought.when': 'In summer, when {water} falls below {percent}% of its storage',
+  'wiki.threat.drought.effect':
+    'thirsty plants produce ×{factor}, and {percent}% of seedlings dry out each day',
+  'wiki.threat.storm.effect':
+    'each storm day, an old tree falls with {old}% chance, an adult tree with {adult}%',
+  'wiki.threat.storm.counter': 'trees of mixed ages',
+  'wiki.threat.storm.upside': '{deadwood}, and the canopy opens again',
+  'wiki.threat.beetles.when':
+    'At least {pine} ×{count}, making up {percent}% of the trees or more, during {drought} or {heatwave}',
+  'wiki.threat.beetles.warning':
+    'a warning on the first day, an outbreak if it lasts {days} days in a row',
+  'wiki.threat.beetles.deaths': 'each outbreak day, each pine dies with {percent}% chance',
+  'wiki.threat.beetles.end': 'over after {days} calm days',
+  'wiki.threat.beetles.max': 'at most −{percent}% in all',
+  'wiki.threat.beetles.mix': 'mix tree species',
+  'wiki.threat.lightning.effect':
+    '{percent}% chance a day: 1 to {max} plantations of one kind burn',
+  'wiki.threat.lightning.counter': 'each {pond} cuts the risk by {percent}%, at most −{max}%',
+  'wiki.threat.overgrazing.when': 'Grazers fill more than {percent}% of the {niche} niches',
+  'wiki.threat.overgrazing.effect':
+    'seedlings grow slower, down to ×{factor} when the niches are full',
+  'wiki.threat.pests.when': '{insects} above {percent}% of their storage',
+  'wiki.threat.pests.effect': '{sap} falls, down to −{percent}% when the storage is full',
 
   'debug.title': 'Debug',
   'debug.speed': 'Speed',

@@ -59,6 +59,16 @@ export function classSlot(element: HTMLElement, className: string): (on: boolean
   });
 }
 
+export function link(
+  props: ElementProps,
+  href: string,
+  children: readonly (Node | string)[] = [],
+): HTMLAnchorElement {
+  const element = h('a', props, children);
+  element.href = href;
+  return element;
+}
+
 export function button(
   props: ElementProps,
   children: readonly (Node | string)[],

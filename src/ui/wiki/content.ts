@@ -1,0 +1,1138 @@
+import { CALL_COST, CALL_INDIVIDUALS, MURMUR_SAP } from '../../data/actions';
+import { ADAPTATIONS, ADAPTATION_IDS, type AdaptationId } from '../../data/adaptations';
+import {
+  BASE_RAIN_PER_SECOND,
+  GROWTH_PAUSED_SEASONS,
+  SEASON_PRODUCTION_MULTIPLIER,
+  SEASON_RAIN_MULTIPLIER,
+} from '../../data/climate';
+import { DISCOVERIES, DISCOVERY_IDS, type DiscoveryId } from '../../data/discoveries';
+import {
+  BALANCE_BONUS_PER_POINT,
+  LEAVING_PER_DAY,
+  MAX_PREDATION_PER_DAY,
+  OVERGRAZING_MAX_SLOWDOWN,
+  OVERGRAZING_THRESHOLD,
+  PEST_MAX_SAP_LOSS,
+  PEST_THRESHOLD,
+  STARVATION_PER_DAY,
+} from '../../data/ecology';
+import type { Era } from '../../data/eras';
+import {
+  LAND_SURFACE,
+  MAX_CANOPY,
+  MAX_HUMUS_PENALTY,
+  SHADE_BASE,
+  YOUNG_PRODUCTION,
+} from '../../data/forest';
+import { NICHE_IDS, type NicheAmounts, type NicheId } from '../../data/niches';
+import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
+import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
+import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
+import {
+  BEETLE_CALM_DAYS,
+  BEETLE_DEATH_PER_DAY,
+  BEETLE_MAX_SHIELD,
+  BEETLE_MIN_PINES,
+  BEETLE_PINE_SHARE,
+  BEETLE_RISK_DAYS,
+  DROUGHT_PRODUCTION,
+  DROUGHT_SEEDLING_DEATH_PER_DAY,
+  DROUGHT_WATER_SHARE,
+  LIGHTNING_CHANCE_PER_DAY,
+  LIGHTNING_MAX_BURNED,
+  LIGHTNING_MAX_SHIELD,
+  LIGHTNING_POND_SHIELD,
+  STORM_FALL_ADULT_PER_DAY,
+  STORM_FALL_OLD_PER_DAY,
+} from '../../data/threats';
+import {
+  DAYS_PER_SEASON,
+  DAYS_PER_YEAR,
+  OFFLINE_MAX_SECONDS,
+  SEASONS,
+  SECONDS_PER_DAY,
+} from '../../data/time';
+import {
+  MAST_SEED_MULTIPLIER,
+  MAST_YEARS_MAX,
+  MAST_YEARS_MIN,
+  WEATHER,
+  WEATHER_KINDS,
+  type WeatherKind,
+} from '../../data/weather';
+import { speciesIn } from '../../engine/habitat';
+import { getLocale, t, type MessageKey } from '../../i18n';
+import {
+  adaptationName,
+  discoveryName,
+  nicheName,
+  plantName,
+  resourceName,
+  speciesName,
+} from '../describe';
+import { formatDuration, formatNumber, formatPercent, roman } from '../format';
+import * as derive from './derive';
+
+/**
+ * The wiki, built from the game data and texts: no DOM here (see render.ts), so
+ * tests can check every page, link and number in every language.
+ */
+
+export interface Link {
+  readonly text: string;
+  /** Always an anchor on the wiki page: "#plant-grass". */
+  readonly href: string;
+}
+
+/** A piece of text, or a link to another part of the wiki. */
+export type Inline = string | Link;
+/** One line of text with links in it. */
+export type Rich = readonly Inline[];
+/** Several short pieces shown one after the other (separated by the stylesheet). */
+export type Items = readonly Rich[];
+
+export interface Fact {
+  readonly label: string;
+  readonly items: Items;
+}
+
+/** One card: a plantation, a species, a discovery... */
+export interface Entry {
+  readonly id: string;
+  readonly title: string;
+  readonly summary?: string;
+  readonly facts: readonly Fact[];
+}
+
+export interface Row {
+  readonly id?: string;
+  readonly cells: readonly Items[];
+}
+
+export type Block =
+  | { readonly kind: 'paragraph'; readonly text: Rich }
+  | { readonly kind: 'list'; readonly items: Items }
+  | { readonly kind: 'formula'; readonly text: string }
+  | { readonly kind: 'table'; readonly head: readonly string[]; readonly rows: readonly Row[] }
+  | { readonly kind: 'entries'; readonly entries: readonly Entry[] };
+
+export const SECTION_IDS = [
+  'start',
+  'eras',
+  'resources',
+  'plants',
+  'discoveries',
+  'fauna',
+  'niches',
+  'adaptations',
+  'seasons',
+  'weather',
+  'growth',
+  'balance',
+  'threats',
+] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+
+export interface Section {
+  readonly id: SectionId;
+  readonly title: string;
+  readonly blocks: readonly Block[];
+}
+
+export interface Wiki {
+  readonly title: string;
+  readonly intro: string;
+  readonly sections: readonly Section[];
+}
+
+type AnchorKind =
+  | 'era'
+  | 'resource'
+  | 'plant'
+  | 'discovery'
+  | 'species'
+  | 'niche'
+  | 'adaptation'
+  | 'weather'
+  | 'threat';
+
+/** Id of the element that describes something: "plant-grass", "era-2". */
+export function anchor(kind: AnchorKind, id: string | number): string {
+  return `${kind}-${id}`;
+}
+
+const THREAT_IDS = [
+  'drought',
+  'storm',
+  'beetles',
+  'lightning',
+  'overgrazing',
+  'pests',
+  'frost',
+] as const;
+type ThreatId = (typeof THREAT_IDS)[number];
+
+// Numbers always go through ui/format.ts.
+const num = (value: number): string => formatNumber(value, { locale: getLocale() });
+const pct = (ratio: number): string => formatPercent(ratio, { locale: getLocale() });
+const realTime = (days: number): string => formatDuration(days * SECONDS_PER_DAY);
+
+/**
+ * Fills a text's {placeholders} with text or links, keeping the word order of
+ * each language. Unknown placeholders stay visible, as with t().
+ */
+export function rich(key: MessageKey, params: Readonly<Record<string, Inline | Rich>> = {}): Rich {
+  const template = t(key);
+  const parts: Inline[] = [];
+  let last = 0;
+  for (const match of template.matchAll(/\{(\w+)\}/g)) {
+    parts.push(template.slice(last, match.index));
+    const value = params[match[1] ?? ''] ?? match[0];
+    if (typeof value === 'string' || 'href' in value) {
+      parts.push(value);
+    } else {
+      parts.push(...value);
+    }
+    last = match.index + match[0].length;
+  }
+  parts.push(template.slice(last));
+  return parts.filter((part) => part !== '');
+}
+
+const to = (text: string, id: string): Link => ({ text, href: `#${id}` });
+const resourceLink = (id: ResourceId): Link => to(resourceName(id), anchor('resource', id));
+const plantLink = (id: PlantId): Link => to(plantName(id), anchor('plant', id));
+const speciesLink = (id: SpeciesId): Link => to(speciesName(id), anchor('species', id));
+const discoveryLink = (id: DiscoveryId): Link => to(discoveryName(id), anchor('discovery', id));
+const adaptationLink = (id: AdaptationId): Link => to(adaptationName(id), anchor('adaptation', id));
+const nicheLink = (id: NicheId): Link => to(nicheName(id), anchor('niche', id));
+const weatherLink = (id: WeatherKind): Link => to(t(`weather.${id}`), anchor('weather', id));
+const threatLink = (id: ThreatId): Link => to(t(`wiki.threat.${id}.name`), anchor('threat', id));
+const sectionLink = (id: SectionId): Link => to(t(`wiki.section.${id}`), id);
+const eraName = (era: Era): string =>
+  t('era.label', { numeral: roman(era), name: t(`era.${era}`) });
+
+function refLink(ref: derive.Ref): Link {
+  switch (ref.kind) {
+    case 'plant':
+      return plantLink(ref.id);
+    case 'species':
+      return speciesLink(ref.id);
+    case 'discovery':
+      return discoveryLink(ref.id);
+    case 'adaptation':
+      return adaptationLink(ref.id);
+  }
+}
+
+const links = (refs: readonly derive.Ref[]): Items => refs.map((ref) => [refLink(ref)]);
+
+/** A fact only shows when it has something to say. */
+function fact(label: MessageKey, items: Items): Fact[] {
+  return items.length > 0 ? [{ label: t(label), items }] : [];
+}
+
+function costItems(cost: Amounts): Items {
+  return RESOURCE_IDS.flatMap((id) => {
+    const value = cost[id];
+    return value === undefined ? [] : [[`${num(value)} `, resourceLink(id)]];
+  });
+}
+
+function producesItems(produces: Amounts): Items {
+  return RESOURCE_IDS.flatMap((id) => {
+    const value = produces[id];
+    return value === undefined
+      ? []
+      : [rich('effect.produces', { amount: num(value), resource: resourceLink(id) })];
+  });
+}
+
+function storageItems(storage: Amounts): Items {
+  return RESOURCE_IDS.flatMap((id) => {
+    const value = storage[id];
+    return value === undefined
+      ? []
+      : [rich('effect.storage', { amount: num(value), resource: resourceLink(id) })];
+  });
+}
+
+function nicheItems(niches: NicheAmounts, key: MessageKey = 'effect.niches'): Items {
+  return NICHE_IDS.flatMap((id) => {
+    const count = niches[id];
+    return count === undefined ? [] : [rich(key, { count: num(count), niche: nicheLink(id) })];
+  });
+}
+
+function multiplierItems(storage: Amounts, production: Amounts): Items {
+  return RESOURCE_IDS.flatMap((id) => {
+    const items: Rich[] = [];
+    const cap = storage[id];
+    if (cap !== undefined) {
+      items.push(
+        rich('effect.storageMultiplier', { resource: resourceLink(id), factor: num(cap) }),
+      );
+    }
+    const boost = production[id];
+    if (boost !== undefined) {
+      items.push(
+        rich('effect.productionMultiplier', { resource: resourceLink(id), factor: num(boost) }),
+      );
+    }
+    return items;
+  });
+}
+
+function requirementItems(requires: Requirement): Items {
+  const items: Rich[] = [];
+  for (const id of PLANT_IDS) {
+    const count = requires.plants?.[id];
+    if (count !== undefined) {
+      items.push(rich('wiki.req.plant', { count: num(count), plant: plantLink(id) }));
+    }
+  }
+  for (const id of requires.discoveries ?? []) {
+    items.push(rich('wiki.req.discovery', { discovery: discoveryLink(id) }));
+  }
+  return items.length > 0 ? items : [rich('wiki.req.start')];
+}
+
+function discoveriesNeeded(requires: readonly DiscoveryId[]): Items {
+  return requires.length > 0
+    ? requires.map((id) => rich('wiki.req.discovery', { discovery: discoveryLink(id) }))
+    : [rich('wiki.req.start')];
+}
+
+// Sections
+
+function startSection(): Block[] {
+  const fauna = derive.faunaDiscovery();
+  const adaptations = derive.adaptationsDiscovery();
+  const withDiscovery = (id: DiscoveryId | undefined): Items =>
+    id === undefined ? [] : [rich('wiki.req.discovery', { discovery: discoveryLink(id) })];
+  return [
+    { kind: 'paragraph', text: rich('wiki.start.p1') },
+    {
+      kind: 'list',
+      items: [
+        rich('wiki.start.murmur', {
+          murmur: t('action.murmur'),
+          amount: num(MURMUR_SAP),
+          sap: resourceLink('sap'),
+        }),
+        rich('wiki.start.grass', {
+          grass: plantLink('grass'),
+          duration: realTime(PLANTS.grass.growthDays),
+        }),
+        rich('wiki.start.spores', { lichen: plantLink('lichen') }),
+        rich('wiki.start.winter', {
+          factor: num(SEASON_PRODUCTION_MULTIPLIER.sap?.winter ?? 1),
+        }),
+        rich('wiki.start.tooltip'),
+      ],
+    },
+    {
+      kind: 'table',
+      head: [t('wiki.head.tab'), t('wiki.head.opens'), t('wiki.head.holds')],
+      rows: [
+        {
+          cells: [
+            [[t('tab.forest')]],
+            [rich('wiki.req.start')],
+            [rich('wiki.tab.forest.holds', { murmur: t('action.murmur') })],
+          ],
+        },
+        {
+          cells: [
+            [[t('tab.mycelium')]],
+            [rich('wiki.tab.mycelium.opens', { spores: resourceLink('spores') })],
+            [[sectionLink('discoveries')]],
+          ],
+        },
+        {
+          cells: [
+            [[t('tab.fauna')]],
+            withDiscovery(fauna),
+            [rich('wiki.tab.fauna.holds', { niches: sectionLink('niches') })],
+          ],
+        },
+        {
+          cells: [
+            [[t('tab.adaptations')]],
+            withDiscovery(adaptations),
+            [[sectionLink('adaptations')]],
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+function erasSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.eras.p1') },
+    {
+      kind: 'table',
+      head: [t('wiki.head.era'), t('wiki.head.opensWith'), t('wiki.head.brings')],
+      rows: derive.erasInGame().map((era) => {
+        const opener = derive.eraOpener(era);
+        const content = derive.eraContent(era);
+        return {
+          id: anchor('era', era),
+          cells: [
+            [[eraName(era)]],
+            opener === undefined ? [rich('wiki.req.start')] : [[discoveryLink(opener)]],
+            content.length > 0 ? links(content) : [rich('wiki.eras.later')],
+          ],
+        };
+      }),
+    },
+  ];
+}
+
+function resourceEntry(id: ResourceId): Entry {
+  const def = RESOURCES[id];
+  const madeBy: Rich[] = [];
+  if (id === 'water') {
+    madeBy.push([to(t('wiki.resource.rain'), 'growth')]);
+  }
+  if (id === 'sap') {
+    madeBy.push([to(t('action.murmur'), 'start')]);
+  }
+  if (id === 'deadwood' && PLANT_IDS.some((plant) => PLANTS[plant].fallDeadwood > 0)) {
+    madeBy.push([to(t('wiki.resource.fallen'), 'growth')]);
+  }
+  madeBy.push(...links(derive.producersOf(id)));
+
+  const buyers = derive.buyersOf(id);
+  // Discoveries are all paid in Spores: one link to their section says it best.
+  const paysFor: Rich[] = [...links(buyers.filter((ref) => ref.kind !== 'discovery'))];
+  if (buyers.some((ref) => ref.kind === 'discovery')) {
+    paysFor.unshift([sectionLink('discoveries')]);
+  }
+  const callCost: Amounts = CALL_COST;
+  if (callCost[id] !== undefined) {
+    paysFor.push([to(t('wiki.resource.calls'), 'fauna')]);
+  }
+
+  const seasonal = SEASON_PRODUCTION_MULTIPLIER[id];
+  return {
+    id: anchor('resource', id),
+    title: resourceName(id),
+    summary: t(`wiki.resource.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.baseStorage', [[num(def.baseCap)]]),
+      ...fact('wiki.fact.madeBy', madeBy),
+      ...fact('wiki.fact.takenBy', links(derive.consumersOf(id))),
+      ...fact('wiki.fact.paysFor', paysFor),
+      ...fact('wiki.fact.storageFrom', links(derive.storageSourcesOf(id))),
+      ...fact(
+        'wiki.fact.seasons',
+        seasonal === undefined
+          ? []
+          : SEASONS.map((season) =>
+              rich('wiki.season.factor', {
+                season: t(`season.${season}`),
+                factor: num(seasonal[season]),
+              }),
+            ),
+      ),
+      ...fact(
+        'wiki.fact.loss',
+        def.decayPerDay > 0 ? [rich('wiki.resource.rots', { percent: pct(def.decayPerDay) })] : [],
+      ),
+    ],
+  };
+}
+
+function resourcesSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.resources.p1') },
+    { kind: 'entries', entries: RESOURCE_IDS.map(resourceEntry) },
+  ];
+}
+
+function plantEntry(id: PlantId): Entry {
+  const def = PLANTS[id];
+  const produces = [...producesItems(def.produces)];
+  if (def.sapBonus > 0) {
+    produces.push(rich('effect.sapBonus', { percent: pct(def.sapBonus) }));
+  }
+  const light: Rich[] = [];
+  if (def.crown > 0) {
+    light.push(rich('effect.crown', { amount: num(def.crown) }));
+  }
+  if (def.light !== 'any') {
+    light.push([to(t(def.light === 'sun' ? 'effect.sun' : 'effect.shade'), 'growth')]);
+  }
+  const oldAge: Rich[] = [];
+  if (def.lifespanDays > 0) {
+    oldAge.push(
+      rich('wiki.plant.ageing', {
+        years: num(def.lifespanDays / DAYS_PER_YEAR),
+        duration: realTime(def.lifespanDays),
+      }),
+      rich('wiki.plant.falls', { years: num(def.oldAgeDays / DAYS_PER_YEAR) }),
+      ...[...producesItems(def.oldProduces), ...nicheItems(def.oldNiches)].map((effect) =>
+        rich('wiki.plant.whenOld', { effect }),
+      ),
+    );
+    if (def.fallDeadwood > 0) {
+      oldAge.push(
+        rich('wiki.plant.fallen', {
+          amount: num(def.fallDeadwood),
+          resource: resourceLink('deadwood'),
+        }),
+      );
+    }
+  }
+  const also: Rich[] = [];
+  if (def.grazingShield > 0) {
+    also.push(
+      rich('wiki.plant.grazingShield', {
+        percent: pct(def.grazingShield),
+        threat: threatLink('overgrazing'),
+      }),
+    );
+  }
+  if (def.humusPenalty > 0) {
+    also.push(
+      rich('wiki.plant.acidLitter', {
+        percent: pct(def.humusPenalty),
+        humus: resourceLink('humus'),
+        max: pct(MAX_HUMUS_PENALTY),
+      }),
+    );
+  }
+  return {
+    id: anchor('plant', id),
+    title: plantName(id),
+    summary: t(`plant.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.cost', [
+        ...costItems(def.cost),
+        rich('wiki.plant.costGrowth', { factor: num(def.costGrowth) }),
+      ]),
+      ...fact('wiki.fact.available', requirementItems(def.requires)),
+      ...fact('wiki.fact.growth', [
+        def.growthDays > 0
+          ? rich('wiki.plant.growth', {
+              days: num(def.growthDays),
+              duration: realTime(def.growthDays),
+            })
+          : rich('wiki.plant.instant'),
+      ]),
+      ...fact('wiki.fact.produces', produces),
+      ...fact(
+        'wiki.fact.drinks',
+        def.drinks > 0
+          ? [rich('wiki.perSecond', { amount: num(def.drinks), resource: resourceLink('water') })]
+          : [],
+      ),
+      ...fact('wiki.fact.storage', storageItems(def.storage)),
+      ...fact('wiki.fact.niches', nicheItems(def.niches)),
+      ...fact('wiki.fact.light', light),
+      ...fact('wiki.fact.oldAge', oldAge),
+      ...fact(
+        'wiki.fact.balance',
+        def.biomass > 0
+          ? [rich('wiki.weight', { weight: num(def.biomass), balance: sectionLink('balance') })]
+          : [],
+      ),
+      ...fact('wiki.fact.also', also),
+    ],
+  };
+}
+
+function plantsSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.plants.p1') },
+    { kind: 'entries', entries: PLANT_IDS.map(plantEntry) },
+  ];
+}
+
+function discoveryEntry(id: DiscoveryId): Entry {
+  const def = DISCOVERIES[id];
+  const unlocks: Rich[] = [...links(derive.unlockedBy(id))];
+  if (def.era !== undefined) {
+    unlocks.unshift(
+      rich('wiki.discovery.era', { era: to(eraName(def.era), anchor('era', def.era)) }),
+    );
+  }
+  if (def.revealsBalance === true) {
+    unlocks.push(rich('wiki.discovery.balance', { balance: sectionLink('balance') }));
+  }
+  const effects: Rich[] = [...multiplierItems(def.storageMultiplier, def.productionMultiplier)];
+  for (const resource of RESOURCE_IDS) {
+    const gift = def.grants[resource];
+    if (gift !== undefined) {
+      effects.push(rich('effect.grants', { amount: num(gift), resource: resourceLink(resource) }));
+    }
+  }
+  return {
+    id: anchor('discovery', id),
+    title: discoveryName(id),
+    summary: t(`discovery.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.cost', costItems(def.cost)),
+      ...fact(
+        'wiki.fact.requires',
+        def.requires.length > 0
+          ? def.requires.map((req) => [discoveryLink(req)])
+          : [rich('wiki.req.none')],
+      ),
+      ...fact('wiki.fact.unlocks', unlocks),
+      ...fact('wiki.fact.effects', effects),
+      ...fact(
+        'wiki.fact.leadsTo',
+        derive.leadsTo(id).map((next) => [discoveryLink(next)]),
+      ),
+    ],
+  };
+}
+
+function discoveriesSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.discoveries.p1', { spores: resourceLink('spores') }) },
+    { kind: 'entries', entries: DISCOVERY_IDS.map(discoveryEntry) },
+  ];
+}
+
+function speciesEntry(id: SpeciesId): Entry {
+  const def = SPECIES[id];
+  const eats = def.diet.map((food, index) =>
+    'prey' in food
+      ? rich('effect.hunts', { amount: num(food.perDay), prey: speciesLink(food.prey) })
+      : rich(index === 0 ? 'effect.eats' : 'effect.orEats', {
+          amount: num(food.perDay),
+          food: resourceLink(food.resource),
+        }),
+  );
+  const gives: Rich[] = [...producesItems(def.produces)];
+  if (def.seedBonus > 0) {
+    gives.push(
+      rich('wiki.species.seedBonus', { percent: pct(def.seedBonus), seeds: resourceLink('seeds') }),
+    );
+  }
+  gives.push(...nicheItems(def.makesNiches, 'wiki.species.makesNiches'));
+  if (def.beetleShield > 0) {
+    gives.push(
+      rich('wiki.species.beetles', {
+        percent: pct(def.beetleShield),
+        threat: threatLink('beetles'),
+      }),
+    );
+  }
+  for (const plant of PLANT_IDS) {
+    const rate = def.plantsPerDay[plant] ?? 0;
+    if (rate > 0) {
+      gives.push(
+        rich('wiki.species.plants', {
+          plant: plantLink(plant),
+          years: num(1 / rate / DAYS_PER_YEAR),
+        }),
+      );
+    }
+  }
+  const life: Rich[] = [
+    rich('wiki.species.births', { percent: pct(def.birthsPerDay) }),
+    rich('wiki.species.arrivals', { percent: pct(def.arrivalsPerDay) }),
+  ];
+  if (def.hibernates) {
+    life.push(rich('wiki.species.hibernates'));
+  }
+  if (def.grazer) {
+    life.push(rich('wiki.species.grazer', { threat: threatLink('overgrazing') }));
+  }
+  return {
+    id: anchor('species', id),
+    title: speciesName(id),
+    summary: t(`species.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.niche', [[nicheLink(def.niche)]]),
+      ...fact('wiki.fact.arrives', discoveriesNeeded(def.requires)),
+      ...fact('wiki.fact.eats', eats),
+      ...fact('wiki.fact.gives', gives),
+      ...fact('wiki.fact.storage', storageItems(def.storage)),
+      ...fact('wiki.fact.life', life),
+      ...fact('wiki.fact.balance', [
+        rich('wiki.weight', { weight: num(def.balanceWeight), balance: sectionLink('balance') }),
+      ]),
+    ],
+  };
+}
+
+function faunaSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.fauna.p1', { niches: sectionLink('niches') }) },
+    {
+      kind: 'list',
+      items: [
+        rich('wiki.fauna.hunger', { percent: pct(STARVATION_PER_DAY) }),
+        rich('wiki.fauna.leaving', { percent: pct(LEAVING_PER_DAY) }),
+        rich('wiki.fauna.shrink'),
+        rich('wiki.fauna.predation', { percent: pct(MAX_PREDATION_PER_DAY) }),
+        rich('wiki.fauna.hibernation'),
+        rich('wiki.fauna.calls', {
+          cost: num(CALL_COST.songs),
+          songs: resourceLink('songs'),
+          count: num(CALL_INDIVIDUALS),
+        }),
+      ],
+    },
+    { kind: 'entries', entries: SPECIES_IDS.map(speciesEntry) },
+  ];
+}
+
+function nichesSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.niches.p1') },
+    {
+      kind: 'table',
+      head: [t('wiki.head.niche'), t('wiki.head.offeredBy'), t('wiki.head.species')],
+      rows: NICHE_IDS.map((id) => ({
+        id: anchor('niche', id),
+        cells: [
+          [[nicheName(id)]],
+          derive
+            .nicheProviders(id)
+            .map((provider) =>
+              rich(
+                provider.ref.kind === 'species'
+                  ? 'wiki.niches.made'
+                  : provider.old
+                    ? 'wiki.niches.old'
+                    : 'wiki.niches.plant',
+                { source: refLink(provider.ref), count: num(provider.count) },
+              ),
+            ),
+          speciesIn(id).map((species) => [speciesLink(species)]),
+        ],
+      })),
+    },
+  ];
+}
+
+function adaptationEntry(id: AdaptationId): Entry {
+  const def = ADAPTATIONS[id];
+  const effects: Rich[] = [...multiplierItems(def.storageMultiplier, def.productionMultiplier)];
+  if (def.summerDrinking !== 1) {
+    effects.push(rich('effect.summerDrinking', { percent: pct(1 - def.summerDrinking) }));
+  }
+  if (def.winterSap !== 1) {
+    effects.push(rich('effect.winterSap', { factor: num(def.winterSap) }));
+  }
+  if (def.frostProof) {
+    effects.push(rich('wiki.adaptation.frost', { threat: threatLink('frost') }));
+  }
+  if (def.beetleShield > 0) {
+    effects.push(
+      rich('wiki.adaptation.beetles', {
+        percent: pct(def.beetleShield),
+        threat: threatLink('beetles'),
+      }),
+    );
+  }
+  if (def.sapPerTree > 0) {
+    effects.push(rich('effect.sapPerTree', { percent: pct(def.sapPerTree) }));
+  }
+  if (def.callDiscount > 0) {
+    effects.push(rich('effect.callDiscount', { percent: pct(def.callDiscount) }));
+  }
+  return {
+    id: anchor('adaptation', id),
+    title: adaptationName(id),
+    summary: t(`adaptation.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.cost', costItems(def.cost)),
+      ...fact('wiki.fact.requires', discoveriesNeeded(def.requires)),
+      ...fact('wiki.fact.effects', effects),
+    ],
+  };
+}
+
+function adaptationsSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.adaptations.p1') },
+    { kind: 'entries', entries: ADAPTATION_IDS.map(adaptationEntry) },
+  ];
+}
+
+function seasonsSection(): Block[] {
+  const seasonal = RESOURCE_IDS.filter((id) => SEASON_PRODUCTION_MULTIPLIER[id] !== undefined);
+  const factor = (value: number): Items => [rich('wiki.factor', { factor: num(value) })];
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.seasons.p1', {
+        day: formatDuration(SECONDS_PER_DAY),
+        days: num(DAYS_PER_SEASON),
+        season: realTime(DAYS_PER_SEASON),
+        seasons: num(SEASONS.length),
+        year: realTime(DAYS_PER_YEAR),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.seasons.p2') },
+    {
+      kind: 'table',
+      head: [t('wiki.head.season'), t('wiki.head.rain'), ...seasonal.map(resourceName)],
+      rows: SEASONS.map((season) => ({
+        cells: [
+          [[t(`season.${season}`)]],
+          factor(SEASON_RAIN_MULTIPLIER[season]),
+          ...seasonal.map((id) => factor(SEASON_PRODUCTION_MULTIPLIER[id]?.[season] ?? 1)),
+        ],
+      })),
+    },
+    {
+      kind: 'list',
+      items: [
+        ...GROWTH_PAUSED_SEASONS.map((season) =>
+          rich('wiki.seasons.paused', { season: t(`season.${season}`) }),
+        ),
+        rich('wiki.seasons.mast', {
+          min: num(MAST_YEARS_MIN),
+          max: num(MAST_YEARS_MAX),
+          factor: num(MAST_SEED_MULTIPLIER),
+          seeds: resourceLink('seeds'),
+        }),
+        rich('wiki.seasons.offline', { duration: formatDuration(OFFLINE_MAX_SECONDS) }),
+      ],
+    },
+  ];
+}
+
+function weatherEffects(id: WeatherKind): Items {
+  const def = WEATHER[id];
+  const items: Rich[] = [];
+  const multiplier = (resource: ResourceId, value: number): void => {
+    if (value !== 1) {
+      items.push(
+        rich('effect.productionMultiplier', {
+          resource: resourceLink(resource),
+          factor: num(value),
+        }),
+      );
+    }
+  };
+  if (def.rain !== 1) {
+    items.push(rich('wiki.weather.rain', { factor: num(def.rain) }));
+  }
+  multiplier('spores', def.spores);
+  multiplier('sap', def.sap);
+  if (def.drinking !== 1) {
+    items.push(rich('wiki.weather.drinking', { factor: num(def.drinking) }));
+  }
+  if (def.nectar !== 1) {
+    multiplier('nectar', def.nectar);
+    items.push(
+      ...derive
+        .frostProofAdaptations()
+        .map((a) => rich('wiki.weather.unless', { adaptation: adaptationLink(a) })),
+    );
+  }
+  // The engine ties lightning, windfall and bark beetles (heatwave) to these weathers.
+  if (def.lightning) {
+    items.push(rich('wiki.weather.threat', { threat: threatLink('lightning') }));
+  }
+  if (def.windfall) {
+    items.push(rich('wiki.weather.threat', { threat: threatLink('storm') }));
+  }
+  if (id === 'heatwave') {
+    items.push(rich('wiki.weather.threat', { threat: threatLink('beetles') }));
+  }
+  if (def.notable) {
+    items.push(rich('wiki.weather.announced'));
+  }
+  return items.length > 0 ? items : [rich('wiki.weather.none')];
+}
+
+function weatherSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.weather.p1') },
+    {
+      kind: 'table',
+      head: [
+        t('wiki.head.weather'),
+        ...SEASONS.map((season) => t(`season.${season}`)),
+        t('wiki.head.lasts'),
+        t('wiki.head.effects'),
+      ],
+      rows: WEATHER_KINDS.map((id) => ({
+        id: anchor('weather', id),
+        cells: [
+          [[t(`weather.${id}`)]],
+          ...SEASONS.map((season) => {
+            const chance = derive.weatherChance(id, season);
+            return chance > 0 ? [rich('wiki.percent', { percent: pct(chance) })] : [];
+          }),
+          [
+            rich('wiki.weather.days', {
+              min: num(WEATHER[id].minDays),
+              max: num(WEATHER[id].maxDays),
+            }),
+          ],
+          weatherEffects(id),
+        ],
+      })),
+    },
+  ];
+}
+
+function growthSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.growth.stages', { percent: pct(YOUNG_PRODUCTION) }) },
+    { kind: 'paragraph', text: rich('wiki.growth.trees', { deadwood: resourceLink('deadwood') }) },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.growth.water', {
+        amount: num(BASE_RAIN_PER_SECOND),
+        water: resourceLink('water'),
+        drought: threatLink('drought'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.growth.canopy', { surface: num(LAND_SURFACE), max: pct(MAX_CANOPY) }),
+    },
+    {
+      kind: 'formula',
+      text: t('wiki.growth.formula', { surface: num(LAND_SURFACE), max: pct(MAX_CANOPY) }),
+    },
+    {
+      kind: 'table',
+      head: [t('wiki.head.light'), t('wiki.head.production'), t('wiki.head.plants')],
+      rows: [
+        {
+          cells: [
+            [[t('wiki.growth.sun')]],
+            [rich('wiki.growth.sunFactor')],
+            derive.plantsWithLight('sun').map((id) => [plantLink(id)]),
+          ],
+        },
+        {
+          cells: [
+            [[t('wiki.growth.shade')]],
+            [rich('wiki.growth.shadeFactor', { base: num(SHADE_BASE) })],
+            derive.plantsWithLight('shade').map((id) => [plantLink(id)]),
+          ],
+        },
+      ],
+    },
+    { kind: 'paragraph', text: rich('wiki.growth.tradeoff') },
+  ];
+}
+
+function balanceSection(): Block[] {
+  const discovery = derive.balanceDiscovery();
+  return [
+    { kind: 'paragraph', text: rich('wiki.balance.p1') },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.balance.p2', {
+        discovery: discovery === undefined ? '' : discoveryLink(discovery),
+        percent: pct(BALANCE_BONUS_PER_POINT),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.balance.p3') },
+    { kind: 'formula', text: t('wiki.balance.formula', { bonus: num(BALANCE_BONUS_PER_POINT) }) },
+    { kind: 'paragraph', text: rich('wiki.balance.tip') },
+  ];
+}
+
+function weatherDays(test: (def: (typeof WEATHER)[WeatherKind]) => boolean): Items {
+  return derive
+    .weatherWith((kind) => test(WEATHER[kind]))
+    .map((kind) => rich('wiki.threat.weatherDays', { weather: weatherLink(kind) }));
+}
+
+function shieldItems(shields: readonly derive.Shield[]): Items {
+  return shields.map((shield) =>
+    rich(shield.ref.kind === 'adaptation' ? 'wiki.threat.shield' : 'wiki.threat.shieldEach', {
+      name: refLink(shield.ref),
+      percent: pct(shield.share),
+    }),
+  );
+}
+
+function threatFacts(id: ThreatId): Fact[] {
+  switch (id) {
+    case 'drought':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.drought.when', {
+            water: resourceLink('water'),
+            percent: pct(DROUGHT_WATER_SHARE),
+          }),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.drought.effect', {
+            factor: num(DROUGHT_PRODUCTION),
+            percent: pct(DROUGHT_SEEDLING_DEATH_PER_DAY),
+          }),
+        ]),
+        ...fact('wiki.fact.counter', links(derive.waterKeepers())),
+      ];
+    case 'storm':
+      return [
+        ...fact(
+          'wiki.fact.when',
+          weatherDays((def) => def.windfall),
+        ),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.storm.effect', {
+            old: pct(STORM_FALL_OLD_PER_DAY),
+            adult: pct(STORM_FALL_ADULT_PER_DAY),
+          }),
+        ]),
+        ...fact('wiki.fact.counter', [rich('wiki.threat.storm.counter')]),
+        ...fact('wiki.fact.upside', [
+          rich('wiki.threat.storm.upside', { deadwood: resourceLink('deadwood') }),
+        ]),
+      ];
+    case 'beetles':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.beetles.when', {
+            count: num(BEETLE_MIN_PINES),
+            pine: plantLink('pine'),
+            percent: pct(BEETLE_PINE_SHARE),
+            drought: threatLink('drought'),
+            heatwave: weatherLink('heatwave'),
+          }),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.beetles.warning', { days: num(BEETLE_RISK_DAYS) }),
+          rich('wiki.threat.beetles.deaths', { percent: pct(BEETLE_DEATH_PER_DAY) }),
+          rich('wiki.threat.beetles.end', { days: num(BEETLE_CALM_DAYS) }),
+        ]),
+        ...fact('wiki.fact.counter', [
+          ...shieldItems(derive.beetleShields()),
+          rich('wiki.threat.beetles.max', { percent: pct(BEETLE_MAX_SHIELD) }),
+          rich('wiki.threat.beetles.mix'),
+        ]),
+        ...fact('wiki.fact.upside', [[resourceLink('deadwood')]]),
+      ];
+    case 'lightning':
+      return [
+        ...fact(
+          'wiki.fact.when',
+          weatherDays((def) => def.lightning),
+        ),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.lightning.effect', {
+            percent: pct(LIGHTNING_CHANCE_PER_DAY),
+            max: num(LIGHTNING_MAX_BURNED),
+          }),
+        ]),
+        ...fact('wiki.fact.counter', [
+          rich('wiki.threat.lightning.counter', {
+            pond: plantLink('pond'),
+            percent: pct(LIGHTNING_POND_SHIELD),
+            max: pct(LIGHTNING_MAX_SHIELD),
+          }),
+        ]),
+      ];
+    case 'overgrazing':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.overgrazing.when', {
+            percent: pct(OVERGRAZING_THRESHOLD),
+            niche: nicheLink('grassland'),
+          }),
+          ...derive.grazers().map((grazer) => [speciesLink(grazer)]),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.overgrazing.effect', { factor: num(1 - OVERGRAZING_MAX_SLOWDOWN) }),
+        ]),
+        ...fact('wiki.fact.counter', [
+          ...shieldItems(derive.grazingShields()),
+          ...derive
+            .predatorsOf(derive.grazers())
+            .map((predator) => rich('wiki.threat.predator', { name: speciesLink(predator) })),
+        ]),
+      ];
+    case 'pests':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.pests.when', {
+            insects: resourceLink('insects'),
+            percent: pct(PEST_THRESHOLD),
+          }),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.pests.effect', {
+            sap: resourceLink('sap'),
+            percent: pct(PEST_MAX_SAP_LOSS),
+          }),
+        ]),
+        ...fact('wiki.fact.counter', links(derive.consumersOf('insects'))),
+      ];
+    case 'frost':
+      return [
+        ...fact(
+          'wiki.fact.when',
+          weatherDays((def) => def.nectar < 1),
+        ),
+        ...fact(
+          'wiki.fact.effect',
+          derive
+            .weatherWith((kind) => WEATHER[kind].nectar < 1)
+            .map((kind) =>
+              rich('effect.productionMultiplier', {
+                resource: resourceLink('nectar'),
+                factor: num(WEATHER[kind].nectar),
+              }),
+            ),
+        ),
+        ...fact(
+          'wiki.fact.counter',
+          derive.frostProofAdaptations().map((a) => [adaptationLink(a)]),
+        ),
+      ];
+  }
+}
+
+function threatsSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.threats.p1') },
+    {
+      kind: 'entries',
+      entries: THREAT_IDS.map((id) => ({
+        id: anchor('threat', id),
+        title: t(`wiki.threat.${id}.name`),
+        facts: threatFacts(id),
+      })),
+    },
+  ];
+}
+
+const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
+  start: startSection,
+  eras: erasSection,
+  resources: resourcesSection,
+  plants: plantsSection,
+  discoveries: discoveriesSection,
+  fauna: faunaSection,
+  niches: nichesSection,
+  adaptations: adaptationsSection,
+  seasons: seasonsSection,
+  weather: weatherSection,
+  growth: growthSection,
+  balance: balanceSection,
+  threats: threatsSection,
+};
+
+/** The whole wiki in the current language. */
+export function buildWiki(version: string): Wiki {
+  return {
+    title: t('wiki.title'),
+    intro: t('wiki.intro', { version }),
+    sections: SECTION_IDS.map((id) => ({
+      id,
+      title: t(`wiki.section.${id}`),
+      blocks: BUILDERS[id](),
+    })),
+  };
+}

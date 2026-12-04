@@ -11,7 +11,9 @@ export const DROUGHT_SEEDLING_DEATH_PER_DAY = 0.003;
 export const STORM_FALL_OLD_PER_DAY = 0.2;
 export const STORM_FALL_ADULT_PER_DAY = 0.002;
 
-/** Bark beetles: an outbreak needs this share of pines among trees, plus drought or heat. */
+/** Bark beetles: an outbreak needs at least this many pines... */
+export const BEETLE_MIN_PINES = 5;
+/** ...making up this share of the trees, plus drought or heat. */
 export const BEETLE_PINE_SHARE = 0.4;
 /** Days of risky conditions (announced) before the outbreak starts. */
 export const BEETLE_RISK_DAYS = 3;
