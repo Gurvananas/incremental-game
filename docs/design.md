@@ -437,6 +437,8 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque parti
 | Pas d'emballement            | dès la 3e partie, chaque partie dure au moins 60 % de la précédente            |
 | Le Feu précoce reste perdant | la règle `early` donne moins de Cendre par heure que `rate`, graine par graine |
 
+**Valeur des avantages** (`npm run sim:perks`). Pour chaque graine, la première partie est jouée une fois et brûlée (règle `rate`) ; depuis ce même Feu, une deuxième partie est jouée jusqu'à la Pyrophytie sans avantage, puis avec chaque avantage seul (Racines profondes aux niveaux 1 et 5 ; Feux contrôlés n'agit pas sur une partie). Les heures gagnées sur la partie sans avantage, rapportées aux Graines dormantes dépensées, mesurent ce que vaut chaque avantage.
+
 **Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
 
 ## Interface et ambiance

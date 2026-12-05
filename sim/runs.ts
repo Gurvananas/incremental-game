@@ -1,10 +1,9 @@
-import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { ERAS } from '../src/data/eras';
 import { BURN_RULES, type BurnRuleId } from './burn';
 import { runCampaign, type RunReport } from './campaign';
+import { arg, clock, numbers, reply, runInWorkers, workerJob } from './pool';
 import { checkCampaigns, RUN_HOURS } from './targets';
 
 /**
@@ -19,25 +18,14 @@ import { checkCampaigns, RUN_HOURS } from './targets';
 interface Job {
   readonly seed: number;
   readonly rule: BurnRuleId;
+  readonly runs: number;
+  readonly maxSeconds: number;
 }
 
-interface JobResult extends Job {
+interface JobResult {
+  readonly seed: number;
+  readonly rule: BurnRuleId;
   readonly runs: readonly RunReport[];
-}
-
-function arg(name: string): string | undefined {
-  const prefix = `--${name}=`;
-  return process.argv.find((a) => a.startsWith(prefix))?.slice(prefix.length);
-}
-
-function numbers(raw: string): number[] {
-  return raw.split(',').map((part) => {
-    const value = Number(part);
-    if (!Number.isFinite(value)) {
-      throw new Error(`Not a number: ${part}`);
-    }
-    return value;
-  });
 }
 
 function rules(raw: string): BurnRuleId[] {
@@ -56,57 +44,11 @@ const runs = numbers(arg('runs') ?? '5')[0] ?? 5;
 const maxSeconds = (numbers(arg('hours') ?? '48')[0] ?? 48) * 3600;
 const json = arg('json');
 
-/** In a worker: play one campaign and print it as JSON. */
-function work(job: Job): void {
-  const { runs: reports } = runCampaign({ seed: job.seed, runs, rule: job.rule, maxSeconds });
-  process.stdout.write(JSON.stringify({ ...job, runs: reports } satisfies JobResult));
+/** In a worker: play one campaign. */
+function work({ seed, rule, runs: count, maxSeconds: cap }: Job): JobResult {
+  const { runs: reports } = runCampaign({ seed, runs: count, rule, maxSeconds: cap });
+  return { seed, rule, runs: reports };
 }
-
-function runWorker(job: Job): Promise<JobResult> {
-  const args = [
-    ...process.execArgv,
-    fileURLToPath(import.meta.url),
-    `--worker=${job.seed}:${job.rule}`,
-    `--runs=${runs}`,
-    `--hours=${maxSeconds / 3600}`,
-  ];
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
-    let out = '';
-    child.stdout.setEncoding('utf8').on('data', (chunk: string) => (out += chunk));
-    child.on('error', reject);
-    child.on('close', (code) => {
-      if (code === 0) {
-        resolve(JSON.parse(out) as JobResult);
-      } else {
-        reject(new Error(`seed ${job.seed}, rule ${job.rule}: worker exited with ${code}`));
-      }
-    });
-  });
-}
-
-async function runAll(jobs: readonly Job[]): Promise<JobResult[]> {
-  const results: JobResult[] = [];
-  let nextJob = 0;
-  const lane = async (): Promise<void> => {
-    while (nextJob < jobs.length) {
-      const job = jobs[nextJob++];
-      if (job !== undefined) {
-        const result = await runWorker(job);
-        console.error(`done: seed ${job.seed}, rule ${job.rule}`);
-        results.push(result);
-      }
-    }
-  };
-  const lanes = Math.max(1, Math.min(availableParallelism(), jobs.length));
-  await Promise.all(Array.from({ length: lanes }, lane));
-  return results;
-}
-
-const clock = (seconds: number | undefined): string =>
-  seconds === undefined
-    ? '—'
-    : `${Math.floor(seconds / 3600)}h${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')}`;
 
 function print(result: JobResult): void {
   console.log(`\nSeed ${result.seed}, rule ${result.rule} (cap ${maxSeconds / 3600} h)`);
@@ -134,19 +76,24 @@ function print(result: JobResult): void {
   }
 }
 
-const worker = arg('worker');
+const worker = workerJob<Job>();
 const saved = arg('check');
 if (saved !== undefined) {
   report(JSON.parse(readFileSync(saved, 'utf8')) as JobResult[]);
 } else if (worker !== undefined) {
-  const [seed, rule] = worker.split(':');
-  work({ seed: Number(seed), rule: rules(rule ?? '')[0] ?? 'rate' });
+  reply(work(worker));
 } else {
-  const jobs = ruleList.flatMap((rule) => seeds.map((seed) => ({ seed, rule })));
+  const jobs: Job[] = ruleList.flatMap((rule) =>
+    seeds.map((seed) => ({ seed, rule, runs, maxSeconds })),
+  );
   console.log(
     `Sylve campaigns: ${runs} runs, seeds ${seeds.join(', ')}, rules ${ruleList.join(', ')}`,
   );
-  const results = await runAll(jobs);
+  const results = await runInWorkers<Job, JobResult>(
+    fileURLToPath(import.meta.url),
+    jobs,
+    (job) => `seed ${job.seed}, rule ${job.rule}`,
+  );
   if (json !== undefined) {
     writeFileSync(json, JSON.stringify(results, null, 2));
   }
