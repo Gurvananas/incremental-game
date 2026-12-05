@@ -1,5 +1,10 @@
 import { ADAPTATIONS } from '../data/adaptations';
-import { CLEARING_CLOSING_PER_DAY, CLEARING_MIN_CLOSING, EVENT_LOG_SIZE } from '../data/forest';
+import {
+  CLEARING_CLOSING_PER_DAY,
+  CLEARING_MIN_CLOSING,
+  EVENT_LOG_SIZE,
+  LIFESPAN_SPREAD,
+} from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -41,7 +46,7 @@ import {
   VILLAGE_TRUST_LOSS_PER_YEAR,
 } from '../data/exchanges';
 import { isPlantUnlocked } from './unlocks';
-import type { GameEvent, GameState, Seedling, Weather } from './state';
+import type { AgeingTree, GameEvent, GameState, Seedling, Weather } from './state';
 
 type EventBody = GameEvent extends infer E
   ? E extends GameEvent
@@ -95,6 +100,40 @@ class Dice {
     }
     return undefined;
   }
+}
+
+/** A tree's lifespan: its kind's average, give or take the spread. */
+export function drawLifespan(plant: PlantId, roll: number): number {
+  return PLANTS[plant].lifespanDays * (1 + LIFESPAN_SPREAD * (2 * roll - 1));
+}
+
+/**
+ * Keeps one ageing entry per young (not old) adult tree: trees that became adult
+ * get a lifespan of their own; trees lost since (storms, lightning, the village,
+ * beetles, a conversion) take a random entry of their kind with them.
+ */
+function reconcileAgeing(
+  ageing: readonly AgeingTree[],
+  plants: Readonly<Record<PlantId, number>>,
+  old: Readonly<Record<PlantId, number>>,
+  dice: Dice,
+): AgeingTree[] {
+  const result: AgeingTree[] = [];
+  for (const plant of PLANT_IDS) {
+    if (PLANTS[plant].lifespanDays <= 0) {
+      continue;
+    }
+    const young = Math.max(0, plants[plant] - old[plant]);
+    const mine = ageing.filter((tree) => tree.plant === plant);
+    while (mine.length > young) {
+      mine.splice(Math.floor(dice.next() * mine.length), 1);
+    }
+    while (mine.length < young) {
+      mine.push({ plant, daysLeft: drawLifespan(plant, dice.next()) });
+    }
+    result.push(...mine);
+  }
+  return result;
 }
 
 export function drawWeather(dice: Dice, season: Season): { kind: WeatherKind; days: number } {
@@ -173,17 +212,24 @@ export function runDay(state: GameState, day: number): GameState {
     events.push({ kind: 'fell', plant, count, cause });
   };
 
-  // Trees grow old, old trees fall; storms bring old ones down, and some adults.
+  // Every adult tree has its own time left before old age (a ritual can hurry it).
+  const ageing: AgeingTree[] = [];
+  for (const tree of reconcileAgeing(state.ageing, plants, old, dice)) {
+    const daysLeft = tree.daysLeft - ritualAgeing(state, tree.plant);
+    if (daysLeft <= 0) {
+      old[tree.plant] += 1;
+    } else {
+      ageing.push({ plant: tree.plant, daysLeft });
+    }
+  }
+
+  // Old trees fall; storms bring old ones down, and some adults.
   const storm = WEATHER[weather.kind].windfall;
   for (const plant of PLANT_IDS) {
     const def = PLANTS[plant];
     if (def.lifespanDays <= 0 || plants[plant] === 0) {
       continue;
     }
-    old[plant] += dice.trials(
-      plants[plant] - old[plant],
-      ritualAgeing(state, plant) / def.lifespanDays,
-    );
     const byAge = dice.trials(old[plant], 1 / def.oldAgeDays);
     fell(plant, byAge, byAge, 'age');
     if (storm) {
@@ -342,6 +388,7 @@ export function runDay(state: GameState, day: number): GameState {
     ...state,
     plants,
     old,
+    ageing,
     seedlings,
     resources,
     weather,

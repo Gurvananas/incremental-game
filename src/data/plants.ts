@@ -277,7 +277,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     biomass: 50,
     crown: 4,
     // Oaks live long: about 50 game years before growing old, 50 more before falling.
-    lifespanDays: 20000,
+    lifespanDays: 16000,
     oldAgeDays: 20000,
     oldProduces: { deadwood: 0.03 },
     oldNiches: { cavity: 2 },

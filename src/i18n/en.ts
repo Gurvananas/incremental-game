@@ -674,7 +674,7 @@ export const en = {
   'wiki.plant.costGrowth': '×{factor} for each one owned',
   'wiki.plant.instant': 'Adult at once',
   'wiki.plant.growth': '{days} days ({duration}) to adulthood',
-  'wiki.plant.ageing': 'grows old after about {years} years ({duration})',
+  'wiki.plant.ageing': 'grows old between {min} and {max} years (about {duration})',
   'wiki.plant.falls': 'falls about {years} years later',
   'wiki.plant.whenOld': 'when old: {effect}',
   'wiki.plant.fallen': 'leaves {amount} {resource} when it falls',

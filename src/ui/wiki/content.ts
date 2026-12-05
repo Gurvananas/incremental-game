@@ -20,6 +20,7 @@ import {
 import type { Era } from '../../data/eras';
 import {
   LAND_SURFACE,
+  LIFESPAN_SPREAD,
   MAX_CANOPY,
   MAX_HUMUS_PENALTY,
   SHADE_BASE,
@@ -565,7 +566,8 @@ function plantEntry(id: PlantId): Entry {
   if (def.lifespanDays > 0) {
     oldAge.push(
       rich('wiki.plant.ageing', {
-        years: num(def.lifespanDays / DAYS_PER_YEAR),
+        min: num(Math.round((def.lifespanDays * (1 - LIFESPAN_SPREAD)) / DAYS_PER_YEAR)),
+        max: num(Math.round((def.lifespanDays * (1 + LIFESPAN_SPREAD)) / DAYS_PER_YEAR)),
         duration: realTime(def.lifespanDays),
       }),
       rich('wiki.plant.falls', { years: num(def.oldAgeDays / DAYS_PER_YEAR) }),

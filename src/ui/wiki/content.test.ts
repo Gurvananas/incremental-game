@@ -137,7 +137,7 @@ describe('the English wiki', () => {
 
   it('describes old age, in game years and real time', () => {
     expect(fact('plant-birch', 'Old age')).toBe(
-      'grows old after about 15 years (3 h 20 min) · falls about 5 years later · ' +
+      'grows old between 12 and 18 years (about 3 h 20 min) · falls about 5 years later · ' +
         'when old: +0.02 Dead wood/s · when old: 1 Cavity niche · leaves 15 Dead wood when it falls',
     );
   });

@@ -702,7 +702,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.plant.costGrowth': '×{factor} par exemplaire possédé',
   'wiki.plant.instant': 'Adulte tout de suite',
   'wiki.plant.growth': '{days} jours ({duration}) jusqu’à l’âge adulte',
-  'wiki.plant.ageing': 'vieillit au bout de {years} ans environ ({duration})',
+  'wiki.plant.ageing': 'vieillit entre {min} et {max} ans (environ {duration})',
   'wiki.plant.falls': 'tombe environ {years} ans plus tard',
   'wiki.plant.whenOld': 'vieux : {effect}',
   'wiki.plant.fallen': 'laisse {amount} {resource} en tombant',

@@ -3,6 +3,12 @@
 /** The land's surface: crowns are measured against it. Territory will extend it. */
 export const LAND_SURFACE = 100;
 
+/**
+ * Each tree grows old after its kind's lifespan, give or take this share, drawn
+ * once when it becomes adult: an oak of 50 years grows old between 40 and 60.
+ */
+export const LIFESPAN_SPREAD = 0.2;
+
 /** The canopy never closes completely. */
 export const MAX_CANOPY = 0.95;
 

@@ -1,6 +1,7 @@
 import { ADAPTATION_IDS, type AdaptationId } from '../data/adaptations';
 import { DISCOVERY_IDS, type DiscoveryId } from '../data/discoveries';
-import { PLANT_IDS, type PlantId } from '../data/plants';
+import { LIFESPAN_SPREAD } from '../data/forest';
+import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { RESOURCE_IDS } from '../data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
@@ -24,6 +25,7 @@ import {
   noAnimals,
   noPlants,
   type GameState,
+  type AgeingTree,
   type Seedling,
   type Weather,
 } from './state';
@@ -104,6 +106,33 @@ function hydrateSpecies(raw: unknown, wholeNumbers: boolean): Record<SpeciesId, 
     }
   }
   return counts;
+}
+
+/**
+ * Trees on their way to old age. A save from before v0.5 has none: its young
+ * trees get times spread over a whole lifespan, as trees of unknown age.
+ */
+function hydrateAgeing(
+  raw: unknown,
+  plants: Record<PlantId, number>,
+  old: Record<PlantId, number>,
+): AgeingTree[] {
+  if (Array.isArray(raw)) {
+    return raw.flatMap((item: unknown) =>
+      isRecord(item) && isPlantId(item.plant) && isNonNegativeNumber(item.daysLeft)
+        ? [{ plant: item.plant, daysLeft: item.daysLeft }]
+        : [],
+    );
+  }
+  const ageing: AgeingTree[] = [];
+  for (const plant of PLANT_IDS) {
+    const young = plants[plant] - old[plant];
+    const longest = PLANTS[plant].lifespanDays * (1 + LIFESPAN_SPREAD);
+    for (let i = 0; i < young && longest > 0; i++) {
+      ageing.push({ plant, daysLeft: (longest * (i + 0.5)) / young });
+    }
+  }
+  return ageing;
 }
 
 function hydrateSeedlings(raw: unknown): Seedling[] {
@@ -295,6 +324,7 @@ function hydrate(raw: unknown): GameState {
     resources,
     plants,
     old,
+    ageing: hydrateAgeing(raw.ageing, plants, old),
     seedlings: hydrateSeedlings(raw.seedlings),
     discoveries: hydrateDiscoveries(raw.discoveries),
     adaptations: Array.isArray(raw.adaptations)

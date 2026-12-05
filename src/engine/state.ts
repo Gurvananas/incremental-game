@@ -20,6 +20,13 @@ export interface Seedling {
   readonly daysLeft: number;
 }
 
+/** An adult tree on its way to old age. */
+export interface AgeingTree {
+  readonly plant: PlantId;
+  /** Game days before it grows old. */
+  readonly daysLeft: number;
+}
+
 export interface Weather {
   readonly kind: WeatherKind;
   /** Game days left, the current one included. */
@@ -156,6 +163,8 @@ export interface GameState {
   readonly plants: PlantCounts;
   /** How many of the adults are old (trees only). */
   readonly old: PlantCounts;
+  /** One entry per adult tree that is not old yet: how long it has left. */
+  readonly ageing: readonly AgeingTree[];
   /** Plantations still growing. */
   readonly seedlings: readonly Seedling[];
   /** In the order they were made. */
@@ -230,6 +239,7 @@ export function createInitialState(seed: number): GameState {
     resources: initialResources(),
     plants: noPlants(),
     old: noPlants(),
+    ageing: [],
     seedlings: [],
     discoveries: [],
     adaptations: [],
