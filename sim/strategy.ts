@@ -10,6 +10,8 @@ import { getDate } from '../src/engine/calendar';
 import type { RitualId } from '../src/data/spirit';
 import { castRitual } from '../src/engine/rituals';
 import { getRitualCost } from '../src/engine/spirit';
+import { NEIGHBORS, SILT_MAX, type NeighborId } from '../src/data/exchanges';
+import { canReach, exchange } from '../src/engine/exchanges';
 import {
   adapt,
   assignNiches,
@@ -215,6 +217,41 @@ function castRituals(state: GameState): { state: GameState; bought: boolean } {
   return { state: next, bought: next !== state };
 }
 
+/** When a neighbour is worth paying: surplus that would rot, overflow or turn into pests. */
+function wantsExchange(state: GameState, id: NeighborId): boolean {
+  const caps = getCaps(state);
+  const share = (resource: ResourceId): number => state.resources[resource] / caps[resource];
+  switch (id) {
+    // Only what overflows: the rest is saved for plantations.
+    case 'river':
+      return share('deadwood') >= 0.99;
+    // Insects over half the storage are pests.
+    case 'marsh':
+      return share('insects') >= 0.5 && state.exchanges.silt < SILT_MAX;
+    // Minerals have no use yet.
+    case 'mountain':
+      return false;
+    // Trust is banked in autumn, when berries abound: spring has none to give.
+    case 'village':
+      return share('berries') >= 0.99 || state.exchanges.trust.village < 60;
+  }
+}
+
+/** Trades with the neighbours while the migrants are here. */
+function trade(state: GameState): { state: GameState; bought: boolean } {
+  let next = state;
+  for (const id of Object.keys(NEIGHBORS) as NeighborId[]) {
+    for (let i = 0; i < 10 && canReach(next, id) && wantsExchange(next, id); i++) {
+      const traded = exchange(next, id);
+      if (traded === next) {
+        break;
+      }
+      next = traded;
+    }
+  }
+  return { state: next, bought: next !== state };
+}
+
 /** The order in which the simulated player spends dormant seeds. */
 const PERK_ORDER: readonly PerkId[] = [
   'lichenMemory',
@@ -277,6 +314,9 @@ export function botTurn(
   const converted = convertOldTrees(next);
   next = converted.state;
   bought ||= converted.bought;
+  const traded = trade(next);
+  next = traded.state;
+  bought ||= traded.bought;
   const cast = castRituals(next);
   next = cast.state;
   bought ||= cast.bought;

@@ -41,6 +41,22 @@ import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
 import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
 import {
+  CORRIDOR_COST,
+  EXCHANGES_REQUIRE,
+  MIGRATION_DAYS,
+  MIGRATION_SEASONS,
+  NEIGHBORS,
+  NEIGHBOR_IDS,
+  TRUST_BONUS,
+  TRUST_BONUS_FROM,
+  TRUST_MAX,
+  TRUST_PER_EXCHANGE,
+  TRUST_START,
+  VILLAGE_CUTS_BELOW,
+  VILLAGE_CUTS_PER_SEASON,
+  VILLAGE_TRUST_LOSS_PER_YEAR,
+} from '../../data/exchanges';
+import {
   BEETLE_CALM_DAYS,
   BEETLE_DEATH_PER_DAY,
   BEETLE_MAX_SHIELD,
@@ -76,6 +92,7 @@ import { speciesIn } from '../../engine/habitat';
 import { getLocale, t, type MessageKey } from '../../i18n';
 import {
   adaptationName,
+  describeGift,
   describePerk,
   discoveryName,
   nicheName,
@@ -139,6 +156,7 @@ export const SECTION_IDS = [
   'fauna',
   'niches',
   'adaptations',
+  'exchanges',
   'spirit',
   'memory',
   'seasons',
@@ -171,6 +189,7 @@ type AnchorKind =
   | 'niche'
   | 'adaptation'
   | 'ritual'
+  | 'neighbor'
   | 'weather'
   | 'threat'
   | 'perk';
@@ -388,6 +407,13 @@ function startSection(): Block[] {
           ],
         },
         {
+          cells: [
+            [[t('tab.exchanges')]],
+            [rich('wiki.req.discovery', { discovery: discoveryLink(EXCHANGES_REQUIRE) })],
+            [[sectionLink('exchanges')]],
+          ],
+        },
+        {
           cells: [[[t('tab.spirit')]], withDiscovery(spirit), [[sectionLink('spirit')]]],
         },
         {
@@ -439,6 +465,9 @@ function resourceEntry(id: ResourceId): Entry {
   }
   if (id === 'sap') {
     madeBy.push([to(t('action.murmur'), 'start')]);
+  }
+  if (id === 'minerals') {
+    madeBy.push([to(t('neighbor.mountain.name'), anchor('neighbor', 'mountain'))]);
   }
   if (id === 'amber') {
     madeBy.push([to(t('wiki.resource.maturing'), 'memory'), ' (', resourceLink('resin'), ')']);
@@ -863,6 +892,55 @@ function spiritSection(): Block[] {
 
 const ritualsOf = (tab: (typeof RITUALS)[RitualId]['tab']): RitualId[] =>
   RITUAL_IDS.filter((id) => RITUALS[id].tab === tab);
+
+function exchangesSection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.p1', {
+        discovery: discoveryLink(EXCHANGES_REQUIRE),
+        seasons: MIGRATION_SEASONS.map((season) => t(`season.${season}`)).join(', '),
+        days: num(MIGRATION_DAYS),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.trust', {
+        start: num(TRUST_START),
+        per: num(TRUST_PER_EXCHANGE),
+        max: num(TRUST_MAX),
+        from: num(TRUST_BONUS_FROM),
+        percent: pct(TRUST_BONUS),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.corridor', {
+        cost: costItems(CORRIDOR_COST).flatMap((item, i) => [...(i > 0 ? [', '] : []), ...item]),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.village', {
+        loss: num(VILLAGE_TRUST_LOSS_PER_YEAR),
+        below: num(VILLAGE_CUTS_BELOW),
+        cuts: num(VILLAGE_CUTS_PER_SEASON),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: NEIGHBOR_IDS.map((id) => ({
+        id: anchor('neighbor', id),
+        title: t(`neighbor.${id}.name`),
+        summary: t(`neighbor.${id}.desc`),
+        facts: [
+          ...fact('wiki.fact.wants', costItems(NEIGHBORS[id].wants)),
+          ...fact('wiki.fact.gives', [[describeGift(id, NEIGHBORS[id].amount)]]),
+        ],
+      })),
+    },
+  ];
+}
 
 function memorySection(): Block[] {
   return [
@@ -1297,6 +1375,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   fauna: faunaSection,
   niches: nichesSection,
   adaptations: adaptationsSection,
+  exchanges: exchangesSection,
   spirit: spiritSection,
   memory: memorySection,
   seasons: seasonsSection,

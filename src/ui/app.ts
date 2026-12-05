@@ -26,8 +26,10 @@ import { createNarrator } from './narrator';
 import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
+import { createExchangesTab, isExchangesOpen } from './exchangesTab';
 
-type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'spirit' | 'memory' | 'fire';
+type TabId =
+  'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'exchanges' | 'spirit' | 'memory' | 'fire';
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -59,6 +61,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const mycelium = createMyceliumTab(act);
   const fauna = createFaunaTab(act);
   const adaptations = createAdaptationsTab(act);
+  const exchanges = createExchangesTab(act);
   const spirit = createRitualsTab(act, 'spirit');
   const memory = createRitualsTab(act, 'memory');
   const fire = createFireTab(act);
@@ -77,6 +80,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium: false,
     fauna: false,
     adaptations: false,
+    exchanges: false,
     spirit: false,
     memory: false,
     fire: false,
@@ -94,6 +98,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       { id: 'mycelium', label: t('tab.mycelium'), panel: mycelium.element },
       { id: 'fauna', label: t('tab.fauna'), panel: fauna.element },
       { id: 'adaptations', label: t('tab.adaptations'), panel: adaptations.element },
+      { id: 'exchanges', label: t('tab.exchanges'), panel: exchanges.element },
       { id: 'spirit', label: t('tab.spirit'), panel: spirit.element },
       { id: 'memory', label: t('tab.memory'), panel: memory.element },
       { id: 'fire', label: t('tab.fire'), panel: fire.element },
@@ -178,6 +183,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     open.fauna = SPECIES_IDS.some((id) => isSpeciesUnlocked(state, id));
     open.adaptations =
       state.adaptations.length > 0 || ADAPTATION_IDS.some((id) => isAdaptationAvailable(state, id));
+    open.exchanges = isExchangesOpen(state);
     open.spirit = isRitualsTabOpen(state, 'spirit');
     open.memory = isRitualsTabOpen(state, 'memory');
     open.fire = canBurn(state) || state.legacy.fires > 0 || state.legacy.dormantSeeds > 0;
@@ -199,6 +205,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium.render(state);
     fauna.render(state);
     adaptations.render(state);
+    exchanges.render(state);
     spirit.render(state);
     memory.render(state);
     fire.render(state);

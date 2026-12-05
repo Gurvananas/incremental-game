@@ -325,6 +325,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'resource.glow': 'Lueur',
   'resource.rings': 'Cernes',
   'resource.amber': 'Ambre',
+  'resource.minerals': 'Minéraux',
 
   'plant.oak.name': 'Chêne',
   'plant.oak.desc': 'Lent, large et vivant longtemps. Un seul chêne abrite tout un monde.',
@@ -384,6 +385,34 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'ash.label': 'Cendre {value} (+{percent} %)',
 
   'tab.spirit': 'Esprit',
+  'tab.exchanges': 'Échanges',
+  'exchanges.intro':
+    'Deux fois par an, les migrateurs relient la forêt à ses voisins. Chaque échange construit la confiance ; à partir de {from}, un voisin donne {percent} % de plus.',
+  'exchanges.here': 'Les migrateurs sont là : encore {days} jours pour échanger.',
+  'exchanges.away': 'Les migrateurs reviennent dans {days} jours.',
+  'exchanges.nitrogen': 'Azote : encore {days} jours',
+  'exchanges.silt': 'Limon : {amount} sur {max}',
+  'exchanges.nestBoxes': 'Nichoirs : {amount}',
+  'exchange.trust': 'confiance {value}/{max}',
+  'exchange.gift.nitrogen':
+    'les semis d’arbres poussent {percent} % plus vite pendant {days} jours',
+  'exchange.gift.silt':
+    '{amount} limon : +{percent} % de stockage d’Eau et d’Humus chacun, {max} au plus',
+  'exchange.gift.minerals': '+{amount} Minéraux',
+  'exchange.gift.nestBoxes': '+{amount} nichoirs (niches Cavité)',
+  'exchange.corridor': 'Corridor vers : {name}',
+  'exchange.corridor.effect': 'le voisin reste ouvert toute l’année',
+  'neighbor.river.name': 'Rivière',
+  'neighbor.river.desc':
+    'Saumons et castors. Le bois mort nourrit le ruisseau ; le ruisseau rend de l’azote.',
+  'neighbor.marsh.name': 'Marais',
+  'neighbor.marsh.desc': 'Grenouilles et hérons, affamés d’insectes. Ils paient en limon riche.',
+  'neighbor.mountain.name': 'Montagne',
+  'neighbor.mountain.desc':
+    'Aigles et chamois. La montagne veut des graines et donne de la pierre.',
+  'neighbor.village.name': 'Village',
+  'neighbor.village.desc':
+    'L’herboriste et le charbonnier. Ils posent des nichoirs, mais coupent des arbres quand ils n’ont plus confiance.',
   'spirit.intro':
     'La lumière de la forêt, recueillie par les lucioles et les vieux arbres, se dépense en rituels. Chacun change la forêt pour un temps.',
   'spirit.prices':
@@ -465,6 +494,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
     "La forêt garde chaque année dans ses cernes : l'Ère VI, la forêt ancienne, commence.",
   'journal.fire':
     'La forêt brûle. Dans la cendre tiède, des pousses percent déjà : +{ash} Cendre, +{seeds} graines dormantes.',
+  'journal.migrants.arrive':
+    'Des migrateurs passent sur la forêt, porteurs de nouvelles des voisins.',
+  'journal.migrants.leave': 'Les derniers migrateurs sont partis. Les voisins se taisent.',
+  'journal.villageCut':
+    'Des haches résonnent à la lisière : le village prend {count} {name}. Il n’a plus confiance en la forêt.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -482,6 +516,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
   'wiki.section.spirit': 'Esprit',
+  'wiki.section.exchanges': 'Échanges',
   'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
@@ -521,6 +556,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fact.requires': 'Demande',
   'wiki.fact.unlocks': 'Débloque',
   'wiki.fact.effects': 'Effets',
+  'wiki.fact.wants': 'Demande',
   'wiki.fact.leadsTo': 'Mène à',
   'wiki.fact.niche': 'Vit dans',
   'wiki.fact.arrives': 'Arrive avec',
@@ -602,6 +638,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Un cerne par an pour chaque chêne vénérable. La forêt se souvient : la Pyrophytie en a besoin.',
   'wiki.resource.amber.desc':
     'De la résine durcie par le temps. Elle paie les clairières sacrées, premières structures anciennes.',
+  'wiki.resource.minerals.desc':
+    'La pierre broyée par les torrents. Seule la montagne en échange, contre des Graines.',
 
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',
@@ -657,6 +695,14 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Les rituels se paient en {glow} dans l’onglet Esprit. Chacun change la forêt pour quelques jours ou une saison entière, puis s’estompe.',
   'wiki.spirit.prices':
     'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année ; les prix redescendent au début de chaque année. Relancer un rituel en cours ajoute toute sa durée. Les semis se reposent toujours l’hiver, bénis ou non (voir {growth}).',
+  'wiki.exchanges.p1':
+    'L’onglet Échanges s’ouvre avec {discovery}. Les migrateurs passent en ces saisons : {seasons}, pendant les {days} premiers jours de chacune. Tant qu’ils sont là, chaque voisin peut être payé autant de fois qu’on veut.',
+  'wiki.exchanges.trust':
+    'Chaque voisin commence à {start} de confiance sur {max}, et chaque échange ajoute {per}. À partir de {from}, un voisin donne {percent} % de plus.',
+  'wiki.exchanges.corridor':
+    'Un corridor écologique ({cost}) garde un voisin ouvert toute l’année.',
+  'wiki.exchanges.village':
+    'Le village oublie : sa confiance baisse de {loss} chaque année. Sous {below}, il coupe {cuts} arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).',
   'wiki.memory.p1':
     'L’onglet Mémoire s’ouvre avec {discovery}. Ses rituels se paient en {rings}, les mêmes que demande la Pyrophytie : chaque cerne dépensé ici retarde le Feu.',
   'wiki.memory.amber':

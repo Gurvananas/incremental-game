@@ -2,6 +2,7 @@ import { TREES_PER_TERRITORY } from '../data/forest';
 import { NICHE_IDS, type NicheId } from '../data/niches';
 import { PLANTS, PLANT_IDS } from '../data/plants';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
+import { nestBoxCavities } from './exchanges';
 import { adultTrees } from './forest';
 import type { GameState } from './state';
 
@@ -22,6 +23,7 @@ export function getNiches(state: GameState): Record<NicheId, number> {
     niches[niche] = total + Math.floor(made);
   }
   niches.clearing += Math.floor(state.clearings);
+  niches.cavity += nestBoxCavities(state);
   niches.territory += Math.floor(adultTrees(state) / TREES_PER_TERRITORY);
   return niches;
 }

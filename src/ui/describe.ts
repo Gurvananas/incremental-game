@@ -16,6 +16,13 @@ import {
   type PerkId,
 } from '../data/prestige';
 import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
+import {
+  NEIGHBORS,
+  NITROGEN_GROWTH,
+  SILT_MAX,
+  SILT_STORAGE,
+  type NeighborId,
+} from '../data/exchanges';
 import { DAYS_PER_YEAR } from '../data/time';
 import type { RateSource } from '../engine/production';
 import { getLocale, t } from '../i18n';
@@ -328,5 +335,27 @@ export function describePerk(id: PerkId): string {
       return t('perk.pyrophyticPines.desc', { percent: percent(PYROPHYTIC_PINES_SHARE) });
     case 'ancestralSong':
       return t('perk.ancestralSong.desc', { percent: percent(ANCESTRAL_SONG_BONUS) });
+  }
+}
+
+/** What one exchange with this neighbour gives, numbers from the data. */
+export function describeGift(id: NeighborId, gift: number): string {
+  const days = amount(gift);
+  switch (NEIGHBORS[id].gives) {
+    case 'nitrogen':
+      return t('exchange.gift.nitrogen', {
+        days,
+        percent: percent(NITROGEN_GROWTH - 1),
+      });
+    case 'silt':
+      return t('exchange.gift.silt', {
+        amount: amount(gift),
+        percent: percent(SILT_STORAGE),
+        max: amount(SILT_MAX),
+      });
+    case 'minerals':
+      return t('exchange.gift.minerals', { amount: amount(gift) });
+    case 'nestBoxes':
+      return t('exchange.gift.nestBoxes', { amount: amount(gift) });
   }
 }

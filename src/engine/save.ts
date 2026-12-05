@@ -6,12 +6,15 @@ import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
 import { PERK_IDS, PERKS } from '../data/prestige';
 import { RITUAL_IDS } from '../data/spirit';
+import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
   NO_LEGACY,
   NO_RITUALS,
   noPerks,
+  startingTrust,
+  type Exchanges,
   noRituals,
   type Legacy,
   type Rituals,
@@ -182,6 +185,31 @@ function hydrateRituals(raw: unknown): Rituals {
   };
 }
 
+function hydrateExchanges(raw: unknown): Exchanges {
+  const trust = startingTrust();
+  if (!isRecord(raw)) {
+    return { trust, corridors: [], nitrogenDays: 0, silt: 0, nestBoxes: 0 };
+  }
+  if (isRecord(raw.trust)) {
+    for (const id of NEIGHBOR_IDS) {
+      const value = raw.trust[id];
+      if (isNonNegativeNumber(value)) {
+        trust[id] = Math.min(TRUST_MAX, value);
+      }
+    }
+  }
+  const isNeighbor = (value: unknown): value is NeighborId =>
+    (NEIGHBOR_IDS as readonly unknown[]).includes(value);
+  const amount = (value: unknown): number => (isNonNegativeNumber(value) ? value : 0);
+  return {
+    trust,
+    corridors: Array.isArray(raw.corridors) ? [...new Set(raw.corridors.filter(isNeighbor))] : [],
+    nitrogenDays: amount(raw.nitrogenDays),
+    silt: amount(raw.silt),
+    nestBoxes: amount(raw.nestBoxes),
+  };
+}
+
 function hydrateWeather(raw: unknown): Weather {
   if (
     isRecord(raw) &&
@@ -279,6 +307,7 @@ function hydrate(raw: unknown): GameState {
         : 0,
     outbreak: raw.outbreak === true,
     rituals: hydrateRituals(raw.rituals),
+    exchanges: hydrateExchanges(raw.exchanges),
     // Past events were already told; the journal starts afresh after a load.
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,

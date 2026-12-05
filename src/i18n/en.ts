@@ -314,6 +314,7 @@ export const en = {
   'resource.glow': 'Glow',
   'resource.rings': 'Tree rings',
   'resource.amber': 'Amber',
+  'resource.minerals': 'Minerals',
 
   'plant.oak.name': 'Oak',
   'plant.oak.desc': 'Slow, broad and long-lived. A single oak shelters a whole world.',
@@ -369,6 +370,31 @@ export const en = {
   'ash.label': 'Ash {value} (+{percent}%)',
 
   'tab.spirit': 'Spirit',
+  'tab.exchanges': 'Exchanges',
+  'exchanges.intro':
+    'Twice a year, migrants link the forest to its neighbours. Each exchange builds trust; from {from} on, a neighbour gives {percent}% more.',
+  'exchanges.here': 'The migrants are here: {days} days left to exchange.',
+  'exchanges.away': 'The migrants come back in {days} days.',
+  'exchanges.nitrogen': 'Nitrogen: {days} days left',
+  'exchanges.silt': 'Silt: {amount} of {max}',
+  'exchanges.nestBoxes': 'Nest boxes: {amount}',
+  'exchange.trust': 'trust {value}/{max}',
+  'exchange.gift.nitrogen': 'tree seedlings grow {percent}% faster for {days} days',
+  'exchange.gift.silt': '{amount} silt: +{percent}% Water and Humus storage each, {max} at most',
+  'exchange.gift.minerals': '+{amount} Minerals',
+  'exchange.gift.nestBoxes': '+{amount} nest boxes (Cavity niches)',
+  'exchange.corridor': 'Corridor to the {name}',
+  'exchange.corridor.effect': 'the neighbour stays open all year',
+  'neighbor.river.name': 'River',
+  'neighbor.river.desc':
+    'Salmon and beavers. Rotting wood feeds the stream; the stream brings nitrogen back.',
+  'neighbor.marsh.name': 'Marsh',
+  'neighbor.marsh.desc': 'Frogs and herons, hungry for insects. They pay in rich silt.',
+  'neighbor.mountain.name': 'Mountain',
+  'neighbor.mountain.desc': 'Eagles and chamois. The mountain wants seeds and gives stone.',
+  'neighbor.village.name': 'Village',
+  'neighbor.village.desc':
+    'The herbalist and the charcoal burner. They put up nest boxes, but cut trees when they stop trusting the forest.',
   'spirit.intro':
     'The forest’s light, gathered by fireflies and old trees, can be spent on rituals. Each one changes the forest for a while.',
   'spirit.prices':
@@ -445,6 +471,10 @@ export const en = {
     'The forest remembers every year in its rings: Era VI, the old-growth forest, begins.',
   'journal.fire':
     'The forest burns. In the warm ash, shoots already push through: +{ash} Ash, +{seeds} dormant seeds.',
+  'journal.migrants.arrive': 'Migrants pass over the forest, carrying news from the neighbours.',
+  'journal.migrants.leave': 'The last migrants are gone. The neighbours fall silent.',
+  'journal.villageCut':
+    'Axes ring at the edge of the wood: the village takes {count} {name}. It no longer trusts the forest.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Sylve wiki',
   'wiki.intro':
@@ -464,6 +494,7 @@ export const en = {
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
   'wiki.section.spirit': 'Spirit',
+  'wiki.section.exchanges': 'Exchanges',
   'wiki.section.memory': 'Memory',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
@@ -503,6 +534,7 @@ export const en = {
   'wiki.fact.requires': 'Needs',
   'wiki.fact.unlocks': 'Unlocks',
   'wiki.fact.effects': 'Effects',
+  'wiki.fact.wants': 'Wants',
   'wiki.fact.leadsTo': 'Leads to',
   'wiki.fact.niche': 'Lives in',
   'wiki.fact.arrives': 'Comes with',
@@ -579,6 +611,8 @@ export const en = {
     'One ring a year from each venerable oak. The forest remembers: Pyrophytia needs them.',
   'wiki.resource.amber.desc':
     'Resin that hardened with time. It pays for sacred groves, the first ancient structures.',
+  'wiki.resource.minerals.desc':
+    'Stone ground down by mountain streams. Only the mountain trades them, against Seeds.',
 
   'wiki.plants.p1':
     'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
@@ -629,6 +663,13 @@ export const en = {
     'Rituals are paid in {glow} in the Spirit tab. Each one changes the forest for a few days or a whole season, then wears off.',
   'wiki.spirit.prices':
     'A ritual costs ×{factor} more each time it is cast in the same year; prices go back down when a new year begins. Casting a ritual that still runs adds its whole duration. Seedlings still rest in winter, blessed or not (see {growth}).',
+  'wiki.exchanges.p1':
+    'The Exchanges tab opens with {discovery}. Migrants pass in these seasons: {seasons}, for the first {days} days of each. While they are here, each neighbour can be paid as often as you like.',
+  'wiki.exchanges.trust':
+    'Every neighbour starts at {start} trust out of {max}, and each exchange adds {per}. From {from} trust on, a neighbour gives {percent}% more.',
+  'wiki.exchanges.corridor': 'An ecological corridor ({cost}) keeps one neighbour open all year.',
+  'wiki.exchanges.village':
+    'The village forgets: its trust falls by {loss} each year. Below {below}, it cuts {cuts} adult tree at the edge of the forest each season (never a mother tree or a venerable).',
   'wiki.memory.p1':
     'The Memory tab opens with {discovery}. Its rituals are paid in {rings}, the same rings Pyrophytia needs: every ring spent there brings the Fire later.',
   'wiki.memory.amber':

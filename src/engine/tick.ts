@@ -1,13 +1,14 @@
 import { GROWTH_PAUSED_SEASONS } from '../data/climate';
 import { LEAVING_PER_DAY, STARVATION_PER_DAY } from '../data/ecology';
 import { WINGED_SEEDS_GROWTH } from '../data/prestige';
-import type { PlantId } from '../data/plants';
+import { PLANTS, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import { SECONDS_PER_DAY } from '../data/time';
 import { getDate } from './calendar';
 import { runDay } from './daily';
 import { getCaps, getProduction, type Production } from './production';
+import { nitrogenGrowth } from './exchanges';
 import { ritualGrowth } from './spirit';
 import type { GameState, Seedling } from './state';
 
@@ -27,8 +28,10 @@ function grow(state: GameState, days: number, grazing: number): GameState {
   const seedlings: Seedling[] = [];
   const wingedSeeds = state.legacy.perks.wingedSeeds > 0 ? WINGED_SEEDS_GROWTH : 1;
   const blessed = ritualGrowth(state);
+  const nitrogen = nitrogenGrowth(state);
   for (const seedling of state.seedlings) {
-    const speed = seedling.plant === 'birch' ? wingedSeeds : 1;
+    const def = PLANTS[seedling.plant];
+    const speed = (seedling.plant === 'birch' ? wingedSeeds : 1) * (def.crown > 0 ? nitrogen : 1);
     const daysLeft = seedling.daysLeft - days * grazing * speed * blessed;
     if (daysLeft <= 1e-9) {
       plants[seedling.plant] += 1;

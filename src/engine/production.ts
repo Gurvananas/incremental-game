@@ -24,6 +24,7 @@ import { MAST_SEED_MULTIPLIER, WEATHER } from '../data/weather';
 import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../data/memory';
 import { getDate } from './calendar';
 import { adultTrees, getCanopy, isTree, youngCounts } from './forest';
+import { siltStorage } from './exchanges';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
 import { hasDiscovery, isBalanceActive } from './unlocks';
@@ -125,6 +126,9 @@ export function getCaps(state: GameState): PerResource {
     }
     caps[id] = cap * (1 + DEEP_ROOTS_STORAGE * state.legacy.perks.deepRoots);
   }
+  const silt = siltStorage(state);
+  caps.water *= silt;
+  caps.humus *= silt;
   return caps;
 }
 

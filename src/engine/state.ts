@@ -3,6 +3,7 @@ import type { DiscoveryId } from '../data/discoveries';
 import { PLANT_IDS, type PlantId } from '../data/plants';
 import { PERK_IDS, type PerkId } from '../data/prestige';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
+import { NEIGHBOR_IDS, TRUST_START, type NeighborId } from '../data/exchanges';
 import { RITUAL_IDS, type RitualId } from '../data/spirit';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
@@ -40,6 +41,8 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
   | { readonly kind: 'beetles'; readonly phase: 'risk' | 'start' | 'end' }
   | { readonly kind: 'seedlingsLost'; readonly count: number }
   | { readonly kind: 'fire'; readonly ash: number; readonly dormantSeeds: number }
+  | { readonly kind: 'migrants'; readonly phase: 'arrive' | 'leave' }
+  | { readonly kind: 'villageCut'; readonly plant: PlantId; readonly count: number }
   | {
       readonly kind: 'planted';
       readonly species: SpeciesId;
@@ -73,6 +76,34 @@ export const NO_RITUALS: Rituals = {
   uses: noRituals(),
   active: noRituals(),
   pendingSummer: 0,
+};
+
+/** Exchanges with the neighbours in this run. */
+export interface Exchanges {
+  readonly trust: Readonly<Record<NeighborId, number>>;
+  readonly corridors: readonly NeighborId[];
+  /** Game days of river nitrogen left. */
+  readonly nitrogenDays: number;
+  /** Measures of marsh silt (fractional with the trust bonus). */
+  readonly silt: number;
+  /** Village nest boxes (whole ones are cavities). */
+  readonly nestBoxes: number;
+}
+
+export function startingTrust(): Record<NeighborId, number> {
+  const trust = {} as Record<NeighborId, number>;
+  for (const id of NEIGHBOR_IDS) {
+    trust[id] = TRUST_START;
+  }
+  return trust;
+}
+
+export const NO_EXCHANGES: Exchanges = {
+  trust: startingTrust(),
+  corridors: [],
+  nitrogenDays: 0,
+  silt: 0,
+  nestBoxes: 0,
 };
 
 /** What survives the Fire, from one run to the next. */
@@ -137,6 +168,7 @@ export interface GameState {
   readonly beetleRiskDays: number;
   readonly outbreak: boolean;
   readonly rituals: Rituals;
+  readonly exchanges: Exchanges;
   /** Recent events, oldest first, for the journal. */
   readonly events: readonly GameEvent[];
   /** Id of the last event ever logged. */
@@ -199,6 +231,7 @@ export function createInitialState(seed: number): GameState {
     beetleRiskDays: 0,
     outbreak: false,
     rituals: NO_RITUALS,
+    exchanges: NO_EXCHANGES,
     events: [],
     eventCount: 0,
     legacy: NO_LEGACY,

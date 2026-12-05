@@ -35,6 +35,14 @@ import { getCalendar } from './calendar';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { passRitualDay, ritualAgeing } from './spirit';
+import { areExchangesUnlocked } from './exchanges';
+import {
+  MIGRATION_DAYS,
+  MIGRATION_SEASONS,
+  VILLAGE_CUTS_BELOW,
+  VILLAGE_CUTS_PER_SEASON,
+  VILLAGE_TRUST_LOSS_PER_YEAR,
+} from '../data/exchanges';
 import { isPlantUnlocked } from './unlocks';
 import type { GameEvent, GameState, Seedling, Weather } from './state';
 
@@ -188,6 +196,42 @@ export function runDay(state: GameState, day: number): GameState {
     }
   }
 
+  // Migrants pass; the village forgets the forest a little each year, and cuts trees when it
+  // no longer trusts it (never mother trees or venerables).
+  let exchanges = state.exchanges;
+  if (areExchangesUnlocked(state)) {
+    const date = getCalendar(calendarDay);
+    if (MIGRATION_SEASONS.includes(season) && date.dayOfSeason === 1) {
+      events.push({ kind: 'migrants', phase: 'arrive' });
+    }
+    if (MIGRATION_SEASONS.includes(season) && date.dayOfSeason === MIGRATION_DAYS + 1) {
+      events.push({ kind: 'migrants', phase: 'leave' });
+    }
+    if (calendarDay % DAYS_PER_YEAR === 0) {
+      const trust = Math.max(0, exchanges.trust.village - VILLAGE_TRUST_LOSS_PER_YEAR);
+      exchanges = { ...exchanges, trust: { ...exchanges.trust, village: trust } };
+    }
+    if (date.dayOfSeason === 1) {
+      if (exchanges.trust.village < VILLAGE_CUTS_BELOW) {
+        for (let i = 0; i < VILLAGE_CUTS_PER_SEASON; i++) {
+          const target = dice.pick(
+            PLANT_IDS.filter((p) => PLANTS[p].crown > 0 && PLANTS[p].fromOld === null).map(
+              (p) => [p, plants[p] - old[p]] as const,
+            ),
+          );
+          if (target !== undefined) {
+            plants[target] -= 1;
+            clearings += 1;
+            events.push({ kind: 'villageCut', plant: target, count: 1 });
+          }
+        }
+      }
+    }
+  }
+  if (exchanges.nitrogenDays > 0) {
+    exchanges = { ...exchanges, nitrogenDays: Math.max(0, exchanges.nitrogenDays - 1) };
+  }
+
   // Summer drought: some seedlings dry out.
   const caps = getCaps(state);
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
@@ -307,6 +351,7 @@ export function runDay(state: GameState, day: number): GameState {
     outbreak,
     calendarShift,
     rituals: { ...passRitualDay(state.rituals), pendingSummer },
+    exchanges,
     events: [...state.events, ...logged].slice(-EVENT_LOG_SIZE),
     eventCount,
     rng: dice.state,

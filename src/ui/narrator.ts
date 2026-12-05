@@ -40,6 +40,10 @@ function tellEvent(event: GameState['events'][number]): string | undefined {
       return t('journal.seedlingsLost', { count: event.count });
     case 'fire':
       return t('journal.fire', { ash: event.ash, seeds: event.dormantSeeds });
+    case 'migrants':
+      return t(`journal.migrants.${event.phase}`);
+    case 'villageCut':
+      return t('journal.villageCut', { name: plantName(event.plant), count: event.count });
     case 'planted':
       return t('journal.planted', {
         species: speciesName(event.species),
