@@ -439,6 +439,22 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque parti
 
 **Valeur des avantages** (`npm run sim:perks`). Pour chaque graine, la première partie est jouée une fois, jusqu'au moment où la règle `rate` brûlerait ; dans cette même forêt, chaque avantage seul est acheté juste avant le Feu (Banque du sol et Pins pyrophytes agissent au Feu), puis la deuxième partie est jouée jusqu'à la Pyrophytie ; la référence n'a aucun avantage (Racines profondes aux niveaux 1 et 5 ; Feux contrôlés n'agit pas sur une partie). Les heures gagnées sur la partie sans avantage, rapportées aux Graines dormantes dépensées, mesurent ce que vaut chaque avantage.
 
+_Mesure du 5 décembre 2026 (v0.5, graines 1 à 8)._ Sans avantage, la deuxième partie atteint la Pyrophytie entre 29 h 41 et 36 h 01 (Ère V vers 3 h 45, Ère VI vers 17 h 35). Heures gagnées en moyenne (± erreur type), et par Graine dormante :
+
+| Avantage              | Coût | Heures gagnées | Par Graine | Parties plus rapides |
+| --------------------- | ---- | -------------- | ---------- | -------------------- |
+| Racines profondes ×5  | 15   | 7,0 ± 0,8      | 0,46       | 8 sur 8              |
+| Racines profondes (1) | 3    | 2,6 ± 1,7      | 0,87       | 5 sur 8              |
+| Banque du sol         | 3    | 2,6 ± 1,3      | 0,88       | 6 sur 8              |
+| Chant ancestral       | 5    | 1,5 ± 1,0      | 0,29       | 5 sur 8              |
+| Mémoire du lichen     | 5    | 1,3 ± 1,0      | 0,27       | 5 sur 8              |
+| Pins pyrophytes       | 5    | 0,7 ± 1,1      | 0,15       | 6 sur 8              |
+| Esprit précoce        | 10   | 0,7 ± 1,2      | 0,07       | 5 sur 8              |
+| Graines ailées        | 3    | 0,6 ± 1,4      | 0,21       | 5 sur 8              |
+| Sol fertile           | 1    | 0,2 ± 1,1      | 0,21       | 4 sur 8              |
+
+Seules les Racines profondes ×5 se distinguent nettement du hasard (la durée de vie des chênes fait varier une partie de ±5 h) : elles avancent l'Ère VI de 6 h, sans doute par les plafonds de Spores et de Cernes. Les avantages de début de partie gagnent au plus 25 minutes sur l'Ère V et presque rien au total, car la fin de partie suit le calendrier (voir le plafond ci-dessous). Esprit précoce est le moins rentable. Rééquilibrage à proposer avec le chantier du plafond.
+
 **Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
 
 ## Interface et ambiance
