@@ -156,6 +156,7 @@ export const en = {
   'breakdown.sapBonus': 'Nitrogen: ×{factor}',
   'breakdown.waterShortage': 'Water shortage: plants at {percent}%',
   'breakdown.decay': 'Rotting',
+  'breakdown.maturing': 'Maturing',
   'breakdown.balance': 'Balance: ×{factor}',
   'breakdown.pests': 'Pests: ×{factor}',
   'breakdown.seedBonus': 'Pollinators: ×{factor}',
@@ -312,6 +313,7 @@ export const en = {
 
   'resource.glow': 'Glow',
   'resource.rings': 'Tree rings',
+  'resource.amber': 'Amber',
 
   'plant.oak.name': 'Oak',
   'plant.oak.desc': 'Slow, broad and long-lived. A single oak shelters a whole world.',
@@ -323,6 +325,9 @@ export const en = {
   'plant.venerable.name': 'Venerable oak',
   'plant.venerable.desc':
     'An oak older than memory. Each year adds a ring, and the forest remembers.',
+  'plant.sacredGrove.name': 'Sacred grove',
+  'plant.sacredGrove.desc':
+    'A clearing the forest keeps open for its light. Deer graze there; the light gathers there.',
   'plant.needsOld': 'needs an old {name}',
 
   'species.roeDeer.name': 'Roe deer',
@@ -371,12 +376,30 @@ export const en = {
   'ritual.active': '{days} days left',
   'ritual.effect.weather': '{weather} for {days} days',
   'ritual.effect.growth': 'seedlings grow ×{factor} as fast for {days} days',
+  'ritual.effect.ageing': '{name}: ageing ×{factor} for {days} days',
+  'ritual.effect.skip': '{days} days go by at once',
+  'ritual.effect.summer': 'the next summer lasts {days} days longer',
+  'ritual.pending': 'next summer +{days} days',
+  'ritual.eldersVigil.name': 'Elders’ vigil',
+  'ritual.eldersVigil.desc': 'A year of light poured on the old oaks.',
+  'ritual.dreamedSeason.name': 'Dreamed season',
+  'ritual.dreamedSeason.desc': 'The forest dreams ahead, and wakes a season older.',
+  'ritual.longSummer.name': 'Long summer',
+  'ritual.longSummer.desc': 'The rings remember long summers, and the forest lives one again.',
+  'tab.memory': 'Memory',
+  'memory.intro':
+    'Every tree ring is a year the forest remembers. Spend them to bend time: a season dreamed ahead, a summer that lasts.',
+  'memory.prices': 'Each use costs ×{factor} more than the last, for the whole forest’s life.',
   'ritual.rainCall.name': 'Rain call',
   'ritual.rainCall.desc': 'The forest breathes out, and clouds gather above it.',
   'ritual.seedBlessing.name': 'Seed blessing',
   'ritual.seedBlessing.desc': 'Light flows down the roots to every young plant.',
   'journal.ritual.rainCall': 'Clouds gather over the canopy. The first drops fall.',
   'journal.ritual.seedBlessing': 'A faint glow runs through the soil. The seedlings stretch.',
+  'journal.ritual.eldersVigil':
+    'The fireflies settle on the old oaks. The forest watches over its elders.',
+  'journal.ritual.dreamedSeason': 'The forest dreams, and a whole season goes by in a breath.',
+  'journal.ritual.longSummer': 'The old trees remember a summer that would not end.',
 
   'tab.fire': 'Fire',
   'fire.intro':
@@ -413,6 +436,7 @@ export const en = {
   'journal.first.beech': 'A beech spreads its deep shade.',
   'journal.first.motherTree': 'An old oak becomes a mother tree: the network gathers around it.',
   'journal.first.venerable': 'An oak becomes venerable. The forest begins to remember.',
+  'journal.first.sacredGrove': 'A sacred grove opens among the oaks. The light gathers there.',
   'journal.arrival.roeDeer': 'A roe deer steps into a clearing.',
   'journal.arrival.tawnyOwl': 'At dusk, a tawny owl calls from an old oak.',
   'journal.arrival.wolf': 'A wolf howls. The deer move on, and the clearings grow green again.',
@@ -440,6 +464,7 @@ export const en = {
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
   'wiki.section.spirit': 'Spirit',
+  'wiki.section.memory': 'Memory',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
   'wiki.section.growth': 'Growth, water and light',
@@ -526,6 +551,7 @@ export const en = {
     'Each resource has a storage cap, and what goes beyond it is lost. Plantations, animals and discoveries raise the caps. A resource shows up once something makes it.',
   'wiki.resource.rain': 'Rain',
   'wiki.resource.fallen': 'Fallen trees',
+  'wiki.resource.maturing': 'Maturing',
   'wiki.resource.calls': 'Calls',
   'wiki.resource.rots': '{percent}% of the stock is lost each day',
   'wiki.season.factor': '{season} ×{factor}',
@@ -551,6 +577,8 @@ export const en = {
     'Light made by fireflies, owls and old trees. It pays for venerable oaks and the Spirit’s rituals.',
   'wiki.resource.rings.desc':
     'One ring a year from each venerable oak. The forest remembers: Pyrophytia needs them.',
+  'wiki.resource.amber.desc':
+    'Resin that hardened with time. It pays for sacred groves, the first ancient structures.',
 
   'wiki.plants.p1':
     'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
@@ -601,6 +629,12 @@ export const en = {
     'Rituals are paid in {glow} in the Spirit tab. Each one changes the forest for a few days or a whole season, then wears off.',
   'wiki.spirit.prices':
     'A ritual costs ×{factor} more each time it is cast in the same year; prices go back down when a new year begins. Casting a ritual that still runs adds its whole duration. Seedlings still rest in winter, blessed or not (see {growth}).',
+  'wiki.memory.p1':
+    'The Memory tab opens with {discovery}. Its rituals are paid in {rings}, the same rings Pyrophytia needs: every ring spent there brings the Fire later.',
+  'wiki.memory.amber':
+    'Once the forest remembers, {percent} of the stored {resin} turns into {amber} each day. Pines keep the resin coming.',
+  'wiki.memory.prices':
+    'Each use costs ×{factor} more than the last, and the price never comes back down until the Fire. A long summer starts when autumn would begin: the calendar steps back into summer.',
   'wiki.adaptations.p1':
     'Adaptations are lasting changes of the whole forest, paid once in the Adaptations tab.',
   'wiki.adaptation.frost': 'flowers ignore {threat}',

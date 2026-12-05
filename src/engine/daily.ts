@@ -34,7 +34,7 @@ import {
 import { getCalendar } from './calendar';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
-import { passRitualDay } from './spirit';
+import { passRitualDay, ritualAgeing } from './spirit';
 import { isPlantUnlocked } from './unlocks';
 import type { GameEvent, GameState, Seedling, Weather } from './state';
 
@@ -105,7 +105,16 @@ export function drawWeather(dice: Dice, season: Season): { kind: WeatherKind; da
  */
 export function runDay(state: GameState, day: number): GameState {
   const dice = new Dice(state.rng);
-  const { season, year } = getCalendar(day);
+  // Long summer: when autumn would begin, the calendar steps back into summer.
+  let calendarShift = state.calendarShift;
+  let pendingSummer = state.rituals.pendingSummer;
+  const before = getCalendar(day - calendarShift);
+  if (pendingSummer > 0 && before.season === 'autumn' && before.dayOfSeason === 1) {
+    calendarShift += pendingSummer;
+    pendingSummer = 0;
+  }
+  const calendarDay = day - calendarShift;
+  const { season, year } = getCalendar(calendarDay);
   const events: EventBody[] = [];
   const plants = { ...state.plants } as Record<PlantId, number>;
   const old = { ...state.old } as Record<PlantId, number>;
@@ -133,7 +142,7 @@ export function runDay(state: GameState, day: number): GameState {
 
   // Mast years: announced when the year begins, the next one drawn when it ends.
   let mastYear = state.mastYear;
-  if (day % DAYS_PER_YEAR === 0) {
+  if (calendarDay % DAYS_PER_YEAR === 0) {
     if (year > mastYear) {
       mastYear = mastYear + dice.between(MAST_YEARS_MIN, MAST_YEARS_MAX);
     }
@@ -166,7 +175,10 @@ export function runDay(state: GameState, day: number): GameState {
     if (def.lifespanDays <= 0 || plants[plant] === 0) {
       continue;
     }
-    old[plant] += dice.trials(plants[plant] - old[plant], 1 / def.lifespanDays);
+    old[plant] += dice.trials(
+      plants[plant] - old[plant],
+      ritualAgeing(state, plant) / def.lifespanDays,
+    );
     const byAge = dice.trials(old[plant], 1 / def.oldAgeDays);
     fell(plant, byAge, byAge, 'age');
     if (storm) {
@@ -293,7 +305,8 @@ export function runDay(state: GameState, day: number): GameState {
     mastYear,
     beetleRiskDays,
     outbreak,
-    rituals: passRitualDay(state.rituals),
+    calendarShift,
+    rituals: { ...passRitualDay(state.rituals), pendingSummer },
     events: [...state.events, ...logged].slice(-EVENT_LOG_SIZE),
     eventCount,
     rng: dice.state,

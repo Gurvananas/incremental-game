@@ -26,6 +26,7 @@ export const PLANT_IDS = [
   'beech',
   'motherTree',
   'venerable',
+  'sacredGrove',
 ] as const;
 export type PlantId = (typeof PLANT_IDS)[number];
 
@@ -326,6 +327,15 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     niches: { branch: 2, cavity: 3 },
     biomass: 200,
     crown: 4,
+    requires: { discoveries: ['memory'] },
+  },
+  // An ancient structure: a clearing kept for the forest's light.
+  sacredGrove: {
+    ...BASE,
+    cost: { glow: 200, amber: 200 },
+    costGrowth: 1.25,
+    storage: { glow: 500 },
+    niches: { clearing: 1 },
     requires: { discoveries: ['memory'] },
   },
 };

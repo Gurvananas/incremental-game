@@ -193,10 +193,15 @@ export function adaptationsDiscovery(): DiscoveryId | undefined {
   );
 }
 
-/** The first discovery that makes a ritual available: it opens the Spirit tab. */
-export function spiritDiscovery(): DiscoveryId | undefined {
-  return DISCOVERY_IDS.find((id) => RITUAL_IDS.some((r) => RITUALS[r].requires.includes(id)));
+/** The first discovery that makes a ritual of this tab available: it opens the tab. */
+function ritualsDiscovery(tab: 'spirit' | 'memory'): DiscoveryId | undefined {
+  return DISCOVERY_IDS.find((id) =>
+    RITUAL_IDS.some((r) => RITUALS[r].tab === tab && RITUALS[r].requires.includes(id)),
+  );
 }
+
+export const spiritDiscovery = (): DiscoveryId | undefined => ritualsDiscovery('spirit');
+export const memoryDiscovery = (): DiscoveryId | undefined => ritualsDiscovery('memory');
 
 export function plantsWithLight(light: PlantDef['light']): PlantId[] {
   return PLANT_IDS.filter((id) => PLANTS[id].light === light);

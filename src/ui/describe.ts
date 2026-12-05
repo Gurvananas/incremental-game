@@ -59,13 +59,31 @@ export function ritualName(id: RitualId): string {
 export function describeRitualEffects(id: RitualId): string[] {
   const def = RITUALS[id];
   const lines: string[] = [];
-  if (def.weather !== undefined) {
+  if (def.weather !== null) {
     lines.push(
       t('ritual.effect.weather', { weather: t(`weather.${def.weather}`), days: amount(def.days) }),
     );
   }
   if (def.growth !== 1) {
     lines.push(t('ritual.effect.growth', { factor: amount(def.growth), days: amount(def.days) }));
+  }
+  for (const plant of PLANT_IDS) {
+    const factor = def.ageing[plant];
+    if (factor !== undefined) {
+      lines.push(
+        t('ritual.effect.ageing', {
+          name: plantName(plant),
+          factor: amount(factor),
+          days: amount(def.days),
+        }),
+      );
+    }
+  }
+  if (def.skipDays > 0) {
+    lines.push(t('ritual.effect.skip', { days: amount(def.skipDays) }));
+  }
+  if (def.longerSummer > 0) {
+    lines.push(t('ritual.effect.summer', { days: amount(def.longerSummer) }));
   }
   return lines;
 }

@@ -55,7 +55,7 @@ describe('eras', () => {
       'wolf',
       'firefly',
     ]);
-    expect(ids(eraContent(6))).toEqual(['venerable']);
+    expect(ids(eraContent(6))).toEqual(['venerable', 'sacredGrove']);
   });
 });
 

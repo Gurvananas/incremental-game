@@ -5,7 +5,7 @@ import type { PlantId } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import { SECONDS_PER_DAY } from '../data/time';
-import { getCalendar } from './calendar';
+import { getDate } from './calendar';
 import { runDay } from './daily';
 import { getCaps, getProduction, type Production } from './production';
 import { ritualGrowth } from './spirit';
@@ -20,10 +20,7 @@ function clamp(value: number, min: number, max: number): number {
 
 /** Seedlings grow (slower when overgrazed), except in winter; grown ones join the adults. */
 function grow(state: GameState, days: number, grazing: number): GameState {
-  if (
-    state.seedlings.length === 0 ||
-    GROWTH_PAUSED_SEASONS.includes(getCalendar(state.days).season)
-  ) {
+  if (state.seedlings.length === 0 || GROWTH_PAUSED_SEASONS.includes(getDate(state).season)) {
     return state;
   }
   const plants = { ...state.plants } as Record<PlantId, number>;

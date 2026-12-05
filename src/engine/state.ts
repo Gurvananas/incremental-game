@@ -56,6 +56,8 @@ export interface Rituals {
   readonly uses: Readonly<Record<RitualId, number>>;
   /** Game days left of each ritual's effect (0: not active). */
   readonly active: Readonly<Record<RitualId, number>>;
+  /** Days the next summer will last longer (Long summer). */
+  readonly pendingSummer: number;
 }
 
 export function noRituals(): Record<RitualId, number> {
@@ -66,7 +68,12 @@ export function noRituals(): Record<RitualId, number> {
   return counts;
 }
 
-export const NO_RITUALS: Rituals = { year: 1, uses: noRituals(), active: noRituals() };
+export const NO_RITUALS: Rituals = {
+  year: 1,
+  uses: noRituals(),
+  active: noRituals(),
+  pendingSummer: 0,
+};
 
 /** What survives the Fire, from one run to the next. */
 export interface Legacy {
@@ -105,6 +112,8 @@ export const NO_LEGACY: Legacy = {
 export interface GameState {
   /** Game days elapsed since the start of the run (fractional). */
   readonly days: number;
+  /** Days the calendar runs behind `days` (whole days added to summers by Long summer). */
+  readonly calendarShift: number;
   readonly resources: Resources;
   /** Adult plantations, old ones included. */
   readonly plants: PlantCounts;
@@ -175,6 +184,7 @@ export const FIRST_MAST_YEAR = 3;
 export function createInitialState(seed: number): GameState {
   return {
     days: 0,
+    calendarShift: 0,
     resources: initialResources(),
     plants: noPlants(),
     old: noPlants(),

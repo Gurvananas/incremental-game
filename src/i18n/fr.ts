@@ -157,6 +157,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.sapBonus': 'Azote : ×{factor}',
   'breakdown.waterShortage': "Manque d'eau : plantes à {percent} %",
   'breakdown.decay': 'Pourriture',
+  'breakdown.maturing': 'Maturation',
   'breakdown.balance': 'Équilibre : ×{factor}',
   'breakdown.pests': 'Ravageurs : ×{factor}',
   'breakdown.seedBonus': 'Pollinisateurs : ×{factor}',
@@ -323,6 +324,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'resource.glow': 'Lueur',
   'resource.rings': 'Cernes',
+  'resource.amber': 'Ambre',
 
   'plant.oak.name': 'Chêne',
   'plant.oak.desc': 'Lent, large et vivant longtemps. Un seul chêne abrite tout un monde.',
@@ -334,6 +336,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'plant.venerable.name': 'Chêne vénérable',
   'plant.venerable.desc':
     'Un chêne plus vieux que la mémoire. Chaque année ajoute un cerne, et la forêt se souvient.',
+  'plant.sacredGrove.name': 'Clairière sacrée',
+  'plant.sacredGrove.desc':
+    'Une clairière que la forêt garde ouverte pour sa lumière. Les chevreuils y broutent ; la lueur s’y rassemble.',
   'plant.needsOld': 'il faut un {name} vieux',
 
   'species.roeDeer.name': 'Chevreuil',
@@ -386,12 +391,31 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'ritual.active': 'encore {days} jours',
   'ritual.effect.weather': '{weather} pendant {days} jours',
   'ritual.effect.growth': 'les semis poussent ×{factor} plus vite pendant {days} jours',
+  'ritual.effect.ageing': '{name} : vieillissement ×{factor} pendant {days} jours',
+  'ritual.effect.skip': '{days} jours passent d’un coup',
+  'ritual.effect.summer': 'le prochain été dure {days} jours de plus',
+  'ritual.pending': 'prochain été +{days} jours',
+  'ritual.eldersVigil.name': 'Veille des anciens',
+  'ritual.eldersVigil.desc': 'Une année de lumière versée sur les vieux chênes.',
+  'ritual.dreamedSeason.name': 'Saison rêvée',
+  'ritual.dreamedSeason.desc': 'La forêt rêve en avant, et se réveille une saison plus vieille.',
+  'ritual.longSummer.name': 'Long été',
+  'ritual.longSummer.desc': 'Les cernes se souviennent des longs étés, et la forêt en revit un.',
+  'tab.memory': 'Mémoire',
+  'memory.intro':
+    'Chaque cerne est une année dont la forêt se souvient. Dépense-les pour plier le temps : une saison rêvée d’avance, un été qui dure.',
+  'memory.prices':
+    'Chaque usage coûte ×{factor} de plus que le précédent, pour toute la vie de la forêt.',
   'ritual.rainCall.name': 'Appel de la pluie',
   'ritual.rainCall.desc': 'La forêt expire, et les nuages s’amassent au-dessus d’elle.',
   'ritual.seedBlessing.name': 'Bénédiction des semis',
   'ritual.seedBlessing.desc': 'La lumière descend les racines jusqu’à chaque jeune plante.',
   'journal.ritual.rainCall': 'Les nuages s’amassent sur la canopée. Les premières gouttes tombent.',
   'journal.ritual.seedBlessing': 'Une lueur pâle court dans le sol. Les semis s’étirent.',
+  'journal.ritual.eldersVigil':
+    'Les lucioles se posent sur les vieux chênes. La forêt veille sur ses anciens.',
+  'journal.ritual.dreamedSeason': 'La forêt rêve, et une saison entière passe en un souffle.',
+  'journal.ritual.longSummer': 'Les vieux arbres se souviennent d’un été sans fin.',
 
   'tab.fire': 'Incendie',
   'fire.intro':
@@ -430,6 +454,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.first.motherTree':
     'Un vieux chêne devient arbre-mère : le réseau se rassemble autour de lui.',
   'journal.first.venerable': 'Un chêne devient vénérable. La forêt commence à se souvenir.',
+  'journal.first.sacredGrove':
+    'Une clairière sacrée s’ouvre parmi les chênes. La lueur s’y rassemble.',
   'journal.arrival.roeDeer': "Un chevreuil s'avance dans une clairière.",
   'journal.arrival.tawnyOwl': 'Au crépuscule, une chouette hulotte appelle depuis un vieux chêne.',
   'journal.arrival.wolf':
@@ -456,6 +482,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
   'wiki.section.spirit': 'Esprit',
+  'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
   'wiki.section.growth': 'Croissance, eau et lumière',
@@ -544,6 +571,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Chaque ressource a un plafond de stockage : ce qui dépasse est perdu. Plantations, animaux et découvertes relèvent les plafonds. Une ressource apparaît dès que quelque chose la produit.',
   'wiki.resource.rain': 'Pluie',
   'wiki.resource.fallen': 'Arbres tombés',
+  'wiki.resource.maturing': 'Maturation',
   'wiki.resource.calls': 'Appels',
   'wiki.resource.rots': '{percent} % du stock se perd chaque jour',
   'wiki.season.factor': '{season} ×{factor}',
@@ -572,6 +600,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables et les rituels de l’Esprit.',
   'wiki.resource.rings.desc':
     'Un cerne par an pour chaque chêne vénérable. La forêt se souvient : la Pyrophytie en a besoin.',
+  'wiki.resource.amber.desc':
+    'De la résine durcie par le temps. Elle paie les clairières sacrées, premières structures anciennes.',
 
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',
@@ -627,6 +657,12 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Les rituels se paient en {glow} dans l’onglet Esprit. Chacun change la forêt pour quelques jours ou une saison entière, puis s’estompe.',
   'wiki.spirit.prices':
     'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année ; les prix redescendent au début de chaque année. Relancer un rituel en cours ajoute toute sa durée. Les semis se reposent toujours l’hiver, bénis ou non (voir {growth}).',
+  'wiki.memory.p1':
+    'L’onglet Mémoire s’ouvre avec {discovery}. Ses rituels se paient en {rings}, les mêmes que demande la Pyrophytie : chaque cerne dépensé ici retarde le Feu.',
+  'wiki.memory.amber':
+    'Dès que la forêt se souvient, {percent} de la {resin} stockée devient de l’{amber} chaque jour. Les pins entretiennent la résine.',
+  'wiki.memory.prices':
+    'Chaque usage coûte ×{factor} de plus que le précédent, et le prix ne redescend pas avant le Feu. Un long été commence quand l’automne devrait arriver : le calendrier revient en été.',
   'wiki.adaptations.p1':
     'Les adaptations sont des changements durables de toute la forêt, payés une fois dans l’onglet Adaptations.',
   'wiki.adaptation.frost': 'les fleurs ignorent le {threat}',

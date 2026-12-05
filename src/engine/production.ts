@@ -21,17 +21,18 @@ import { SPECIES, SPECIES_IDS, type Food, type SpeciesId } from '../data/species
 import { DROUGHT_PRODUCTION, DROUGHT_WATER_SHARE } from '../data/threats';
 import { SECONDS_PER_DAY, type Season } from '../data/time';
 import { MAST_SEED_MULTIPLIER, WEATHER } from '../data/weather';
-import { getCalendar } from './calendar';
+import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../data/memory';
+import { getDate } from './calendar';
 import { adultTrees, getCanopy, isTree, youngCounts } from './forest';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
-import { isBalanceActive } from './unlocks';
+import { hasDiscovery, isBalanceActive } from './unlocks';
 
 export type PerResource = Record<ResourceId, number>;
 export type PerSpecies<T> = Record<SpeciesId, T>;
 
 /** Who produces or consumes a resource, for the breakdown shown to the player. */
-export type RateSource = 'rain' | 'decay' | PlantId | SpeciesId;
+export type RateSource = 'rain' | 'decay' | 'maturing' | PlantId | SpeciesId;
 
 /** One line of a resource's breakdown. */
 export interface RateLine {
@@ -184,7 +185,7 @@ function ownedCounts(state: GameState): Record<PlantId, number> {
 }
 
 export function getProduction(state: GameState): Production {
-  const { season, year } = getCalendar(state.days);
+  const { season, year } = getDate(state);
   const weather = WEATHER[state.weather.kind];
   const caps = getCaps(state);
   const niches = getNiches(state);
@@ -437,6 +438,13 @@ export function getProduction(state: GameState): Production {
         amount: (-state.resources[id] * decay) / SECONDS_PER_DAY,
       });
     }
+  }
+
+  // Resin matures into Amber once the forest remembers.
+  if (hasDiscovery(state, AMBER_REQUIRES) && state.resources.resin > 0) {
+    const amount = (state.resources.resin * AMBER_MATURING_PER_DAY) / SECONDS_PER_DAY;
+    lines.resin.push({ source: 'maturing', count: 0, amount: -amount });
+    lines.amber.push({ source: 'maturing', count: 0, amount });
   }
 
   const rates = perResource(0);

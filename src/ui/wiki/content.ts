@@ -39,6 +39,7 @@ import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/pl
 import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
 import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
+import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
 import {
   BEETLE_CALM_DAYS,
   BEETLE_DEATH_PER_DAY,
@@ -139,6 +140,7 @@ export const SECTION_IDS = [
   'niches',
   'adaptations',
   'spirit',
+  'memory',
   'seasons',
   'weather',
   'growth',
@@ -390,6 +392,13 @@ function startSection(): Block[] {
         },
         {
           cells: [
+            [[t('tab.memory')]],
+            withDiscovery(derive.memoryDiscovery()),
+            [[sectionLink('memory')]],
+          ],
+        },
+        {
+          cells: [
             [[t('tab.fire')]],
             [rich('wiki.tab.fire.opens', { era: eraLink(FIRE_MIN_ERA) })],
             [rich('wiki.tab.fire.holds', { fire: sectionLink('fire') })],
@@ -430,6 +439,9 @@ function resourceEntry(id: ResourceId): Entry {
   }
   if (id === 'sap') {
     madeBy.push([to(t('action.murmur'), 'start')]);
+  }
+  if (id === 'amber') {
+    madeBy.push([to(t('wiki.resource.maturing'), 'memory'), ' (', resourceLink('resin'), ')']);
   }
   if (id === 'deadwood' && PLANT_IDS.some((plant) => PLANTS[plant].fallDeadwood > 0)) {
     madeBy.push([to(t('wiki.resource.fallen'), 'growth')]);
@@ -793,7 +805,7 @@ function adaptationsSection(): Block[] {
 function ritualEntry(id: RitualId): Entry {
   const def = RITUALS[id];
   const effects: Rich[] = [];
-  if (def.weather !== undefined) {
+  if (def.weather !== null) {
     effects.push(
       rich('ritual.effect.weather', { weather: weatherLink(def.weather), days: num(def.days) }),
     );
@@ -801,13 +813,35 @@ function ritualEntry(id: RitualId): Entry {
   if (def.growth !== 1) {
     effects.push(rich('ritual.effect.growth', { factor: num(def.growth), days: num(def.days) }));
   }
+  for (const plant of PLANT_IDS) {
+    const factor = def.ageing[plant];
+    if (factor !== undefined) {
+      effects.push(
+        rich('ritual.effect.ageing', {
+          name: plantLink(plant),
+          factor: num(factor),
+          days: num(def.days),
+        }),
+      );
+    }
+  }
+  if (def.skipDays > 0) {
+    effects.push(rich('ritual.effect.skip', { days: num(def.skipDays) }));
+  }
+  if (def.longerSummer > 0) {
+    effects.push(rich('ritual.effect.summer', { days: num(def.longerSummer) }));
+  }
+  const needs: Rich[] = [...discoveriesNeeded(def.requires)];
+  if (def.requiresPlant !== null) {
+    needs.push(rich('wiki.req.plant', { count: num(1), plant: plantLink(def.requiresPlant) }));
+  }
   return {
     id: anchor('ritual', id),
     title: ritualName(id),
     summary: t(`ritual.${id}.desc`),
     facts: [
       ...fact('wiki.fact.cost', costItems(def.cost)),
-      ...fact('wiki.fact.requires', discoveriesNeeded(def.requires)),
+      ...fact('wiki.fact.requires', needs),
       ...fact('wiki.fact.effects', effects),
     ],
   };
@@ -823,7 +857,32 @@ function spiritSection(): Block[] {
         growth: sectionLink('growth'),
       }),
     },
-    { kind: 'entries', entries: RITUAL_IDS.map(ritualEntry) },
+    { kind: 'entries', entries: ritualsOf('spirit').map(ritualEntry) },
+  ];
+}
+
+const ritualsOf = (tab: (typeof RITUALS)[RitualId]['tab']): RitualId[] =>
+  RITUAL_IDS.filter((id) => RITUALS[id].tab === tab);
+
+function memorySection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.memory.p1', {
+        discovery: discoveryLink(AMBER_REQUIRES),
+        rings: resourceLink('rings'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.memory.amber', {
+        percent: pct(AMBER_MATURING_PER_DAY),
+        resin: resourceLink('resin'),
+        amber: resourceLink('amber'),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.memory.prices', { factor: num(RITUAL_COST_GROWTH) }) },
+    { kind: 'entries', entries: ritualsOf('memory').map(ritualEntry) },
   ];
 }
 
@@ -1239,6 +1298,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   niches: nichesSection,
   adaptations: adaptationsSection,
   spirit: spiritSection,
+  memory: memorySection,
   seasons: seasonsSection,
   weather: weatherSection,
   growth: growthSection,

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PLANTS } from '../data/plants';
 import { RITUALS, RITUAL_COST_GROWTH } from '../data/spirit';
-import { DAYS_PER_YEAR, SECONDS_PER_DAY } from '../data/time';
+import { DAYS_PER_SEASON, DAYS_PER_YEAR, SECONDS_PER_DAY } from '../data/time';
 import { deserialize, serialize } from './save';
-import { castRitual, getRitualCost, passRitualDay, ritualGrowth } from './spirit';
+import { castRitual } from './rituals';
+import { getRitualCost, passRitualDay, ritualAgeing, ritualGrowth } from './spirit';
+import { getDate } from './calendar';
+import { getRates } from './production';
+import { AMBER_MATURING_PER_DAY } from '../data/memory';
 import type { GameState } from './state';
 import { makeState } from './testing';
 import { advance } from './tick';
@@ -86,5 +90,76 @@ describe('rituals', () => {
     delete older.rituals;
     const loaded = deserialize(JSON.stringify({ version: 1, savedAt: 0, state: older })).state;
     expect(loaded.rituals.active.seedBlessing).toBe(0);
+  });
+});
+
+describe('the sacred grove and the Memory', () => {
+  const remembering = (resources: Partial<Record<'glow' | 'rings' | 'resin' | 'amber', number>>) =>
+    makeState({ discoveries: ['bioluminescence', 'memory'], resources });
+
+  it('the elders’ vigil needs a sacred grove', () => {
+    const state = remembering({ glow: 1000 });
+    expect(castRitual(state, 'eldersVigil')).toBe(state);
+    const grove = { ...state, plants: { ...state.plants, sacredGrove: 1 } };
+    expect(castRitual(grove, 'eldersVigil').rituals.active.eldersVigil).toBe(
+      RITUALS.eldersVigil.days,
+    );
+  });
+
+  it('the elders’ vigil makes oaks grow old faster', () => {
+    const state = { ...remembering({}), plants: { ...remembering({}).plants, sacredGrove: 1 } };
+    expect(ritualAgeing(state, 'oak')).toBe(1);
+    const watched = {
+      ...state,
+      rituals: { ...state.rituals, active: { ...state.rituals.active, eldersVigil: 5 } },
+    };
+    expect(ritualAgeing(watched, 'oak')).toBe(RITUALS.eldersVigil.ageing.oak);
+    expect(ritualAgeing(watched, 'birch')).toBe(1);
+  });
+
+  it('Memory prices keep growing from one year to the next', () => {
+    const once = castRitual(remembering({ rings: 1000 }), 'longSummer');
+    const nextYear = { ...once, days: once.days + DAYS_PER_YEAR };
+    expect(getRitualCost(nextYear, 'longSummer').rings).toBeCloseTo(
+      (RITUALS.longSummer.cost.rings ?? 0) * RITUAL_COST_GROWTH,
+    );
+  });
+
+  it('a dreamed season makes a season go by at once', () => {
+    const state = remembering({ rings: 1000 });
+    const dreamed = castRitual(state, 'dreamedSeason');
+    expect(dreamed.days).toBeCloseTo(state.days + RITUALS.dreamedSeason.skipDays);
+    expect(dreamed.resources.rings).toBeLessThan(1000);
+  });
+
+  it('a long summer steps the calendar back when autumn would begin', () => {
+    const extra = RITUALS.longSummer.longerSummer;
+    // Late summer of the first year.
+    const state = { ...remembering({ rings: 1000 }), days: 2 * DAYS_PER_SEASON - 5 };
+    const cast = castRitual(state, 'longSummer');
+    expect(cast.rituals.pendingSummer).toBe(extra);
+    const autumnDay = advance(cast, 10 * SECONDS_PER_DAY);
+    expect(getDate(autumnDay).season).toBe('summer');
+    expect(autumnDay.calendarShift).toBe(extra);
+    expect(autumnDay.rituals.pendingSummer).toBe(0);
+    const later = advance(autumnDay, extra * SECONDS_PER_DAY);
+    expect(getDate(later).season).toBe('autumn');
+  });
+
+  it('a long summer survives a save', () => {
+    const cast = castRitual({ ...remembering({ rings: 1000 }), days: 150 }, 'longSummer');
+    const shifted = advance(cast, 60 * SECONDS_PER_DAY);
+    const loaded = deserialize(serialize(shifted, 0)).state;
+    expect(loaded.calendarShift).toBe(shifted.calendarShift);
+    expect(getDate(loaded)).toEqual(getDate(shifted));
+  });
+
+  it('resin matures into amber once the forest remembers', () => {
+    const before = makeState({ resources: { resin: 100 } });
+    expect(getRates(before).amber).toBe(0);
+    const state = remembering({ resin: 100 });
+    const amber = (100 * AMBER_MATURING_PER_DAY) / SECONDS_PER_DAY;
+    expect(getRates(state).amber).toBeCloseTo(amber);
+    expect(getRates(state).resin).toBeCloseTo(getRates(before).resin - amber);
   });
 });

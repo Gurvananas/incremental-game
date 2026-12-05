@@ -6,9 +6,10 @@ import { PLANTS, PLANT_IDS, type PlantId } from '../src/data/plants';
 import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resources';
 import { SPECIES_IDS } from '../src/data/species';
 import { DROUGHT_WATER_SHARE } from '../src/data/threats';
-import { getCalendar } from '../src/engine/calendar';
+import { getDate } from '../src/engine/calendar';
 import type { RitualId } from '../src/data/spirit';
-import { castRitual, getRitualCost } from '../src/engine/spirit';
+import { castRitual } from '../src/engine/rituals';
+import { getRitualCost } from '../src/engine/spirit';
 import {
   adapt,
   assignNiches,
@@ -25,6 +26,7 @@ import { buyPerk } from '../src/engine/prestige';
 import { getCaps, getProduction } from '../src/engine/production';
 import type { GameState } from '../src/engine/state';
 import {
+  hasDiscovery,
   isAdaptationAvailable,
   isDiscoveryAvailable,
   isPlantUnlocked,
@@ -87,6 +89,9 @@ function isUseful(state: GameState, id: PlantId, blocked: Set<ResourceId>): bool
       return state.resources.water < getCaps(state).water / 2;
     case 'bank':
       return isSpeciesUnlocked(state, 'fox') && getNiches(state).burrow < 4;
+    // A first grove for the elders' vigil, then more when venerables outgrow the Glow storage.
+    case 'sacredGrove':
+      return blocked.has('glow') || ownedCount(state, 'sacredGrove') === 0;
     default:
       return true;
   }
@@ -179,7 +184,7 @@ function convertOldTrees(state: GameState): { state: GameState; bought: boolean 
  * when tree seedlings are waiting. Old oaks are converted first.
  */
 function castRituals(state: GameState): { state: GameState; bought: boolean } {
-  const { season } = getCalendar(state.days);
+  const { season } = getDate(state);
   const { active } = state.rituals;
   // Glow kept for the next venerable: an old oak that finds it short becomes a mother tree.
   const reserve = isPlantUnlocked(state, 'venerable')
@@ -198,6 +203,14 @@ function castRituals(state: GameState): { state: GameState; bought: boolean } {
   const trees = next.seedlings.filter((s) => PLANTS[s.plant].crown > 0).length;
   if (growing && trees > 0 && active.seedBlessing === 0) {
     next = cast(next, 'seedBlessing');
+  }
+  if (active.eldersVigil === 0) {
+    next = cast(next, 'eldersVigil');
+  }
+  // Rings pay for Pyrophytia first; once it is known, they bend time before the Fire.
+  if (hasDiscovery(next, 'pyrophytia')) {
+    next = cast(next, 'dreamedSeason');
+    next = cast(next, 'longSummer');
   }
   return { state: next, bought: next !== state };
 }

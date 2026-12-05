@@ -2,7 +2,7 @@ import { PLANT_IDS } from '../data/plants';
 import { RITUAL_IDS } from '../data/spirit';
 import { SPECIES_IDS } from '../data/species';
 import { DAYS_PER_SEASON } from '../data/time';
-import { getCalendar } from '../engine/calendar';
+import { getDate } from '../engine/calendar';
 import { getProduction } from '../engine/production';
 import type { GameState } from '../engine/state';
 import {
@@ -85,8 +85,8 @@ export function createNarrator(journal: Journal): Narrator {
       return;
     }
 
-    const season = getCalendar(state.days).season;
-    if (season !== getCalendar(before.days).season) {
+    const season = getDate(state).season;
+    if (season !== getDate(before).season) {
       journal.add(t(`journal.season.${season}`));
     }
 

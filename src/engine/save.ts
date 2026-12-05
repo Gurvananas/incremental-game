@@ -171,7 +171,15 @@ function hydrateRituals(raw: unknown): Rituals {
     }
     return result;
   };
-  return { year: raw.year, uses: counts(raw.uses, true), active: counts(raw.active, false) };
+  return {
+    year: raw.year,
+    uses: counts(raw.uses, true),
+    active: counts(raw.active, false),
+    pendingSummer:
+      isNonNegativeNumber(raw.pendingSummer) && Number.isInteger(raw.pendingSummer)
+        ? raw.pendingSummer
+        : 0,
+  };
 }
 
 function hydrateWeather(raw: unknown): Weather {
@@ -245,6 +253,10 @@ function hydrate(raw: unknown): GameState {
   }
   return {
     days: raw.days,
+    calendarShift:
+      isNonNegativeNumber(raw.calendarShift) && Number.isInteger(raw.calendarShift)
+        ? Math.min(raw.calendarShift, Math.floor(raw.days))
+        : 0,
     resources,
     plants,
     old,

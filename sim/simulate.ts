@@ -3,7 +3,7 @@ import type { Era } from '../src/data/eras';
 import { PLANT_IDS } from '../src/data/plants';
 import { RESOURCE_IDS } from '../src/data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../src/data/species';
-import { getCalendar, type CalendarDate } from '../src/engine/calendar';
+import { getDate, type CalendarDate } from '../src/engine/calendar';
 import { getCaps } from '../src/engine/production';
 import { createInitialState, type GameState } from '../src/engine/state';
 import { advance } from '../src/engine/tick';
@@ -84,14 +84,14 @@ export function runSimulation({
   let lastPurchase = 0;
   let longestWait = 0;
   let longestWaitFrom = 0;
-  const samples: Sample[] = [{ second: 0, date: getCalendar(state.days), state }];
+  const samples: Sample[] = [{ second: 0, date: getDate(state), state }];
   // A run that starts with discoveries already made (lichen memory) counts them at 0.
   for (const id of state.discoveries) {
     discoveries[id] = 0;
   }
   eras[getEra(state)] ??= 0;
   const violations: string[] = [];
-  let lastSeason = getCalendar(state.days).season;
+  let lastSeason = getDate(state).season;
 
   for (let second = 0; second < seconds; second++) {
     // After the first hour the player checks in every few seconds, not every second.
@@ -120,7 +120,7 @@ export function runSimulation({
 
     state = advance(state, 1);
     checkInvariants(state, second + 1, violations);
-    const date = getCalendar(state.days);
+    const date = getDate(state);
     if (date.season !== lastSeason) {
       samples.push({ second: second + 1, date, state });
       lastSeason = date.season;
