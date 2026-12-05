@@ -13,9 +13,21 @@ import {
   SOIL_BANK_SHARE,
   WINGED_SEEDS_GROWTH,
   ANCESTRAL_SONG_BONUS,
+  EARLY_SPIRIT_DISCOVERY,
+  EARLY_SPIRIT_ERA,
   type PerkId,
 } from '../data/prestige';
+import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
+import {
+  NEIGHBORS,
+  NEST_BOXES_MAX,
+  NITROGEN_GROWTH,
+  SILT_MAX,
+  SILT_STORAGE,
+  type NeighborId,
+} from '../data/exchanges';
 import { DAYS_PER_YEAR } from '../data/time';
+import { TRIALS, type TrialId } from '../data/trials';
 import type { RateSource } from '../engine/production';
 import { getLocale, t } from '../i18n';
 import { formatNumber, formatPercent, roman } from './format';
@@ -48,6 +60,43 @@ export function nicheName(id: NicheId): string {
 
 export function discoveryName(id: DiscoveryId): string {
   return t(`discovery.${id}.name`);
+}
+
+export function ritualName(id: RitualId): string {
+  return t(`ritual.${id}.name`);
+}
+
+/** What a ritual does, with its numbers read from the data. */
+export function describeRitualEffects(id: RitualId): string[] {
+  const def = RITUALS[id];
+  const lines: string[] = [];
+  if (def.weather !== null) {
+    lines.push(
+      t('ritual.effect.weather', { weather: t(`weather.${def.weather}`), days: amount(def.days) }),
+    );
+  }
+  if (def.growth !== 1) {
+    lines.push(t('ritual.effect.growth', { factor: amount(def.growth), days: amount(def.days) }));
+  }
+  for (const plant of PLANT_IDS) {
+    const factor = def.ageing[plant];
+    if (factor !== undefined) {
+      lines.push(
+        t('ritual.effect.ageing', {
+          name: plantName(plant),
+          factor: amount(factor),
+          days: amount(def.days),
+        }),
+      );
+    }
+  }
+  if (def.skipDays > 0) {
+    lines.push(t('ritual.effect.skip', { days: amount(def.skipDays) }));
+  }
+  if (def.longerSummer > 0) {
+    lines.push(t('ritual.effect.summer', { days: amount(def.longerSummer) }));
+  }
+  return lines;
 }
 
 export function adaptationName(id: AdaptationId): string {
@@ -185,6 +234,11 @@ export function describeDiscoveryEffects(id: DiscoveryId): string[] {
       lines.push(t('effect.attracts', { name: speciesName(species) }));
     }
   }
+  for (const ritual of RITUAL_IDS) {
+    if (RITUALS[ritual].requires.includes(id)) {
+      lines.push(t('effect.ritual', { name: ritualName(ritual) }));
+    }
+  }
   for (const resource of RESOURCE_IDS) {
     const factor = def.storageMultiplier[resource];
     if (factor !== undefined) {
@@ -285,5 +339,75 @@ export function describePerk(id: PerkId): string {
       return t('perk.pyrophyticPines.desc', { percent: percent(PYROPHYTIC_PINES_SHARE) });
     case 'ancestralSong':
       return t('perk.ancestralSong.desc', { percent: percent(ANCESTRAL_SONG_BONUS) });
+    case 'earlySpirit':
+      return t('perk.earlySpirit.desc', {
+        discovery: discoveryName(EARLY_SPIRIT_DISCOVERY),
+        numeral: roman(EARLY_SPIRIT_ERA),
+      });
+    case 'controlledFires':
+      return t('perk.controlledFires.desc');
+  }
+}
+
+/** A trial's constraint, numbers and names from the data. */
+export function describeTrialConstraint(id: TrialId): string {
+  const def = TRIALS[id];
+  const parts: string[] = [];
+  if (def.rain !== 1) {
+    parts.push(t('trial.rain', { factor: amount(def.rain) }));
+  }
+  if (def.humus !== 1) {
+    parts.push(t('trial.humus', { factor: amount(def.humus) }));
+  }
+  if (def.banned.length > 0) {
+    parts.push(t('trial.banned', { names: def.banned.map(speciesName).join(', ') }));
+  }
+  if (def.singleTree) {
+    parts.push(t('trial.singleTree'));
+  }
+  return parts.join(' · ');
+}
+
+/** A trial's permanent reward. */
+export function describeTrialReward(id: TrialId): string {
+  const reward = TRIALS[id].reward;
+  switch (reward.kind) {
+    case 'plant':
+      return t('trial.reward.plant', {
+        name: plantName(reward.plant),
+        resource: resourceName(reward.resource),
+        percent: percent(reward.factor - 1),
+      });
+    case 'species':
+      return t('trial.reward.species', {
+        name: speciesName(reward.species),
+        percent: percent(reward.factor - 1),
+      });
+    case 'beetles':
+      return t('trial.reward.beetles', { percent: percent(1 - reward.factor) });
+    case 'overgrazing':
+      return t('trial.reward.overgrazing', { percent: percent(1 - reward.factor) });
+  }
+}
+
+/** What one exchange with this neighbour gives, numbers from the data. */
+export function describeGift(id: NeighborId, gift: number): string {
+  const days = amount(gift);
+  switch (NEIGHBORS[id].gives) {
+    case 'nitrogen':
+      return t('exchange.gift.nitrogen', {
+        days,
+        percent: percent(NITROGEN_GROWTH - 1),
+      });
+    case 'silt':
+      return t('exchange.gift.silt', {
+        amount: amount(gift),
+        percent: percent(SILT_STORAGE),
+        max: amount(SILT_MAX),
+      });
+    case 'minerals':
+      return t('exchange.gift.minerals', { amount: amount(gift) });
+    case 'nestBoxes':
+      return t('exchange.gift.nestBoxes', { amount: amount(gift), max: amount(NEST_BOXES_MAX) });
   }
 }

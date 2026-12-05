@@ -4,6 +4,7 @@ import type { Era } from '../data/eras';
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../data/plants';
 import { RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
+import { TRIALS } from '../data/trials';
 import type { GameState } from './state';
 
 /** Adults plus seedlings. Prices grow with this count. */
@@ -31,8 +32,22 @@ export function meetsRequirement(state: GameState, requirement: Requirement): bo
   return (requirement.discoveries ?? []).every((id) => hasDiscovery(state, id));
 }
 
+/** A tree planted by hand, not grown from an old one (birch, pine, oak, beech). */
+function isPlantedTree(plant: PlantId): boolean {
+  return PLANTS[plant].crown > 0 && PLANTS[plant].fromOld === null;
+}
+
 export function isPlantUnlocked(state: GameState, plant: PlantId): boolean {
-  return meetsRequirement(state, PLANTS[plant].requires);
+  if (!meetsRequirement(state, PLANTS[plant].requires)) {
+    return false;
+  }
+  // Monoculture trial: once a kind of tree grows, no other kind may be planted.
+  if (state.trial !== null && TRIALS[state.trial].singleTree && isPlantedTree(plant)) {
+    return !PLANT_IDS.some(
+      (other) => other !== plant && isPlantedTree(other) && ownedCount(state, other) > 0,
+    );
+  }
+  return true;
 }
 
 /** Not made yet, and every prerequisite made. */
@@ -65,6 +80,9 @@ export function isAdaptationAvailable(state: GameState, id: AdaptationId): boole
 }
 
 export function isSpeciesUnlocked(state: GameState, id: SpeciesId): boolean {
+  if (state.trial !== null && TRIALS[state.trial].banned.includes(id)) {
+    return false;
+  }
   return SPECIES[id].requires.every((req) => hasDiscovery(state, req));
 }
 

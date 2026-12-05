@@ -18,6 +18,8 @@ function breakdown(id: ResourceId, production: Production): string {
       source = t('breakdown.rain');
     } else if (line.source === 'decay') {
       source = t('breakdown.decay');
+    } else if (line.source === 'maturing') {
+      source = t('breakdown.maturing');
     } else {
       const name = isPlantSource(line.source) ? plantName(line.source) : speciesName(line.source);
       source = t('breakdown.plant', {

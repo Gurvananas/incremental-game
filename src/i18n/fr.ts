@@ -142,6 +142,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'effect.grants': "+{amount} {resource} d'un coup",
   'effect.balance': "révèle l'Équilibre",
   'effect.attracts': 'attire : {name}',
+  'effect.ritual': 'rituel : {name}',
   'effect.niches': '{count} niche {niche}',
   'effect.seedBonus': '+{percent} % de Graines',
   'effect.grazingShield': 'protège les semis des brouteurs',
@@ -156,6 +157,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.sapBonus': 'Azote : ×{factor}',
   'breakdown.waterShortage': "Manque d'eau : plantes à {percent} %",
   'breakdown.decay': 'Pourriture',
+  'breakdown.maturing': 'Maturation',
   'breakdown.balance': 'Équilibre : ×{factor}',
   'breakdown.pests': 'Ravageurs : ×{factor}',
   'breakdown.seedBonus': 'Pollinisateurs : ×{factor}',
@@ -322,6 +324,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'resource.glow': 'Lueur',
   'resource.rings': 'Cernes',
+  'resource.amber': 'Ambre',
+  'resource.minerals': 'Minéraux',
 
   'plant.oak.name': 'Chêne',
   'plant.oak.desc': 'Lent, large et vivant longtemps. Un seul chêne abrite tout un monde.',
@@ -333,6 +337,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'plant.venerable.name': 'Chêne vénérable',
   'plant.venerable.desc':
     'Un chêne plus vieux que la mémoire. Chaque année ajoute un cerne, et la forêt se souvient.',
+  'plant.sacredGrove.name': 'Clairière sacrée',
+  'plant.sacredGrove.desc':
+    'Une clairière que la forêt garde ouverte pour sa lumière. Les chevreuils y broutent ; la lueur s’y rassemble.',
   'plant.needsOld': 'il faut un {name} vieux',
 
   'species.roeDeer.name': 'Chevreuil',
@@ -345,6 +352,16 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'species.firefly.name': 'Luciole',
   'species.firefly.desc': "Brille au-dessus de la litière humide, les nuits d'été.",
   'niche.wetLitter': 'Litière humide',
+  'species.beaver.name': 'Castor',
+  'species.beaver.desc': 'Ronge le bois mort pour bâtir des barrages qui retiennent la rivière.',
+  'species.heron.name': 'Héron cendré',
+  'species.heron.desc': 'Immobile dans les roseaux, puis il frappe.',
+  'species.chamois.name': 'Chamois',
+  'species.chamois.desc':
+    'Broute les pentes ; ses crottes nourrissent le sol maigre de la montagne.',
+  'niche.riverbank': 'Berge',
+  'niche.reedbed': 'Roselière',
+  'niche.scree': 'Éboulis',
   'niche.clearing': 'Clairière',
   'niche.territory': 'Territoire',
 
@@ -359,6 +376,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'discovery.memory.name': 'Mémoire des cernes',
   'discovery.memory.desc':
     'Le bois garde un cerne pour chaque année : la forêt commence à se souvenir.',
+  'discovery.swarming.name': 'Essaimage',
+  'discovery.swarming.desc': 'De jeunes colonies quittent la forêt pour les terres alentour.',
   'discovery.pyrophytia.name': 'Pyrophytie',
   'discovery.pyrophytia.desc':
     "Des cônes qui ne s'ouvrent que dans le feu : la forêt est prête à brûler et à revenir.",
@@ -376,6 +395,74 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.ash': 'Cendre : ×{factor}',
   'breakdown.trees': 'Arbres-mères : ×{factor}',
   'ash.label': 'Cendre {value} (+{percent} %)',
+
+  'tab.spirit': 'Esprit',
+  'tab.exchanges': 'Échanges',
+  'tab.territory': 'Territoire',
+  'territory.intro':
+    'La forêt peut s’étendre sur les terres voisines. Chacune ajoute du terrain sous le ciel et une espèce qui lui est propre.',
+  'territory.colonize': 'Coloniser : {name}',
+  'territory.done': 'Colonisé',
+  'biome.effect': '+{surface} de surface · {niches}',
+  'exchanges.intro':
+    'Deux fois par an, les migrateurs relient la forêt à ses voisins. Chaque échange construit la confiance ; à partir de {from}, un voisin donne {percent} % de plus.',
+  'exchanges.here': 'Les migrateurs sont là : encore {days} jours pour échanger.',
+  'exchanges.away': 'Les migrateurs reviennent dans {days} jours.',
+  'exchanges.nitrogen': 'Azote : encore {days} jours',
+  'exchanges.silt': 'Limon : {amount} sur {max}',
+  'exchanges.nestBoxes': 'Nichoirs : {amount} sur {max}',
+  'exchange.trust': 'confiance {value}/{max}',
+  'exchange.gift.nitrogen':
+    'les semis d’arbres poussent {percent} % plus vite pendant {days} jours',
+  'exchange.gift.silt':
+    '{amount} limon : +{percent} % de stockage d’Eau et d’Humus chacun, {max} au plus',
+  'exchange.gift.minerals': '+{amount} Minéraux',
+  'exchange.gift.nestBoxes': '+{amount} nichoirs (niches Cavité), {max} au plus',
+  'exchange.corridor': 'Corridor vers : {name}',
+  'exchange.corridor.effect': 'le voisin reste ouvert toute l’année',
+  'neighbor.river.name': 'Rivière',
+  'neighbor.river.desc':
+    'Saumons et castors. Le bois mort nourrit le ruisseau ; le ruisseau rend de l’azote.',
+  'neighbor.marsh.name': 'Marais',
+  'neighbor.marsh.desc': 'Grenouilles et hérons, affamés d’insectes. Ils paient en limon riche.',
+  'neighbor.mountain.name': 'Montagne',
+  'neighbor.mountain.desc':
+    'Aigles et chamois. La montagne veut des graines et donne de la pierre.',
+  'neighbor.village.name': 'Village',
+  'neighbor.village.desc':
+    'L’herboriste et le charbonnier. Ils posent des nichoirs, mais coupent des arbres quand ils n’ont plus confiance.',
+  'spirit.intro':
+    'La lumière de la forêt, recueillie par les lucioles et les vieux arbres, se dépense en rituels. Chacun change la forêt pour un temps.',
+  'spirit.prices':
+    'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année. Les prix redescendent au début de chaque année.',
+  'ritual.active': 'encore {days} jours',
+  'ritual.effect.weather': '{weather} pendant {days} jours',
+  'ritual.effect.growth': 'les semis poussent ×{factor} plus vite pendant {days} jours',
+  'ritual.effect.ageing': '{name} : vieillissement ×{factor} pendant {days} jours',
+  'ritual.effect.skip': '{days} jours passent d’un coup',
+  'ritual.effect.summer': 'le prochain été dure {days} jours de plus',
+  'ritual.pending': 'prochain été +{days} jours',
+  'ritual.eldersVigil.name': 'Veille des anciens',
+  'ritual.eldersVigil.desc': 'Une année de lumière versée sur les vieux chênes.',
+  'ritual.dreamedSeason.name': 'Saison rêvée',
+  'ritual.dreamedSeason.desc': 'La forêt rêve en avant, et se réveille une saison plus vieille.',
+  'ritual.longSummer.name': 'Long été',
+  'ritual.longSummer.desc': 'Les cernes se souviennent des longs étés, et la forêt en revit un.',
+  'tab.memory': 'Mémoire',
+  'memory.intro':
+    'Chaque cerne est une année dont la forêt se souvient. Dépense-les pour plier le temps : une saison rêvée d’avance, un été qui dure.',
+  'memory.prices':
+    'Chaque usage coûte ×{factor} de plus que le précédent, pour toute la vie de la forêt.',
+  'ritual.rainCall.name': 'Appel de la pluie',
+  'ritual.rainCall.desc': 'La forêt expire, et les nuages s’amassent au-dessus d’elle.',
+  'ritual.seedBlessing.name': 'Bénédiction des semis',
+  'ritual.seedBlessing.desc': 'La lumière descend les racines jusqu’à chaque jeune plante.',
+  'journal.ritual.rainCall': 'Les nuages s’amassent sur la canopée. Les premières gouttes tombent.',
+  'journal.ritual.seedBlessing': 'Une lueur pâle court dans le sol. Les semis s’étirent.',
+  'journal.ritual.eldersVigil':
+    'Les lucioles se posent sur les vieux chênes. La forêt veille sur ses anciens.',
+  'journal.ritual.dreamedSeason': 'La forêt rêve, et une saison entière passe en un souffle.',
+  'journal.ritual.longSummer': 'Les vieux arbres se souviennent d’un été sans fin.',
 
   'tab.fire': 'Incendie',
   'fire.intro':
@@ -408,21 +495,61 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.pyrophyticPines.desc': "Après l'Incendie, {percent} % des pins repoussent en semis.",
   'perk.ancestralSong.name': 'Chant ancestral',
   'perk.ancestralSong.desc': '+{percent} % de Chants.',
+  'perk.earlySpirit.name': 'Esprit précoce',
+  'perk.earlySpirit.desc':
+    '{discovery} est acquise d’office en Ère {numeral} : lucioles et onglet Esprit, en avance.',
+  'perk.controlledFires.name': 'Feux contrôlés',
+  'perk.controlledFires.desc': 'Ouvre les Épreuves : des forêts qui poussent sous une contrainte.',
+  'trials.title': 'Épreuves',
+  'trials.intro':
+    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
+  'trials.reward': 'récompense : {reward}',
+  'trials.confirm':
+    'Toute la forêt va brûler, et la suivante poussera sous l’Épreuve « {name} ». La laisser brûler ?',
+  'trials.current': 'Épreuve en cours : {name}. Atteins l’Ère {numeral} pour la réussir.',
+  'trials.currentWon': 'Épreuve réussie : {name}. La contrainte dure jusqu’au prochain Incendie.',
+  'trials.won': 'réussie',
+  'trials.running': 'en cours',
+  'trial.rain': 'pluie ×{factor}',
+  'trial.humus': 'Humus ×{factor}',
+  'trial.banned': 'sans : {names}',
+  'trial.singleTree': 'une seule essence d’arbre',
+  'trial.reward.plant': '+{percent} % de {resource} pour : {name}',
+  'trial.reward.species': '+{percent} % pour : {name}',
+  'trial.reward.beetles': 'scolytes {percent} % moins nuisibles',
+  'trial.reward.overgrazing': 'surpâturage {percent} % moins fort',
+  'trial.eternalDrought.name': 'Sécheresse éternelle',
+  'trial.silentSpring.name': 'Printemps silencieux',
+  'trial.poorSoil.name': 'Sol pauvre',
+  'trial.monoculture.name': 'Monoculture',
+  'trial.noPredators.name': 'Sans prédateurs',
+  'journal.trialWon': 'La forêt a traversé l’Épreuve « {name} ». Elle s’en souviendra.',
 
   'journal.first.oak': 'Un chêne prend racine. Il a des siècles devant lui.',
   'journal.first.beech': 'Un hêtre étend son ombre dense.',
   'journal.first.motherTree':
     'Un vieux chêne devient arbre-mère : le réseau se rassemble autour de lui.',
   'journal.first.venerable': 'Un chêne devient vénérable. La forêt commence à se souvenir.',
+  'journal.first.sacredGrove':
+    'Une clairière sacrée s’ouvre parmi les chênes. La lueur s’y rassemble.',
   'journal.arrival.roeDeer': "Un chevreuil s'avance dans une clairière.",
   'journal.arrival.tawnyOwl': 'Au crépuscule, une chouette hulotte appelle depuis un vieux chêne.',
   'journal.arrival.wolf':
     'Un loup hurle. Les chevreuils se déplacent, et les clairières reverdissent.',
   'journal.arrival.firefly': "Des lucioles s'allument au-dessus de la mare.",
+  'journal.arrival.beaver': 'Un castor traîne une branche jusqu’à la rivière. Un barrage commence.',
+  'journal.arrival.heron': 'Un héron cendré se pose dans les roseaux sans un bruit.',
+  'journal.arrival.chamois': 'Des chamois bondissent sur les éboulis au-dessus de la forêt.',
+  'journal.biome': 'La forêt s’étend sur : {name}. Une terre nouvelle, des vies nouvelles.',
   'journal.era.6':
     "La forêt garde chaque année dans ses cernes : l'Ère VI, la forêt ancienne, commence.",
   'journal.fire':
     'La forêt brûle. Dans la cendre tiède, des pousses percent déjà : +{ash} Cendre, +{seeds} graines dormantes.',
+  'journal.migrants.arrive':
+    'Des migrateurs passent sur la forêt, porteurs de nouvelles des voisins.',
+  'journal.migrants.leave': 'Les derniers migrateurs sont partis. Les voisins se taisent.',
+  'journal.villageCut':
+    'Des haches résonnent à la lisière : le village prend {count} {name}. Il n’a plus confiance en la forêt.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -439,6 +566,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.fauna': 'Faune',
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
+  'wiki.section.spirit': 'Esprit',
+  'wiki.section.exchanges': 'Échanges',
+  'wiki.section.territory': 'Territoire',
+  'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
   'wiki.section.growth': 'Croissance, eau et lumière',
@@ -477,6 +608,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fact.requires': 'Demande',
   'wiki.fact.unlocks': 'Débloque',
   'wiki.fact.effects': 'Effets',
+  'wiki.fact.wants': 'Demande',
+  'wiki.fact.constraint': 'Contrainte',
+  'wiki.fact.reward': 'Récompense',
+  'wiki.fact.surface': 'Surface',
+  'wiki.fact.species': 'Espèces',
   'wiki.fact.leadsTo': 'Mène à',
   'wiki.fact.niche': 'Vit dans',
   'wiki.fact.arrives': 'Arrive avec',
@@ -527,6 +663,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Chaque ressource a un plafond de stockage : ce qui dépasse est perdu. Plantations, animaux et découvertes relèvent les plafonds. Une ressource apparaît dès que quelque chose la produit.',
   'wiki.resource.rain': 'Pluie',
   'wiki.resource.fallen': 'Arbres tombés',
+  'wiki.resource.maturing': 'Maturation',
   'wiki.resource.calls': 'Appels',
   'wiki.resource.rots': '{percent} % du stock se perd chaque jour',
   'wiki.season.factor': '{season} ×{factor}',
@@ -552,16 +689,20 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Branches et troncs tombés : champignons, souches et tas de bois en sont faits.',
   'wiki.resource.resin.desc': 'La résine des pins. Elle paie certaines adaptations.',
   'wiki.resource.glow.desc':
-    'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables.',
+    'La lumière des lucioles, des chouettes et des vieux arbres. Elle paie les chênes vénérables et les rituels de l’Esprit.',
   'wiki.resource.rings.desc':
     'Un cerne par an pour chaque chêne vénérable. La forêt se souvient : la Pyrophytie en a besoin.',
+  'wiki.resource.amber.desc':
+    'De la résine durcie par le temps. Elle paie les clairières sacrées, premières structures anciennes.',
+  'wiki.resource.minerals.desc':
+    'La pierre broyée par les torrents. Seule la montagne en échange, contre des Graines.',
 
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',
   'wiki.plant.costGrowth': '×{factor} par exemplaire possédé',
   'wiki.plant.instant': 'Adulte tout de suite',
   'wiki.plant.growth': '{days} jours ({duration}) jusqu’à l’âge adulte',
-  'wiki.plant.ageing': 'vieillit au bout de {years} ans environ ({duration})',
+  'wiki.plant.ageing': 'vieillit entre {min} et {max} ans (environ {duration})',
   'wiki.plant.falls': 'tombe environ {years} ans plus tard',
   'wiki.plant.whenOld': 'vieux : {effect}',
   'wiki.plant.fallen': 'laisse {amount} {resource} en tombant',
@@ -606,6 +747,28 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.niches.old': '{source} ×{count}, vieux',
   'wiki.niches.made': '{source} ×{count} chacun',
 
+  'wiki.spirit.p1':
+    'Les rituels se paient en {glow} dans l’onglet Esprit. Chacun change la forêt pour quelques jours ou une saison entière, puis s’estompe.',
+  'wiki.spirit.prices':
+    'Un rituel coûte ×{factor} de plus à chaque fois qu’on le lance dans la même année ; les prix redescendent au début de chaque année. Relancer un rituel en cours ajoute toute sa durée. Les semis se reposent toujours l’hiver, bénis ou non (voir {growth}).',
+  'wiki.exchanges.p1':
+    'L’onglet Échanges s’ouvre avec {discovery}. Les migrateurs passent en ces saisons : {seasons}, pendant les {days} premiers jours de chacune. Tant qu’ils sont là, chaque voisin peut être payé autant de fois qu’on veut.',
+  'wiki.exchanges.trust':
+    'Chaque voisin commence à {start} de confiance sur {max}, et chaque échange ajoute {per}. À partir de {from}, un voisin donne {percent} % de plus.',
+  'wiki.exchanges.corridor':
+    'Un corridor écologique ({cost}) garde un voisin ouvert toute l’année.',
+  'wiki.exchanges.village':
+    'Le village oublie : sa confiance baisse de {loss} chaque année. Sous {below}, il coupe {cuts} arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).',
+  'wiki.territory.p1':
+    'L’onglet Territoire s’ouvre avec {discovery}. Chaque terre colonisée ajoute de la surface : les mêmes couronnes en couvrent moins, et la canopée se rouvre (voir {canopy}). Chacune loge aussi une espèce qui lui est propre.',
+  'wiki.territory.cost':
+    'La première terre coûte {cost} ; chaque terre colonisée rend la suivante ×{factor} plus chère.',
+  'wiki.memory.p1':
+    'L’onglet Mémoire s’ouvre avec {discovery}. Ses rituels se paient en {rings}, les mêmes que demande la Pyrophytie : chaque cerne dépensé ici retarde le Feu.',
+  'wiki.memory.amber':
+    'Dès que la forêt se souvient, {percent} de la {resin} stockée devient de l’{amber} chaque jour. Les pins entretiennent la résine.',
+  'wiki.memory.prices':
+    'Chaque usage coûte ×{factor} de plus que le précédent, et le prix ne redescend pas avant le Feu. Un long été commence quand l’automne devrait arriver : le calendrier revient en été.',
   'wiki.adaptations.p1':
     'Les adaptations sont des changements durables de toute la forêt, payés une fois dans l’onglet Adaptations.',
   'wiki.adaptation.frost': 'les fleurs ignorent le {threat}',
@@ -637,7 +800,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.growth.water':
     'La pluie apporte {amount} {water}/s, multipliée par la saison et la météo. Les plantes qui boivent, semis compris, se partagent ce qu’il y a : quand le stock est vide, elles ne produisent qu’en proportion de ce qui arrive. En été, gare à la {drought}.',
   'wiki.growth.canopy':
-    'Les couronnes des arbres couvrent le sol. La canopée est la part du terrain sous les couronnes, pour un terrain de {surface}, et elle ne dépasse jamais {max} %.',
+    'Les couronnes des arbres couvrent le sol. La canopée est la part du terrain sous les couronnes, pour un terrain de {surface} (plus avec le Territoire), et elle ne dépasse jamais {max} %.',
   'wiki.growth.formula': 'canopée = min({max} %, Σ couronnes ÷ {surface})',
   'wiki.growth.sun': 'Plantes de soleil',
   'wiki.growth.shade': 'Plantes d’ombre',
@@ -708,6 +871,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fire.ashFormula': 'Cendre = plancher((biomasse − {threshold}) / {per})',
   'wiki.fire.seeds':
     "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
+  'wiki.fire.trials':
+    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
   'wiki.fire.kept':
     "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
   'wiki.fire.bank':

@@ -1,12 +1,13 @@
 import { PERKS, PERK_IDS } from '../data/prestige';
 import { ASH_PRODUCTION_BONUS } from '../data/prestige';
-import { buyPerk, burn, canBurn, getFireGains, perkCost } from '../engine/prestige';
+import { buyPerk, burn, canBurn, canStartTrial, getFireGains, perkCost } from '../engine/prestige';
+import { TRIAL_DORMANT_SEEDS, TRIAL_GOAL_ERA, TRIAL_IDS } from '../data/trials';
 import type { GameState } from '../engine/state';
 import { getLocale, t } from '../i18n';
-import { describePerk } from './describe';
+import { describePerk, describeTrialConstraint, describeTrialReward } from './describe';
 import { button, h, hiddenSlot, slot, textSlot } from './dom';
 import type { Act } from './forestTab';
-import { formatNumber, formatPercent } from './format';
+import { formatNumber, formatPercent, roman } from './format';
 
 /** The Fire: a preview of what burning gives now, the button, and the seed bank. */
 export function createFireTab(act: Act): {
@@ -69,6 +70,56 @@ export function createFireTab(act: Act): {
   ]);
   const setBankHidden = hiddenSlot(bank);
 
+  const current = h('p', { className: 'intro' });
+  const setCurrent = textSlot(current);
+  const setCurrentHidden = hiddenSlot(current);
+  const trials = TRIAL_IDS.map((id) => {
+    const status = h('span', { className: 'card-count' });
+    const element = button(
+      { className: 'card' },
+      [
+        h('span', { className: 'card-head' }, [
+          h('span', { className: 'card-name', text: t(`trial.${id}.name`) }),
+          status,
+        ]),
+        h('span', { className: 'card-effect', text: describeTrialConstraint(id) }),
+        h('span', {
+          className: 'card-effect',
+          text: t('trials.reward', { reward: describeTrialReward(id) }),
+        }),
+      ],
+      () => {
+        if (window.confirm(t('trials.confirm', { name: t(`trial.${id}.name`) }))) {
+          act((state) => burn(state, id));
+        }
+      },
+    );
+    return {
+      id,
+      setStatus: textSlot(status),
+      setDisabled: slot((disabled: boolean) => {
+        element.disabled = disabled;
+      }),
+      element,
+    };
+  });
+  const trialsSection = h('section', { className: 'bank' }, [
+    h('h3', { text: t('trials.title') }),
+    h('p', {
+      className: 'muted',
+      text: t('trials.intro', {
+        numeral: roman(TRIAL_GOAL_ERA),
+        seeds: formatNumber(TRIAL_DORMANT_SEEDS, { locale: getLocale() }),
+      }),
+    }),
+    h(
+      'div',
+      { className: 'cards' },
+      trials.map((trial) => trial.element),
+    ),
+  ]);
+  const setTrialsHidden = hiddenSlot(trialsSection);
+
   const gainsList = h(
     'ul',
     { className: 'fire-gains' },
@@ -78,11 +129,13 @@ export function createFireTab(act: Act): {
   const setButtonHidden = hiddenSlot(burnButton);
   const element = h('div', {}, [
     h('p', { className: 'muted intro', text: t('fire.intro') }),
+    current,
     locked,
     gainsList,
     burnButton,
     legacy,
     bank,
+    trialsSection,
   ]);
 
   return {
@@ -109,6 +162,24 @@ export function createFireTab(act: Act): {
       const { fires, notebook, dormantSeeds } = state.legacy;
       setLegacyHidden(fires === 0);
       setLegacy(t('fire.legacy', { fires, seen: notebook.length }));
+
+      setCurrentHidden(state.trial === null);
+      if (state.trial !== null) {
+        setCurrent(
+          t(state.legacy.trials.includes(state.trial) ? 'trials.currentWon' : 'trials.current', {
+            name: t(`trial.${state.trial}.name`),
+            numeral: roman(TRIAL_GOAL_ERA),
+          }),
+        );
+      }
+      setTrialsHidden(state.legacy.perks.controlledFires === 0);
+      for (const trial of trials) {
+        const won = state.legacy.trials.includes(trial.id);
+        trial.setStatus(
+          won ? t('trials.won') : state.trial === trial.id ? t('trials.running') : '',
+        );
+        trial.setDisabled(!canStartTrial(state, trial.id));
+      }
 
       const anything = fires > 0 || dormantSeeds > 0;
       setBankHidden(!anything);

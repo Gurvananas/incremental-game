@@ -3,7 +3,7 @@ import {
   CLEARING_CLOSING_PER_DAY,
   CLEARING_MIN_CLOSING,
   EVENT_LOG_SIZE,
-  LAND_SURFACE,
+  LIFESPAN_SPREAD,
 } from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
@@ -32,10 +32,21 @@ import {
   type WeatherKind,
 } from '../data/weather';
 import { getCalendar } from './calendar';
+import { getSurface } from './forest';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
+import { passRitualDay, ritualAgeing } from './spirit';
+import { rewardFactor } from './trials';
+import { areExchangesUnlocked } from './exchanges';
+import {
+  MIGRATION_DAYS,
+  MIGRATION_SEASONS,
+  VILLAGE_CUTS_BELOW,
+  VILLAGE_CUTS_PER_SEASON,
+  VILLAGE_TRUST_LOSS_PER_YEAR,
+} from '../data/exchanges';
 import { isPlantUnlocked } from './unlocks';
-import type { GameEvent, GameState, Seedling, Weather } from './state';
+import type { AgeingTree, GameEvent, GameState, Seedling, Weather } from './state';
 
 type EventBody = GameEvent extends infer E
   ? E extends GameEvent
@@ -91,6 +102,40 @@ class Dice {
   }
 }
 
+/** A tree's lifespan: its kind's average, give or take the spread. */
+export function drawLifespan(plant: PlantId, roll: number): number {
+  return PLANTS[plant].lifespanDays * (1 + LIFESPAN_SPREAD * (2 * roll - 1));
+}
+
+/**
+ * Keeps one ageing entry per young (not old) adult tree: trees that became adult
+ * get a lifespan of their own; trees lost since (storms, lightning, the village,
+ * beetles, a conversion) take a random entry of their kind with them.
+ */
+function reconcileAgeing(
+  ageing: readonly AgeingTree[],
+  plants: Readonly<Record<PlantId, number>>,
+  old: Readonly<Record<PlantId, number>>,
+  dice: Dice,
+): AgeingTree[] {
+  const result: AgeingTree[] = [];
+  for (const plant of PLANT_IDS) {
+    if (PLANTS[plant].lifespanDays <= 0) {
+      continue;
+    }
+    const young = Math.max(0, plants[plant] - old[plant]);
+    const mine = ageing.filter((tree) => tree.plant === plant);
+    while (mine.length > young) {
+      mine.splice(Math.floor(dice.next() * mine.length), 1);
+    }
+    while (mine.length < young) {
+      mine.push({ plant, daysLeft: drawLifespan(plant, dice.next()) });
+    }
+    result.push(...mine);
+  }
+  return result;
+}
+
 export function drawWeather(dice: Dice, season: Season): { kind: WeatherKind; days: number } {
   const kind =
     dice.pick(WEATHER_KINDS.map((id) => [id, WEATHER[id].weight[season]] as const)) ?? 'clear';
@@ -104,7 +149,16 @@ export function drawWeather(dice: Dice, season: Season): { kind: WeatherKind; da
  */
 export function runDay(state: GameState, day: number): GameState {
   const dice = new Dice(state.rng);
-  const { season, year } = getCalendar(day);
+  // Long summer: when autumn would begin, the calendar steps back into summer.
+  let calendarShift = state.calendarShift;
+  let pendingSummer = state.rituals.pendingSummer;
+  const before = getCalendar(day - calendarShift);
+  if (pendingSummer > 0 && before.season === 'autumn' && before.dayOfSeason === 1) {
+    calendarShift += pendingSummer;
+    pendingSummer = 0;
+  }
+  const calendarDay = day - calendarShift;
+  const { season, year } = getCalendar(calendarDay);
   const events: EventBody[] = [];
   const plants = { ...state.plants } as Record<PlantId, number>;
   const old = { ...state.old } as Record<PlantId, number>;
@@ -132,7 +186,7 @@ export function runDay(state: GameState, day: number): GameState {
 
   // Mast years: announced when the year begins, the next one drawn when it ends.
   let mastYear = state.mastYear;
-  if (day % DAYS_PER_YEAR === 0) {
+  if (calendarDay % DAYS_PER_YEAR === 0) {
     if (year > mastYear) {
       mastYear = mastYear + dice.between(MAST_YEARS_MIN, MAST_YEARS_MAX);
     }
@@ -158,14 +212,24 @@ export function runDay(state: GameState, day: number): GameState {
     events.push({ kind: 'fell', plant, count, cause });
   };
 
-  // Trees grow old, old trees fall; storms bring old ones down, and some adults.
+  // Every adult tree has its own time left before old age (a ritual can hurry it).
+  const ageing: AgeingTree[] = [];
+  for (const tree of reconcileAgeing(state.ageing, plants, old, dice)) {
+    const daysLeft = tree.daysLeft - ritualAgeing(state, tree.plant);
+    if (daysLeft <= 0) {
+      old[tree.plant] += 1;
+    } else {
+      ageing.push({ plant: tree.plant, daysLeft });
+    }
+  }
+
+  // Old trees fall; storms bring old ones down, and some adults.
   const storm = WEATHER[weather.kind].windfall;
   for (const plant of PLANT_IDS) {
     const def = PLANTS[plant];
     if (def.lifespanDays <= 0 || plants[plant] === 0) {
       continue;
     }
-    old[plant] += dice.trials(plants[plant] - old[plant], 1 / def.lifespanDays);
     const byAge = dice.trials(old[plant], 1 / def.oldAgeDays);
     fell(plant, byAge, byAge, 'age');
     if (storm) {
@@ -173,6 +237,42 @@ export function runDay(state: GameState, day: number): GameState {
       const adultsDown = dice.trials(plants[plant] - old[plant], STORM_FALL_ADULT_PER_DAY);
       fell(plant, oldDown + adultsDown, oldDown, 'storm');
     }
+  }
+
+  // Migrants pass; the village forgets the forest a little each year, and cuts trees when it
+  // no longer trusts it (never mother trees or venerables).
+  let exchanges = state.exchanges;
+  if (areExchangesUnlocked(state)) {
+    const date = getCalendar(calendarDay);
+    if (MIGRATION_SEASONS.includes(season) && date.dayOfSeason === 1) {
+      events.push({ kind: 'migrants', phase: 'arrive' });
+    }
+    if (MIGRATION_SEASONS.includes(season) && date.dayOfSeason === MIGRATION_DAYS + 1) {
+      events.push({ kind: 'migrants', phase: 'leave' });
+    }
+    if (calendarDay % DAYS_PER_YEAR === 0) {
+      const trust = Math.max(0, exchanges.trust.village - VILLAGE_TRUST_LOSS_PER_YEAR);
+      exchanges = { ...exchanges, trust: { ...exchanges.trust, village: trust } };
+    }
+    if (date.dayOfSeason === 1) {
+      if (exchanges.trust.village < VILLAGE_CUTS_BELOW) {
+        for (let i = 0; i < VILLAGE_CUTS_PER_SEASON; i++) {
+          const target = dice.pick(
+            PLANT_IDS.filter((p) => PLANTS[p].crown > 0 && PLANTS[p].fromOld === null).map(
+              (p) => [p, plants[p] - old[p]] as const,
+            ),
+          );
+          if (target !== undefined) {
+            plants[target] -= 1;
+            clearings += 1;
+            events.push({ kind: 'villageCut', plant: target, count: 1 });
+          }
+        }
+      }
+    }
+  }
+  if (exchanges.nitrogenDays > 0) {
+    exchanges = { ...exchanges, nitrogenDays: Math.max(0, exchanges.nitrogenDays - 1) };
   }
 
   // Summer drought: some seedlings dry out.
@@ -213,7 +313,10 @@ export function runDay(state: GameState, day: number): GameState {
       SPECIES_IDS.reduce((sum, id) => sum + state.animals[id] * SPECIES[id].beetleShield, 0) +
         adopted.reduce((sum, a) => sum + a.beetleShield, 0),
     );
-    const dead = dice.trials(plants.pine, BEETLE_DEATH_PER_DAY * (1 - protection));
+    const dead = dice.trials(
+      plants.pine,
+      BEETLE_DEATH_PER_DAY * (1 - protection) * rewardFactor(state, 'beetles'),
+    );
     const deadOld = Math.min(old.pine, Math.round((dead * old.pine) / Math.max(1, plants.pine)));
     fell('pine', dead, deadOld, 'beetles');
   }
@@ -255,7 +358,7 @@ export function runDay(state: GameState, day: number): GameState {
   // where the ground is still open: under a closed canopy, forgotten seeds rot.
   // (Without this limit, free oaks housed more jays that planted more oaks, forever.)
   const crowns = PLANT_IDS.reduce((sum, p) => sum + plants[p] * PLANTS[p].crown, 0);
-  const openGround = Math.max(0, 1 - crowns / LAND_SURFACE);
+  const openGround = Math.max(0, 1 - crowns / getSurface(state));
   const planting = openGround * adopted.reduce((product, a) => product * a.planting, 1);
   for (const species of SPECIES_IDS) {
     const n = state.animals[species];
@@ -285,6 +388,7 @@ export function runDay(state: GameState, day: number): GameState {
     ...state,
     plants,
     old,
+    ageing,
     seedlings,
     resources,
     weather,
@@ -292,6 +396,9 @@ export function runDay(state: GameState, day: number): GameState {
     mastYear,
     beetleRiskDays,
     outbreak,
+    calendarShift,
+    rituals: { ...passRitualDay(state.rituals), pendingSummer },
+    exchanges,
     events: [...state.events, ...logged].slice(-EVENT_LOG_SIZE),
     eventCount,
     rng: dice.state,

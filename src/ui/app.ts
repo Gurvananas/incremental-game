@@ -1,4 +1,4 @@
-import { getCalendar } from '../engine/calendar';
+import { getDate } from '../engine/calendar';
 import type { GameState } from '../engine/state';
 import { ADAPTATION_IDS } from '../data/adaptations';
 import { SPECIES_IDS } from '../data/species';
@@ -25,8 +25,20 @@ import { createMyceliumTab } from './myceliumTab';
 import { createNarrator } from './narrator';
 import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
+import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
+import { createExchangesTab, isExchangesOpen } from './exchangesTab';
+import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
-type TabId = 'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'fire';
+type TabId =
+  | 'forest'
+  | 'mycelium'
+  | 'fauna'
+  | 'adaptations'
+  | 'exchanges'
+  | 'spirit'
+  | 'memory'
+  | 'territory'
+  | 'fire';
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -58,6 +70,10 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const mycelium = createMyceliumTab(act);
   const fauna = createFaunaTab(act);
   const adaptations = createAdaptationsTab(act);
+  const exchanges = createExchangesTab(act);
+  const spirit = createRitualsTab(act, 'spirit');
+  const memory = createRitualsTab(act, 'memory');
+  const territory = createTerritoryTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
   // The wiki opens beside the game, which keeps growing meanwhile.
@@ -74,6 +90,10 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium: false,
     fauna: false,
     adaptations: false,
+    exchanges: false,
+    spirit: false,
+    memory: false,
+    territory: false,
     fire: false,
   };
   const applyTabs = (): void => {
@@ -89,6 +109,10 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       { id: 'mycelium', label: t('tab.mycelium'), panel: mycelium.element },
       { id: 'fauna', label: t('tab.fauna'), panel: fauna.element },
       { id: 'adaptations', label: t('tab.adaptations'), panel: adaptations.element },
+      { id: 'exchanges', label: t('tab.exchanges'), panel: exchanges.element },
+      { id: 'spirit', label: t('tab.spirit'), panel: spirit.element },
+      { id: 'memory', label: t('tab.memory'), panel: memory.element },
+      { id: 'territory', label: t('tab.territory'), panel: territory.element },
       { id: 'fire', label: t('tab.fire'), panel: fire.element },
     ] as const
   ).map((tab) => {
@@ -135,7 +159,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   );
 
   const render = (state: GameState): void => {
-    const calendar = getCalendar(state.days);
+    const calendar = getDate(state);
     const currentEra = getEra(state);
     setEra(t('era.label', { numeral: roman(currentEra), name: t(`era.${currentEra}`) }));
     setDate(
@@ -171,6 +195,10 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     open.fauna = SPECIES_IDS.some((id) => isSpeciesUnlocked(state, id));
     open.adaptations =
       state.adaptations.length > 0 || ADAPTATION_IDS.some((id) => isAdaptationAvailable(state, id));
+    open.exchanges = isExchangesOpen(state);
+    open.spirit = isRitualsTabOpen(state, 'spirit');
+    open.memory = isRitualsTabOpen(state, 'memory');
+    open.territory = isTerritoryOpen(state);
     open.fire = canBurn(state) || state.legacy.fires > 0 || state.legacy.dormantSeeds > 0;
     setLegacyHidden(state.legacy.ash === 0);
     setLegacy(
@@ -190,6 +218,10 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     mycelium.render(state);
     fauna.render(state);
     adaptations.render(state);
+    exchanges.render(state);
+    spirit.render(state);
+    memory.render(state);
+    territory.render(state);
     fire.render(state);
     narrate.observe(state);
   };

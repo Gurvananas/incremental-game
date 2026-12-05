@@ -1,4 +1,5 @@
 import { DAYS_PER_SEASON, DAYS_PER_YEAR, SEASONS, type Season } from '../data/time';
+import type { GameState } from './state';
 
 export interface CalendarDate {
   /** Starts at 1. */
@@ -26,4 +27,9 @@ export function getCalendar(days: number): CalendarDate {
     season,
     dayOfSeason: (dayOfYear % DAYS_PER_SEASON) + 1,
   };
+}
+
+/** The date of a game: the calendar runs behind when summers were made longer. */
+export function getDate(state: GameState): CalendarDate {
+  return getCalendar(state.days - state.calendarShift);
 }

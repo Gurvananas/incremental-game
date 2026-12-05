@@ -82,7 +82,7 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr 280px;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
   gap: 16px;
 }
 
@@ -202,6 +202,7 @@ body {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: -4px 0 12px;
   border-bottom: 1px solid var(--border);

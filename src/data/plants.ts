@@ -26,6 +26,7 @@ export const PLANT_IDS = [
   'beech',
   'motherTree',
   'venerable',
+  'sacredGrove',
 ] as const;
 export type PlantId = (typeof PLANT_IDS)[number];
 
@@ -276,7 +277,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     biomass: 50,
     crown: 4,
     // Oaks live long: about 50 game years before growing old, 50 more before falling.
-    lifespanDays: 20000,
+    lifespanDays: 16000,
     oldAgeDays: 20000,
     oldProduces: { deadwood: 0.03 },
     oldNiches: { cavity: 2 },
@@ -326,6 +327,15 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     niches: { branch: 2, cavity: 3 },
     biomass: 200,
     crown: 4,
+    requires: { discoveries: ['memory'] },
+  },
+  // An ancient structure: a clearing kept for the forest's light.
+  sacredGrove: {
+    ...BASE,
+    cost: { glow: 200, amber: 200 },
+    costGrowth: 1.25,
+    storage: { glow: 500 },
+    niches: { clearing: 1 },
     requires: { discoveries: ['memory'] },
   },
 };

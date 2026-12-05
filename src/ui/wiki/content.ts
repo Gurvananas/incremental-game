@@ -20,6 +20,7 @@ import {
 import type { Era } from '../../data/eras';
 import {
   LAND_SURFACE,
+  LIFESPAN_SPREAD,
   MAX_CANOPY,
   MAX_HUMUS_PENALTY,
   SHADE_BASE,
@@ -38,6 +39,32 @@ import {
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
 import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
+import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
+import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
+import { TRIAL_DORMANT_SEEDS, TRIAL_GOAL_ERA, TRIAL_IDS } from '../../data/trials';
+import {
+  BIOMES,
+  BIOME_COST,
+  BIOME_COST_GROWTH,
+  BIOME_IDS,
+  TERRITORY_REQUIRES,
+} from '../../data/territory';
+import {
+  CORRIDOR_COST,
+  EXCHANGES_REQUIRE,
+  MIGRATION_DAYS,
+  MIGRATION_SEASONS,
+  NEIGHBORS,
+  NEIGHBOR_IDS,
+  TRUST_BONUS,
+  TRUST_BONUS_FROM,
+  TRUST_MAX,
+  TRUST_PER_EXCHANGE,
+  TRUST_START,
+  VILLAGE_CUTS_BELOW,
+  VILLAGE_CUTS_PER_SEASON,
+  VILLAGE_TRUST_LOSS_PER_YEAR,
+} from '../../data/exchanges';
 import {
   BEETLE_CALM_DAYS,
   BEETLE_DEATH_PER_DAY,
@@ -74,11 +101,15 @@ import { speciesIn } from '../../engine/habitat';
 import { getLocale, t, type MessageKey } from '../../i18n';
 import {
   adaptationName,
+  describeGift,
+  describeTrialConstraint,
+  describeTrialReward,
   describePerk,
   discoveryName,
   nicheName,
   plantName,
   resourceName,
+  ritualName,
   speciesName,
 } from '../describe';
 import { formatDuration, formatNumber, formatPercent, roman } from '../format';
@@ -136,6 +167,10 @@ export const SECTION_IDS = [
   'fauna',
   'niches',
   'adaptations',
+  'exchanges',
+  'spirit',
+  'memory',
+  'territory',
   'seasons',
   'weather',
   'growth',
@@ -165,6 +200,10 @@ type AnchorKind =
   | 'species'
   | 'niche'
   | 'adaptation'
+  | 'ritual'
+  | 'neighbor'
+  | 'biome'
+  | 'trial'
   | 'weather'
   | 'threat'
   | 'perk';
@@ -218,6 +257,7 @@ const plantLink = (id: PlantId): Link => to(plantName(id), anchor('plant', id));
 const speciesLink = (id: SpeciesId): Link => to(speciesName(id), anchor('species', id));
 const discoveryLink = (id: DiscoveryId): Link => to(discoveryName(id), anchor('discovery', id));
 const adaptationLink = (id: AdaptationId): Link => to(adaptationName(id), anchor('adaptation', id));
+const ritualLink = (id: RitualId): Link => to(ritualName(id), anchor('ritual', id));
 const nicheLink = (id: NicheId): Link => to(nicheName(id), anchor('niche', id));
 const weatherLink = (id: WeatherKind): Link => to(t(`weather.${id}`), anchor('weather', id));
 const threatLink = (id: ThreatId): Link => to(t(`wiki.threat.${id}.name`), anchor('threat', id));
@@ -236,6 +276,8 @@ function refLink(ref: derive.Ref): Link {
       return discoveryLink(ref.id);
     case 'adaptation':
       return adaptationLink(ref.id);
+    case 'ritual':
+      return ritualLink(ref.id);
   }
 }
 
@@ -322,6 +364,7 @@ function discoveriesNeeded(requires: readonly DiscoveryId[]): Items {
 function startSection(): Block[] {
   const fauna = derive.faunaDiscovery();
   const adaptations = derive.adaptationsDiscovery();
+  const spirit = derive.spiritDiscovery();
   const withDiscovery = (id: DiscoveryId | undefined): Items =>
     id === undefined ? [] : [rich('wiki.req.discovery', { discovery: discoveryLink(id) })];
   return [
@@ -379,6 +422,30 @@ function startSection(): Block[] {
         },
         {
           cells: [
+            [[t('tab.exchanges')]],
+            [rich('wiki.req.discovery', { discovery: discoveryLink(EXCHANGES_REQUIRE) })],
+            [[sectionLink('exchanges')]],
+          ],
+        },
+        {
+          cells: [[[t('tab.spirit')]], withDiscovery(spirit), [[sectionLink('spirit')]]],
+        },
+        {
+          cells: [
+            [[t('tab.territory')]],
+            [rich('wiki.req.discovery', { discovery: discoveryLink(TERRITORY_REQUIRES) })],
+            [[sectionLink('territory')]],
+          ],
+        },
+        {
+          cells: [
+            [[t('tab.memory')]],
+            withDiscovery(derive.memoryDiscovery()),
+            [[sectionLink('memory')]],
+          ],
+        },
+        {
+          cells: [
             [[t('tab.fire')]],
             [rich('wiki.tab.fire.opens', { era: eraLink(FIRE_MIN_ERA) })],
             [rich('wiki.tab.fire.holds', { fire: sectionLink('fire') })],
@@ -420,6 +487,12 @@ function resourceEntry(id: ResourceId): Entry {
   if (id === 'sap') {
     madeBy.push([to(t('action.murmur'), 'start')]);
   }
+  if (id === 'minerals') {
+    madeBy.push([to(t('neighbor.mountain.name'), anchor('neighbor', 'mountain'))]);
+  }
+  if (id === 'amber') {
+    madeBy.push([to(t('wiki.resource.maturing'), 'memory'), ' (', resourceLink('resin'), ')']);
+  }
   if (id === 'deadwood' && PLANT_IDS.some((plant) => PLANTS[plant].fallDeadwood > 0)) {
     madeBy.push([to(t('wiki.resource.fallen'), 'growth')]);
   }
@@ -434,6 +507,9 @@ function resourceEntry(id: ResourceId): Entry {
   const callCost: Amounts = CALL_COST;
   if (callCost[id] !== undefined) {
     paysFor.push([to(t('wiki.resource.calls'), 'fauna')]);
+  }
+  if (BIOME_COST[id] !== undefined) {
+    paysFor.push([sectionLink('territory')]);
   }
 
   const seasonal = SEASON_PRODUCTION_MULTIPLIER[id];
@@ -490,7 +566,8 @@ function plantEntry(id: PlantId): Entry {
   if (def.lifespanDays > 0) {
     oldAge.push(
       rich('wiki.plant.ageing', {
-        years: num(def.lifespanDays / DAYS_PER_YEAR),
+        min: num(Math.round((def.lifespanDays * (1 - LIFESPAN_SPREAD)) / DAYS_PER_YEAR)),
+        max: num(Math.round((def.lifespanDays * (1 + LIFESPAN_SPREAD)) / DAYS_PER_YEAR)),
         duration: realTime(def.lifespanDays),
       }),
       rich('wiki.plant.falls', { years: num(def.oldAgeDays / DAYS_PER_YEAR) }),
@@ -776,6 +853,175 @@ function adaptationsSection(): Block[] {
   return [
     { kind: 'paragraph', text: rich('wiki.adaptations.p1') },
     { kind: 'entries', entries: ADAPTATION_IDS.map(adaptationEntry) },
+  ];
+}
+
+function ritualEntry(id: RitualId): Entry {
+  const def = RITUALS[id];
+  const effects: Rich[] = [];
+  if (def.weather !== null) {
+    effects.push(
+      rich('ritual.effect.weather', { weather: weatherLink(def.weather), days: num(def.days) }),
+    );
+  }
+  if (def.growth !== 1) {
+    effects.push(rich('ritual.effect.growth', { factor: num(def.growth), days: num(def.days) }));
+  }
+  for (const plant of PLANT_IDS) {
+    const factor = def.ageing[plant];
+    if (factor !== undefined) {
+      effects.push(
+        rich('ritual.effect.ageing', {
+          name: plantLink(plant),
+          factor: num(factor),
+          days: num(def.days),
+        }),
+      );
+    }
+  }
+  if (def.skipDays > 0) {
+    effects.push(rich('ritual.effect.skip', { days: num(def.skipDays) }));
+  }
+  if (def.longerSummer > 0) {
+    effects.push(rich('ritual.effect.summer', { days: num(def.longerSummer) }));
+  }
+  const needs: Rich[] = [...discoveriesNeeded(def.requires)];
+  if (def.requiresPlant !== null) {
+    needs.push(rich('wiki.req.plant', { count: num(1), plant: plantLink(def.requiresPlant) }));
+  }
+  return {
+    id: anchor('ritual', id),
+    title: ritualName(id),
+    summary: t(`ritual.${id}.desc`),
+    facts: [
+      ...fact('wiki.fact.cost', costItems(def.cost)),
+      ...fact('wiki.fact.requires', needs),
+      ...fact('wiki.fact.effects', effects),
+    ],
+  };
+}
+
+function spiritSection(): Block[] {
+  return [
+    { kind: 'paragraph', text: rich('wiki.spirit.p1', { glow: resourceLink('glow') }) },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.spirit.prices', {
+        factor: num(RITUAL_COST_GROWTH),
+        growth: sectionLink('growth'),
+      }),
+    },
+    { kind: 'entries', entries: ritualsOf('spirit').map(ritualEntry) },
+  ];
+}
+
+const ritualsOf = (tab: (typeof RITUALS)[RitualId]['tab']): RitualId[] =>
+  RITUAL_IDS.filter((id) => RITUALS[id].tab === tab);
+
+function exchangesSection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.p1', {
+        discovery: discoveryLink(EXCHANGES_REQUIRE),
+        seasons: MIGRATION_SEASONS.map((season) => t(`season.${season}`)).join(', '),
+        days: num(MIGRATION_DAYS),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.trust', {
+        start: num(TRUST_START),
+        per: num(TRUST_PER_EXCHANGE),
+        max: num(TRUST_MAX),
+        from: num(TRUST_BONUS_FROM),
+        percent: pct(TRUST_BONUS),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.corridor', {
+        cost: costItems(CORRIDOR_COST).flatMap((item, i) => [...(i > 0 ? [', '] : []), ...item]),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.exchanges.village', {
+        loss: num(VILLAGE_TRUST_LOSS_PER_YEAR),
+        below: num(VILLAGE_CUTS_BELOW),
+        cuts: num(VILLAGE_CUTS_PER_SEASON),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: NEIGHBOR_IDS.map((id) => ({
+        id: anchor('neighbor', id),
+        title: t(`neighbor.${id}.name`),
+        summary: t(`neighbor.${id}.desc`),
+        facts: [
+          ...fact('wiki.fact.wants', costItems(NEIGHBORS[id].wants)),
+          ...fact('wiki.fact.gives', [[describeGift(id, NEIGHBORS[id].amount)]]),
+        ],
+      })),
+    },
+  ];
+}
+
+function territorySection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.territory.p1', {
+        discovery: discoveryLink(TERRITORY_REQUIRES),
+        canopy: sectionLink('growth'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.territory.cost', {
+        cost: costItems(BIOME_COST).flatMap((item, i) => [...(i > 0 ? [', '] : []), ...item]),
+        factor: num(BIOME_COST_GROWTH),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: BIOME_IDS.map((id) => ({
+        id: anchor('biome', id),
+        title: t(`neighbor.${id}.name`),
+        facts: [
+          ...fact('wiki.fact.surface', [[`+${num(BIOMES[id].surface)}`]]),
+          ...fact('wiki.fact.niches', nicheItems(BIOMES[id].niches)),
+          ...fact(
+            'wiki.fact.species',
+            NICHE_IDS.filter((niche) => (BIOMES[id].niches[niche] ?? 0) > 0).flatMap((niche) =>
+              speciesIn(niche).map((species) => [speciesLink(species)]),
+            ),
+          ),
+        ],
+      })),
+    },
+  ];
+}
+
+function memorySection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.memory.p1', {
+        discovery: discoveryLink(AMBER_REQUIRES),
+        rings: resourceLink('rings'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.memory.amber', {
+        percent: pct(AMBER_MATURING_PER_DAY),
+        resin: resourceLink('resin'),
+        amber: resourceLink('amber'),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.memory.prices', { factor: num(RITUAL_COST_GROWTH) }) },
+    { kind: 'entries', entries: ritualsOf('memory').map(ritualEntry) },
   ];
 }
 
@@ -1178,6 +1424,25 @@ function fireSection(): Block[] {
         ],
       })),
     },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.trials', {
+        perk: to(t('perk.controlledFires.name'), anchor('perk', 'controlledFires')),
+        era: eraLink(TRIAL_GOAL_ERA),
+        seeds: num(TRIAL_DORMANT_SEEDS),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: TRIAL_IDS.map((id) => ({
+        id: anchor('trial', id),
+        title: t(`trial.${id}.name`),
+        facts: [
+          ...fact('wiki.fact.constraint', [[describeTrialConstraint(id)]]),
+          ...fact('wiki.fact.reward', [[describeTrialReward(id)]]),
+        ],
+      })),
+    },
   ];
 }
 
@@ -1190,6 +1455,10 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   fauna: faunaSection,
   niches: nichesSection,
   adaptations: adaptationsSection,
+  exchanges: exchangesSection,
+  spirit: spiritSection,
+  memory: memorySection,
+  territory: territorySection,
   seasons: seasonsSection,
   weather: weatherSection,
   growth: growthSection,

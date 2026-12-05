@@ -1,20 +1,31 @@
 import { ADAPTATION_IDS, type AdaptationId } from '../data/adaptations';
 import { DISCOVERY_IDS, type DiscoveryId } from '../data/discoveries';
-import { PLANT_IDS, type PlantId } from '../data/plants';
+import { LIFESPAN_SPREAD } from '../data/forest';
+import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { RESOURCE_IDS } from '../data/resources';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
 import { PERK_IDS, PERKS } from '../data/prestige';
+import { RITUAL_IDS } from '../data/spirit';
+import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
+import { BIOME_IDS, type BiomeId } from '../data/territory';
+import { TRIAL_IDS, type TrialId } from '../data/trials';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
   NO_LEGACY,
+  NO_RITUALS,
   noPerks,
+  startingTrust,
+  type Exchanges,
+  noRituals,
   type Legacy,
+  type Rituals,
   initialResources,
   noAnimals,
   noPlants,
   type GameState,
+  type AgeingTree,
   type Seedling,
   type Weather,
 } from './state';
@@ -97,6 +108,33 @@ function hydrateSpecies(raw: unknown, wholeNumbers: boolean): Record<SpeciesId, 
   return counts;
 }
 
+/**
+ * Trees on their way to old age. A save from before v0.5 has none: its young
+ * trees get times spread over a whole lifespan, as trees of unknown age.
+ */
+function hydrateAgeing(
+  raw: unknown,
+  plants: Record<PlantId, number>,
+  old: Record<PlantId, number>,
+): AgeingTree[] {
+  if (Array.isArray(raw)) {
+    return raw.flatMap((item: unknown) =>
+      isRecord(item) && isPlantId(item.plant) && isNonNegativeNumber(item.daysLeft)
+        ? [{ plant: item.plant, daysLeft: item.daysLeft }]
+        : [],
+    );
+  }
+  const ageing: AgeingTree[] = [];
+  for (const plant of PLANT_IDS) {
+    const young = plants[plant] - old[plant];
+    const longest = PLANTS[plant].lifespanDays * (1 + LIFESPAN_SPREAD);
+    for (let i = 0; i < young && longest > 0; i++) {
+      ageing.push({ plant, daysLeft: (longest * (i + 0.5)) / young });
+    }
+  }
+  return ageing;
+}
+
 function hydrateSeedlings(raw: unknown): Seedling[] {
   if (!Array.isArray(raw)) {
     return [];
@@ -123,6 +161,10 @@ function isWeatherKind(value: unknown): value is WeatherKind {
   return (WEATHER_KINDS as readonly unknown[]).includes(value);
 }
 
+function isTrialId(value: unknown): value is TrialId {
+  return (TRIAL_IDS as readonly unknown[]).includes(value);
+}
+
 function hydrateLegacy(raw: unknown): Legacy {
   if (!isRecord(raw)) {
     return NO_LEGACY;
@@ -145,6 +187,62 @@ function hydrateLegacy(raw: unknown): Legacy {
     notebook: Array.isArray(raw.notebook)
       ? [...new Set(raw.notebook.filter((id): id is string => typeof id === 'string'))]
       : [],
+    trials: Array.isArray(raw.trials) ? [...new Set(raw.trials.filter(isTrialId))] : [],
+  };
+}
+
+function hydrateRituals(raw: unknown): Rituals {
+  if (!isRecord(raw) || !isNonNegativeNumber(raw.year) || !Number.isInteger(raw.year)) {
+    return NO_RITUALS;
+  }
+  const counts = (
+    value: unknown,
+    wholeNumbers: boolean,
+  ): Record<(typeof RITUAL_IDS)[number], number> => {
+    const result = noRituals();
+    if (isRecord(value)) {
+      for (const id of RITUAL_IDS) {
+        const count = value[id];
+        if (isNonNegativeNumber(count) && (!wholeNumbers || Number.isInteger(count))) {
+          result[id] = count;
+        }
+      }
+    }
+    return result;
+  };
+  return {
+    year: raw.year,
+    uses: counts(raw.uses, true),
+    active: counts(raw.active, false),
+    pendingSummer:
+      isNonNegativeNumber(raw.pendingSummer) && Number.isInteger(raw.pendingSummer)
+        ? raw.pendingSummer
+        : 0,
+  };
+}
+
+function hydrateExchanges(raw: unknown): Exchanges {
+  const trust = startingTrust();
+  if (!isRecord(raw)) {
+    return { trust, corridors: [], nitrogenDays: 0, silt: 0, nestBoxes: 0 };
+  }
+  if (isRecord(raw.trust)) {
+    for (const id of NEIGHBOR_IDS) {
+      const value = raw.trust[id];
+      if (isNonNegativeNumber(value)) {
+        trust[id] = Math.min(TRUST_MAX, value);
+      }
+    }
+  }
+  const isNeighbor = (value: unknown): value is NeighborId =>
+    (NEIGHBOR_IDS as readonly unknown[]).includes(value);
+  const amount = (value: unknown): number => (isNonNegativeNumber(value) ? value : 0);
+  return {
+    trust,
+    corridors: Array.isArray(raw.corridors) ? [...new Set(raw.corridors.filter(isNeighbor))] : [],
+    nitrogenDays: amount(raw.nitrogenDays),
+    silt: amount(raw.silt),
+    nestBoxes: amount(raw.nestBoxes),
   };
 }
 
@@ -219,9 +317,14 @@ function hydrate(raw: unknown): GameState {
   }
   return {
     days: raw.days,
+    calendarShift:
+      isNonNegativeNumber(raw.calendarShift) && Number.isInteger(raw.calendarShift)
+        ? Math.min(raw.calendarShift, Math.floor(raw.days))
+        : 0,
     resources,
     plants,
     old,
+    ageing: hydrateAgeing(raw.ageing, plants, old),
     seedlings: hydrateSeedlings(raw.seedlings),
     discoveries: hydrateDiscoveries(raw.discoveries),
     adaptations: Array.isArray(raw.adaptations)
@@ -240,6 +343,18 @@ function hydrate(raw: unknown): GameState {
         ? raw.beetleRiskDays
         : 0,
     outbreak: raw.outbreak === true,
+    rituals: hydrateRituals(raw.rituals),
+    exchanges: hydrateExchanges(raw.exchanges),
+    trial: isTrialId(raw.trial) ? raw.trial : null,
+    biomes: Array.isArray(raw.biomes)
+      ? [
+          ...new Set(
+            raw.biomes.filter((id): id is BiomeId =>
+              (BIOME_IDS as readonly unknown[]).includes(id),
+            ),
+          ),
+        ]
+      : [],
     // Past events were already told; the journal starts afresh after a load.
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,

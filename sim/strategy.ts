@@ -5,6 +5,15 @@ import type { PerkId } from '../src/data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId } from '../src/data/plants';
 import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resources';
 import { SPECIES_IDS } from '../src/data/species';
+import { DROUGHT_WATER_SHARE } from '../src/data/threats';
+import { getDate } from '../src/engine/calendar';
+import type { RitualId } from '../src/data/spirit';
+import { castRitual } from '../src/engine/rituals';
+import { getRitualCost } from '../src/engine/spirit';
+import { NEIGHBORS, NEST_BOXES_MAX, SILT_MAX, type NeighborId } from '../src/data/exchanges';
+import { canReach, exchange } from '../src/engine/exchanges';
+import { BIOME_IDS } from '../src/data/territory';
+import { colonize, getBiomeCost, isTerritoryUnlocked } from '../src/engine/territory';
 import {
   adapt,
   assignNiches,
@@ -21,6 +30,7 @@ import { buyPerk } from '../src/engine/prestige';
 import { getCaps, getProduction } from '../src/engine/production';
 import type { GameState } from '../src/engine/state';
 import {
+  hasDiscovery,
   isAdaptationAvailable,
   isDiscoveryAvailable,
   isPlantUnlocked,
@@ -83,6 +93,9 @@ function isUseful(state: GameState, id: PlantId, blocked: Set<ResourceId>): bool
       return state.resources.water < getCaps(state).water / 2;
     case 'bank':
       return isSpeciesUnlocked(state, 'fox') && getNiches(state).burrow < 4;
+    // A first grove for the elders' vigil, then more when venerables outgrow the Glow storage.
+    case 'sacredGrove':
+      return blocked.has('glow') || ownedCount(state, 'sacredGrove') === 0;
     default:
       return true;
   }
@@ -170,6 +183,95 @@ function convertOldTrees(state: GameState): { state: GameState; bought: boolean 
   return { state: next, bought };
 }
 
+/**
+ * Rituals: rain when a summer drought looms, a blessing in spring or summer
+ * when tree seedlings are waiting. Old oaks are converted first.
+ */
+function castRituals(state: GameState): { state: GameState; bought: boolean } {
+  const { season } = getDate(state);
+  const { active } = state.rituals;
+  // Glow kept for the next venerable: an old oak that finds it short becomes a mother tree.
+  const reserve = isPlantUnlocked(state, 'venerable')
+    ? (getPlantCost(state, 'venerable').glow ?? 0)
+    : 0;
+  const cast = (current: GameState, id: RitualId): GameState =>
+    current.resources.glow - (getRitualCost(current, id).glow ?? 0) >= reserve
+      ? castRitual(current, id)
+      : current;
+  let next = state;
+  const thirsty = state.resources.water < 2 * DROUGHT_WATER_SHARE * getCaps(state).water;
+  if (season === 'summer' && thirsty && active.rainCall === 0) {
+    next = cast(next, 'rainCall');
+  }
+  const growing = season === 'spring' || season === 'summer';
+  const trees = next.seedlings.filter((s) => PLANTS[s.plant].crown > 0).length;
+  if (growing && trees > 0 && active.seedBlessing === 0) {
+    next = cast(next, 'seedBlessing');
+  }
+  if (active.eldersVigil === 0) {
+    next = cast(next, 'eldersVigil');
+  }
+  // Rings pay for Pyrophytia first; once it is known, they bend time before the Fire.
+  if (hasDiscovery(next, 'pyrophytia')) {
+    next = cast(next, 'dreamedSeason');
+    next = cast(next, 'longSummer');
+  }
+  return { state: next, bought: next !== state };
+}
+
+/** When a neighbour is worth paying: surplus that would rot, overflow or turn into pests. */
+function wantsExchange(state: GameState, id: NeighborId): boolean {
+  const caps = getCaps(state);
+  const share = (resource: ResourceId): number => state.resources[resource] / caps[resource];
+  switch (id) {
+    // Only what overflows: the rest is saved for plantations.
+    case 'river':
+      return share('deadwood') >= 0.99;
+    // Insects over half the storage are pests.
+    case 'marsh':
+      return share('insects') >= 0.5 && state.exchanges.silt < SILT_MAX;
+    // Minerals for the next land, once the Territory is open.
+    case 'mountain':
+      return (
+        isTerritoryUnlocked(state) &&
+        state.biomes.length < BIOME_IDS.length &&
+        state.resources.minerals < (getBiomeCost(state).minerals ?? 0) &&
+        share('seeds') >= 0.5
+      );
+    // Trust is banked in autumn, when berries abound: spring has none to give.
+    case 'village':
+      return (
+        (share('berries') >= 0.99 && state.exchanges.nestBoxes < NEST_BOXES_MAX) ||
+        state.exchanges.trust.village < 60
+      );
+  }
+}
+
+/** Trades with the neighbours while the migrants are here. */
+function trade(state: GameState): { state: GameState; bought: boolean } {
+  let next = state;
+  for (const id of Object.keys(NEIGHBORS) as NeighborId[]) {
+    for (let i = 0; i < 10 && canReach(next, id) && wantsExchange(next, id); i++) {
+      const traded = exchange(next, id);
+      if (traded === next) {
+        break;
+      }
+      next = traded;
+    }
+  }
+  return { state: next, bought: next !== state };
+}
+
+/** Colonises the next land as soon as it can pay for it. */
+function expand(state: GameState): { state: GameState; bought: boolean } {
+  const id = BIOME_IDS.find((biome) => !state.biomes.includes(biome));
+  if (id === undefined) {
+    return { state, bought: false };
+  }
+  const next = colonize(state, id);
+  return { state: next, bought: next !== state };
+}
+
 /** The order in which the simulated player spends dormant seeds. */
 const PERK_ORDER: readonly PerkId[] = [
   'lichenMemory',
@@ -179,6 +281,8 @@ const PERK_ORDER: readonly PerkId[] = [
   'soilBank',
   'ancestralSong',
   'pyrophyticPines',
+  'controlledFires',
+  'earlySpirit',
 ];
 
 /** Spends dormant seeds on the seed bank, in a sensible order. */
@@ -232,6 +336,15 @@ export function botTurn(
   const converted = convertOldTrees(next);
   next = converted.state;
   bought ||= converted.bought;
+  const traded = trade(next);
+  next = traded.state;
+  bought ||= traded.bought;
+  const expanded = expand(next);
+  next = expanded.state;
+  bought ||= expanded.bought;
+  const cast = castRituals(next);
+  next = cast.state;
+  bought ||= cast.bought;
   const patience = profile.patienceSeconds + profile.patienceGrowth * elapsedSeconds;
   for (let i = 0; i < 20; i++) {
     const id = target(next, patience);

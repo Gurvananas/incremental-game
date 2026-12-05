@@ -141,6 +141,7 @@ export const en = {
   'effect.grants': '+{amount} {resource} at once',
   'effect.balance': 'reveals the Balance',
   'effect.attracts': 'attracts {name}',
+  'effect.ritual': 'ritual: {name}',
   'effect.niches': '{count} {niche} niche',
   'effect.seedBonus': '+{percent}% Seeds',
   'effect.grazingShield': 'shields seedlings from grazers',
@@ -155,6 +156,7 @@ export const en = {
   'breakdown.sapBonus': 'Nitrogen: ×{factor}',
   'breakdown.waterShortage': 'Water shortage: plants at {percent}%',
   'breakdown.decay': 'Rotting',
+  'breakdown.maturing': 'Maturing',
   'breakdown.balance': 'Balance: ×{factor}',
   'breakdown.pests': 'Pests: ×{factor}',
   'breakdown.seedBonus': 'Pollinators: ×{factor}',
@@ -311,6 +313,8 @@ export const en = {
 
   'resource.glow': 'Glow',
   'resource.rings': 'Tree rings',
+  'resource.amber': 'Amber',
+  'resource.minerals': 'Minerals',
 
   'plant.oak.name': 'Oak',
   'plant.oak.desc': 'Slow, broad and long-lived. A single oak shelters a whole world.',
@@ -322,6 +326,9 @@ export const en = {
   'plant.venerable.name': 'Venerable oak',
   'plant.venerable.desc':
     'An oak older than memory. Each year adds a ring, and the forest remembers.',
+  'plant.sacredGrove.name': 'Sacred grove',
+  'plant.sacredGrove.desc':
+    'A clearing the forest keeps open for its light. Deer graze there; the light gathers there.',
   'plant.needsOld': 'needs an old {name}',
 
   'species.roeDeer.name': 'Roe deer',
@@ -334,6 +341,15 @@ export const en = {
   'species.firefly.name': 'Firefly',
   'species.firefly.desc': 'Glows over wet litter on summer nights.',
   'niche.wetLitter': 'Wet litter',
+  'species.beaver.name': 'Beaver',
+  'species.beaver.desc': 'Gnaws dead wood into dams that hold the river back.',
+  'species.heron.name': 'Grey heron',
+  'species.heron.desc': 'Stands still in the reeds, then strikes.',
+  'species.chamois.name': 'Chamois',
+  'species.chamois.desc': 'Grazes the high slopes; its droppings feed thin mountain soil.',
+  'niche.riverbank': 'Riverbank',
+  'niche.reedbed': 'Reed bed',
+  'niche.scree': 'Scree',
   'niche.clearing': 'Clearing',
   'niche.territory': 'Territory',
 
@@ -345,6 +361,8 @@ export const en = {
   'discovery.bioluminescence.desc': 'Life that makes its own light.',
   'discovery.memory.name': 'Memory of rings',
   'discovery.memory.desc': 'Wood keeps a ring for every year: the forest starts to remember.',
+  'discovery.swarming.name': 'Swarming',
+  'discovery.swarming.desc': 'Young colonies leave the forest for the lands around it.',
   'discovery.pyrophytia.name': 'Pyrophytia',
   'discovery.pyrophytia.desc':
     'Cones that only open in fire: the forest is ready to burn and come back.',
@@ -361,6 +379,70 @@ export const en = {
   'breakdown.ash': 'Ash: ×{factor}',
   'breakdown.trees': 'Mother trees: ×{factor}',
   'ash.label': 'Ash {value} (+{percent}%)',
+
+  'tab.spirit': 'Spirit',
+  'tab.exchanges': 'Exchanges',
+  'tab.territory': 'Territory',
+  'territory.intro':
+    'The forest can spread over the neighbouring lands. Each one adds land under the sky and a species of its own.',
+  'territory.colonize': 'Colonise the {name}',
+  'territory.done': 'Colonised',
+  'biome.effect': '+{surface} surface · {niches}',
+  'exchanges.intro':
+    'Twice a year, migrants link the forest to its neighbours. Each exchange builds trust; from {from} on, a neighbour gives {percent}% more.',
+  'exchanges.here': 'The migrants are here: {days} days left to exchange.',
+  'exchanges.away': 'The migrants come back in {days} days.',
+  'exchanges.nitrogen': 'Nitrogen: {days} days left',
+  'exchanges.silt': 'Silt: {amount} of {max}',
+  'exchanges.nestBoxes': 'Nest boxes: {amount} of {max}',
+  'exchange.trust': 'trust {value}/{max}',
+  'exchange.gift.nitrogen': 'tree seedlings grow {percent}% faster for {days} days',
+  'exchange.gift.silt': '{amount} silt: +{percent}% Water and Humus storage each, {max} at most',
+  'exchange.gift.minerals': '+{amount} Minerals',
+  'exchange.gift.nestBoxes': '+{amount} nest boxes (Cavity niches), {max} at most',
+  'exchange.corridor': 'Corridor to the {name}',
+  'exchange.corridor.effect': 'the neighbour stays open all year',
+  'neighbor.river.name': 'River',
+  'neighbor.river.desc':
+    'Salmon and beavers. Rotting wood feeds the stream; the stream brings nitrogen back.',
+  'neighbor.marsh.name': 'Marsh',
+  'neighbor.marsh.desc': 'Frogs and herons, hungry for insects. They pay in rich silt.',
+  'neighbor.mountain.name': 'Mountain',
+  'neighbor.mountain.desc': 'Eagles and chamois. The mountain wants seeds and gives stone.',
+  'neighbor.village.name': 'Village',
+  'neighbor.village.desc':
+    'The herbalist and the charcoal burner. They put up nest boxes, but cut trees when they stop trusting the forest.',
+  'spirit.intro':
+    'The forest’s light, gathered by fireflies and old trees, can be spent on rituals. Each one changes the forest for a while.',
+  'spirit.prices':
+    'A ritual costs ×{factor} more each time it is cast in the same year. Prices go back down when a new year begins.',
+  'ritual.active': '{days} days left',
+  'ritual.effect.weather': '{weather} for {days} days',
+  'ritual.effect.growth': 'seedlings grow ×{factor} as fast for {days} days',
+  'ritual.effect.ageing': '{name}: ageing ×{factor} for {days} days',
+  'ritual.effect.skip': '{days} days go by at once',
+  'ritual.effect.summer': 'the next summer lasts {days} days longer',
+  'ritual.pending': 'next summer +{days} days',
+  'ritual.eldersVigil.name': 'Elders’ vigil',
+  'ritual.eldersVigil.desc': 'A year of light poured on the old oaks.',
+  'ritual.dreamedSeason.name': 'Dreamed season',
+  'ritual.dreamedSeason.desc': 'The forest dreams ahead, and wakes a season older.',
+  'ritual.longSummer.name': 'Long summer',
+  'ritual.longSummer.desc': 'The rings remember long summers, and the forest lives one again.',
+  'tab.memory': 'Memory',
+  'memory.intro':
+    'Every tree ring is a year the forest remembers. Spend them to bend time: a season dreamed ahead, a summer that lasts.',
+  'memory.prices': 'Each use costs ×{factor} more than the last, for the whole forest’s life.',
+  'ritual.rainCall.name': 'Rain call',
+  'ritual.rainCall.desc': 'The forest breathes out, and clouds gather above it.',
+  'ritual.seedBlessing.name': 'Seed blessing',
+  'ritual.seedBlessing.desc': 'Light flows down the roots to every young plant.',
+  'journal.ritual.rainCall': 'Clouds gather over the canopy. The first drops fall.',
+  'journal.ritual.seedBlessing': 'A faint glow runs through the soil. The seedlings stretch.',
+  'journal.ritual.eldersVigil':
+    'The fireflies settle on the old oaks. The forest watches over its elders.',
+  'journal.ritual.dreamedSeason': 'The forest dreams, and a whole season goes by in a breath.',
+  'journal.ritual.longSummer': 'The old trees remember a summer that would not end.',
 
   'tab.fire': 'Fire',
   'fire.intro':
@@ -392,19 +474,57 @@ export const en = {
   'perk.pyrophyticPines.desc': 'After the Fire, {percent}% of the pines come back as seedlings.',
   'perk.ancestralSong.name': 'Ancestral song',
   'perk.ancestralSong.desc': '+{percent}% Songs.',
+  'perk.earlySpirit.name': 'Early spirit',
+  'perk.earlySpirit.desc':
+    '{discovery} comes free in Era {numeral}: fireflies and the Spirit tab, early.',
+  'perk.controlledFires.name': 'Controlled fires',
+  'perk.controlledFires.desc': 'Opens the trials: forests grown under a constraint.',
+  'trials.title': 'Trials',
+  'trials.intro':
+    'A trial is a Fire whose next forest grows under a constraint. Reach Era {numeral} under it to win a lasting reward and {seeds} dormant seeds.',
+  'trials.reward': 'reward: {reward}',
+  'trials.confirm':
+    'The whole forest will burn, and the next one will grow under the trial “{name}”. Let it burn?',
+  'trials.current': 'Trial under way: {name}. Reach Era {numeral} to win it.',
+  'trials.currentWon': 'Trial won: {name}. The constraint lasts until the next Fire.',
+  'trials.won': 'won',
+  'trials.running': 'under way',
+  'trial.rain': 'rain ×{factor}',
+  'trial.humus': 'Humus ×{factor}',
+  'trial.banned': 'no {names}',
+  'trial.singleTree': 'a single kind of tree',
+  'trial.reward.plant': '+{percent}% {resource} from {name}',
+  'trial.reward.species': '+{percent}% from {name}',
+  'trial.reward.beetles': 'bark beetles do {percent}% less harm',
+  'trial.reward.overgrazing': 'overgrazing {percent}% weaker',
+  'trial.eternalDrought.name': 'Endless drought',
+  'trial.silentSpring.name': 'Silent spring',
+  'trial.poorSoil.name': 'Poor soil',
+  'trial.monoculture.name': 'Monoculture',
+  'trial.noPredators.name': 'No predators',
+  'journal.trialWon': 'The forest has grown through the trial “{name}”. It will remember.',
 
   'journal.first.oak': 'An oak takes root. It has centuries ahead of it.',
   'journal.first.beech': 'A beech spreads its deep shade.',
   'journal.first.motherTree': 'An old oak becomes a mother tree: the network gathers around it.',
   'journal.first.venerable': 'An oak becomes venerable. The forest begins to remember.',
+  'journal.first.sacredGrove': 'A sacred grove opens among the oaks. The light gathers there.',
   'journal.arrival.roeDeer': 'A roe deer steps into a clearing.',
   'journal.arrival.tawnyOwl': 'At dusk, a tawny owl calls from an old oak.',
   'journal.arrival.wolf': 'A wolf howls. The deer move on, and the clearings grow green again.',
   'journal.arrival.firefly': 'Fireflies light up over the pond.',
+  'journal.arrival.beaver': 'A beaver drags a branch to the river. A dam begins.',
+  'journal.arrival.heron': 'A grey heron lands in the reeds without a sound.',
+  'journal.arrival.chamois': 'Chamois leap along the scree above the forest.',
+  'journal.biome': 'The forest spreads over the {name}: new land, new lives.',
   'journal.era.6':
     'The forest remembers every year in its rings: Era VI, the old-growth forest, begins.',
   'journal.fire':
     'The forest burns. In the warm ash, shoots already push through: +{ash} Ash, +{seeds} dormant seeds.',
+  'journal.migrants.arrive': 'Migrants pass over the forest, carrying news from the neighbours.',
+  'journal.migrants.leave': 'The last migrants are gone. The neighbours fall silent.',
+  'journal.villageCut':
+    'Axes ring at the edge of the wood: the village takes {count} {name}. It no longer trusts the forest.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Sylve wiki',
   'wiki.intro':
@@ -423,6 +543,10 @@ export const en = {
   'wiki.section.fauna': 'Fauna',
   'wiki.section.niches': 'Niches',
   'wiki.section.adaptations': 'Adaptations',
+  'wiki.section.spirit': 'Spirit',
+  'wiki.section.exchanges': 'Exchanges',
+  'wiki.section.territory': 'Territory',
+  'wiki.section.memory': 'Memory',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
   'wiki.section.growth': 'Growth, water and light',
@@ -461,6 +585,11 @@ export const en = {
   'wiki.fact.requires': 'Needs',
   'wiki.fact.unlocks': 'Unlocks',
   'wiki.fact.effects': 'Effects',
+  'wiki.fact.wants': 'Wants',
+  'wiki.fact.constraint': 'Constraint',
+  'wiki.fact.reward': 'Reward',
+  'wiki.fact.surface': 'Surface',
+  'wiki.fact.species': 'Species',
   'wiki.fact.leadsTo': 'Leads to',
   'wiki.fact.niche': 'Lives in',
   'wiki.fact.arrives': 'Comes with',
@@ -509,6 +638,7 @@ export const en = {
     'Each resource has a storage cap, and what goes beyond it is lost. Plantations, animals and discoveries raise the caps. A resource shows up once something makes it.',
   'wiki.resource.rain': 'Rain',
   'wiki.resource.fallen': 'Fallen trees',
+  'wiki.resource.maturing': 'Maturing',
   'wiki.resource.calls': 'Calls',
   'wiki.resource.rots': '{percent}% of the stock is lost each day',
   'wiki.season.factor': '{season} ×{factor}',
@@ -531,16 +661,20 @@ export const en = {
     'Branches and fallen trunks: fungi, stumps and wood piles are made of it.',
   'wiki.resource.resin.desc': 'Pine resin. It pays for some adaptations.',
   'wiki.resource.glow.desc':
-    'Light made by fireflies, owls and old trees. It pays for venerable oaks.',
+    'Light made by fireflies, owls and old trees. It pays for venerable oaks and the Spirit’s rituals.',
   'wiki.resource.rings.desc':
     'One ring a year from each venerable oak. The forest remembers: Pyrophytia needs them.',
+  'wiki.resource.amber.desc':
+    'Resin that hardened with time. It pays for sacred groves, the first ancient structures.',
+  'wiki.resource.minerals.desc':
+    'Stone ground down by mountain streams. Only the mountain trades them, against Seeds.',
 
   'wiki.plants.p1':
     'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
   'wiki.plant.costGrowth': '×{factor} for each one owned',
   'wiki.plant.instant': 'Adult at once',
   'wiki.plant.growth': '{days} days ({duration}) to adulthood',
-  'wiki.plant.ageing': 'grows old after about {years} years ({duration})',
+  'wiki.plant.ageing': 'grows old between {min} and {max} years (about {duration})',
   'wiki.plant.falls': 'falls about {years} years later',
   'wiki.plant.whenOld': 'when old: {effect}',
   'wiki.plant.fallen': 'leaves {amount} {resource} when it falls',
@@ -580,6 +714,27 @@ export const en = {
   'wiki.niches.old': '{source} ×{count}, when old',
   'wiki.niches.made': '{source} ×{count} each',
 
+  'wiki.spirit.p1':
+    'Rituals are paid in {glow} in the Spirit tab. Each one changes the forest for a few days or a whole season, then wears off.',
+  'wiki.spirit.prices':
+    'A ritual costs ×{factor} more each time it is cast in the same year; prices go back down when a new year begins. Casting a ritual that still runs adds its whole duration. Seedlings still rest in winter, blessed or not (see {growth}).',
+  'wiki.exchanges.p1':
+    'The Exchanges tab opens with {discovery}. Migrants pass in these seasons: {seasons}, for the first {days} days of each. While they are here, each neighbour can be paid as often as you like.',
+  'wiki.exchanges.trust':
+    'Every neighbour starts at {start} trust out of {max}, and each exchange adds {per}. From {from} trust on, a neighbour gives {percent}% more.',
+  'wiki.exchanges.corridor': 'An ecological corridor ({cost}) keeps one neighbour open all year.',
+  'wiki.exchanges.village':
+    'The village forgets: its trust falls by {loss} each year. Below {below}, it cuts {cuts} adult tree at the edge of the forest each season (never a mother tree or a venerable).',
+  'wiki.territory.p1':
+    'The Territory tab opens with {discovery}. Each colonised land adds surface: the same crowns then cover less of it, so the canopy opens again (see {canopy}). Each one also houses a species of its own.',
+  'wiki.territory.cost':
+    'The first land costs {cost}; each one colonised makes the next ×{factor} dearer.',
+  'wiki.memory.p1':
+    'The Memory tab opens with {discovery}. Its rituals are paid in {rings}, the same rings Pyrophytia needs: every ring spent there brings the Fire later.',
+  'wiki.memory.amber':
+    'Once the forest remembers, {percent} of the stored {resin} turns into {amber} each day. Pines keep the resin coming.',
+  'wiki.memory.prices':
+    'Each use costs ×{factor} more than the last, and the price never comes back down until the Fire. A long summer starts when autumn would begin: the calendar steps back into summer.',
   'wiki.adaptations.p1':
     'Adaptations are lasting changes of the whole forest, paid once in the Adaptations tab.',
   'wiki.adaptation.frost': 'flowers ignore {threat}',
@@ -611,7 +766,7 @@ export const en = {
   'wiki.growth.water':
     'Rain brings {amount} {water}/s, times the season and the weather. Plants that drink, seedlings too, share what there is: once the stock is empty, they only produce in proportion to what flows in. In summer, beware of {drought}.',
   'wiki.growth.canopy':
-    'Tree crowns cover the ground. The canopy is the share of the land under crowns, for a land of {surface}, and it never goes above {max}%.',
+    'Tree crowns cover the ground. The canopy is the share of the land under crowns, for a land of {surface} (more with the Territory), and it never goes above {max}%.',
   'wiki.growth.formula': 'canopy = min({max}%, Σ crowns ÷ {surface})',
   'wiki.growth.sun': 'Sun plants',
   'wiki.growth.shade': 'Shade plants',
@@ -680,6 +835,8 @@ export const en = {
   'wiki.fire.ashFormula': 'Ash = floor((biomass − {threshold}) / {per})',
   'wiki.fire.seeds':
     'Diversity becomes dormant seeds: one per living species above {threshold}. A plant counts once it has an adult, an animal once it has at least one individual.',
+  'wiki.fire.trials':
+    'With {perk}, a Fire can start a trial instead: the next forest grows under a constraint until the following Fire. Reaching {era} under it wins the trial for good: a lasting reward and {seeds} dormant seeds.',
   'wiki.fire.kept':
     'What survives the Fire: Ash, dormant seeds, the seed bank and the naturalist’s notebook. Everything else burns: plantations, animals, discoveries, adaptations and resources, and the calendar starts again. Biomass of each living plantation:',
   'wiki.fire.bank':

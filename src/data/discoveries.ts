@@ -21,6 +21,7 @@ export const DISCOVERY_IDS = [
   'trophicCascade',
   'bioluminescence',
   'memory',
+  'swarming',
   'pyrophytia',
 ] as const;
 export type DiscoveryId = (typeof DISCOVERY_IDS)[number];
@@ -95,10 +96,12 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
     storageMultiplier: { spores: 2 },
     era: 6,
   },
+  // Young colonies leave the forest for the neighbouring lands.
+  swarming: { ...BASE, cost: { spores: 80000 }, requires: ['migration', 'memory'] },
   // Pine cones that only open in a fire: the forest is ready to burn and come back.
   pyrophytia: {
     ...BASE,
-    cost: { spores: 150000, rings: 500 },
+    cost: { spores: 150000, rings: 1000 },
     requires: ['memory'],
     ashMultiplier: 2,
   },

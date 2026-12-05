@@ -55,7 +55,7 @@ describe('eras', () => {
       'wolf',
       'firefly',
     ]);
-    expect(ids(eraContent(6))).toEqual(['venerable']);
+    expect(ids(eraContent(6))).toEqual(['venerable', 'sacredGrove', 'beaver', 'heron', 'chamois']);
   });
 });
 
@@ -86,7 +86,7 @@ describe('resource links', () => {
       'beech',
       'motherTree',
     ]);
-    expect(ids(producersOf('songs'))).toEqual(['tit', 'tawnyOwl']);
+    expect(ids(producersOf('songs'))).toEqual(['tit', 'tawnyOwl', 'heron']);
     expect(ids(producersOf('deadwood'))).toEqual([
       'hazel',
       'birch',

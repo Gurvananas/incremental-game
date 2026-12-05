@@ -8,6 +8,7 @@ import { canAfford, getPlantCost, pay } from './costs';
 import { freeNiches, getCapacity } from './habitat';
 import { getCaps } from './production';
 import type { GameState } from './state';
+import { afterProgress } from './trials';
 import {
   isAdaptationAvailable,
   isDiscoveryAvailable,
@@ -72,7 +73,7 @@ export function discover(state: GameState, id: DiscoveryId): GameState {
       resources[resource] + (def.grants[resource] ?? 0),
     );
   }
-  return { ...learned, resources };
+  return afterProgress({ ...learned, resources });
 }
 
 /**

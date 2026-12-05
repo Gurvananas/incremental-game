@@ -25,6 +25,9 @@ export const SPECIES_IDS = [
   'tawnyOwl',
   'wolf',
   'firefly',
+  'beaver',
+  'heron',
+  'chamois',
 ] as const;
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
@@ -235,5 +238,32 @@ export const SPECIES: Readonly<Record<SpeciesId, SpeciesDef>> = {
     produces: { glow: 0.02 },
     activeSeason: 'summer',
     requires: ['bioluminescence'],
+  },
+  // The colonised lands (Territory): one species each, housed by its biome.
+  beaver: {
+    ...BASE,
+    niche: 'riverbank',
+    diet: [{ resource: 'deadwood', perDay: 0.5 }],
+    birthsPerDay: 0.03,
+    // Dams hold water back.
+    produces: { water: 0.05 },
+    storage: { water: 50 },
+    requires: ['swarming'],
+  },
+  heron: {
+    ...BASE,
+    niche: 'reedbed',
+    diet: [{ resource: 'insects', perDay: 0.5 }],
+    birthsPerDay: 0.03,
+    produces: { songs: 0.005 },
+    requires: ['swarming'],
+  },
+  chamois: {
+    ...BASE,
+    niche: 'scree',
+    diet: [{ resource: 'sap', perDay: 0.3 }],
+    birthsPerDay: 0.03,
+    produces: { humus: 0.005 },
+    requires: ['swarming'],
   },
 };

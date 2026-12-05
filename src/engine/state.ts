@@ -3,6 +3,10 @@ import type { DiscoveryId } from '../data/discoveries';
 import { PLANT_IDS, type PlantId } from '../data/plants';
 import { PERK_IDS, type PerkId } from '../data/prestige';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
+import { NEIGHBOR_IDS, TRUST_START, type NeighborId } from '../data/exchanges';
+import { RITUAL_IDS, type RitualId } from '../data/spirit';
+import type { BiomeId } from '../data/territory';
+import type { TrialId } from '../data/trials';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
 
@@ -13,6 +17,13 @@ export type SpeciesCounts = Readonly<Record<SpeciesId, number>>;
 export interface Seedling {
   readonly plant: PlantId;
   /** Game days left before adulthood. */
+  readonly daysLeft: number;
+}
+
+/** An adult tree on its way to old age. */
+export interface AgeingTree {
+  readonly plant: PlantId;
+  /** Game days before it grows old. */
   readonly daysLeft: number;
 }
 
@@ -39,6 +50,9 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
   | { readonly kind: 'beetles'; readonly phase: 'risk' | 'start' | 'end' }
   | { readonly kind: 'seedlingsLost'; readonly count: number }
   | { readonly kind: 'fire'; readonly ash: number; readonly dormantSeeds: number }
+  | { readonly kind: 'migrants'; readonly phase: 'arrive' | 'leave' }
+  | { readonly kind: 'trialWon'; readonly trial: TrialId }
+  | { readonly kind: 'villageCut'; readonly plant: PlantId; readonly count: number }
   | {
       readonly kind: 'planted';
       readonly species: SpeciesId;
@@ -46,6 +60,61 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
       readonly count: number;
     }
 );
+
+/** The Spirit's rituals in this run. */
+export interface Rituals {
+  /** The year `uses` counts for: prices go back to their base each new year. */
+  readonly year: number;
+  /** Times each ritual was cast that year. */
+  readonly uses: Readonly<Record<RitualId, number>>;
+  /** Game days left of each ritual's effect (0: not active). */
+  readonly active: Readonly<Record<RitualId, number>>;
+  /** Days the next summer will last longer (Long summer). */
+  readonly pendingSummer: number;
+}
+
+export function noRituals(): Record<RitualId, number> {
+  const counts = {} as Record<RitualId, number>;
+  for (const id of RITUAL_IDS) {
+    counts[id] = 0;
+  }
+  return counts;
+}
+
+export const NO_RITUALS: Rituals = {
+  year: 1,
+  uses: noRituals(),
+  active: noRituals(),
+  pendingSummer: 0,
+};
+
+/** Exchanges with the neighbours in this run. */
+export interface Exchanges {
+  readonly trust: Readonly<Record<NeighborId, number>>;
+  readonly corridors: readonly NeighborId[];
+  /** Game days of river nitrogen left. */
+  readonly nitrogenDays: number;
+  /** Measures of marsh silt (fractional with the trust bonus). */
+  readonly silt: number;
+  /** Village nest boxes (whole ones are cavities). */
+  readonly nestBoxes: number;
+}
+
+export function startingTrust(): Record<NeighborId, number> {
+  const trust = {} as Record<NeighborId, number>;
+  for (const id of NEIGHBOR_IDS) {
+    trust[id] = TRUST_START;
+  }
+  return trust;
+}
+
+export const NO_EXCHANGES: Exchanges = {
+  trust: startingTrust(),
+  corridors: [],
+  nitrogenDays: 0,
+  silt: 0,
+  nestBoxes: 0,
+};
 
 /** What survives the Fire, from one run to the next. */
 export interface Legacy {
@@ -58,6 +127,8 @@ export interface Legacy {
   readonly fires: number;
   /** Every plant and species ever seen, across runs (the naturalist's notebook). */
   readonly notebook: readonly string[];
+  /** Trials won, for their permanent rewards. */
+  readonly trials: readonly TrialId[];
 }
 
 export function noPerks(): Record<PerkId, number> {
@@ -74,6 +145,7 @@ export const NO_LEGACY: Legacy = {
   perks: noPerks(),
   fires: 0,
   notebook: [],
+  trials: [],
 };
 
 /**
@@ -84,11 +156,15 @@ export const NO_LEGACY: Legacy = {
 export interface GameState {
   /** Game days elapsed since the start of the run (fractional). */
   readonly days: number;
+  /** Days the calendar runs behind `days` (whole days added to summers by Long summer). */
+  readonly calendarShift: number;
   readonly resources: Resources;
   /** Adult plantations, old ones included. */
   readonly plants: PlantCounts;
   /** How many of the adults are old (trees only). */
   readonly old: PlantCounts;
+  /** One entry per adult tree that is not old yet: how long it has left. */
+  readonly ageing: readonly AgeingTree[];
   /** Plantations still growing. */
   readonly seedlings: readonly Seedling[];
   /** In the order they were made. */
@@ -106,6 +182,12 @@ export interface GameState {
   /** Days in a row with bark beetle conditions (negative: calm days in a row). */
   readonly beetleRiskDays: number;
   readonly outbreak: boolean;
+  readonly rituals: Rituals;
+  readonly exchanges: Exchanges;
+  /** Neighbouring lands colonised, in order. */
+  readonly biomes: readonly BiomeId[];
+  /** The trial this forest grows under, if any. */
+  readonly trial: TrialId | null;
   /** Recent events, oldest first, for the journal. */
   readonly events: readonly GameEvent[];
   /** Id of the last event ever logged. */
@@ -153,9 +235,11 @@ export const FIRST_MAST_YEAR = 3;
 export function createInitialState(seed: number): GameState {
   return {
     days: 0,
+    calendarShift: 0,
     resources: initialResources(),
     plants: noPlants(),
     old: noPlants(),
+    ageing: [],
     seedlings: [],
     discoveries: [],
     adaptations: [],
@@ -166,6 +250,10 @@ export function createInitialState(seed: number): GameState {
     mastYear: FIRST_MAST_YEAR,
     beetleRiskDays: 0,
     outbreak: false,
+    rituals: NO_RITUALS,
+    exchanges: NO_EXCHANGES,
+    biomes: [],
+    trial: null,
     events: [],
     eventCount: 0,
     legacy: NO_LEGACY,

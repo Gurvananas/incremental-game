@@ -6,6 +6,10 @@ import { PERK_IDS } from '../../data/prestige';
 import { PLANT_IDS } from '../../data/plants';
 import { RESOURCE_IDS } from '../../data/resources';
 import { SPECIES_IDS } from '../../data/species';
+import { RITUAL_IDS } from '../../data/spirit';
+import { NEIGHBOR_IDS } from '../../data/exchanges';
+import { BIOME_IDS } from '../../data/territory';
+import { TRIAL_IDS } from '../../data/trials';
 import { WEATHER_KINDS } from '../../data/weather';
 import { LOCALES, setLocale } from '../../i18n';
 import { anchor, buildWiki, rich, type Block, type Inline, type Items, type Wiki } from './content';
@@ -76,6 +80,10 @@ describe.each(LOCALES)('the wiki in %s', (locale) => {
       ...ADAPTATION_IDS.map((id) => anchor('adaptation', id)),
       ...WEATHER_KINDS.map((id) => anchor('weather', id)),
       ...PERK_IDS.map((id) => anchor('perk', id)),
+      ...RITUAL_IDS.map((id) => anchor('ritual', id)),
+      ...NEIGHBOR_IDS.map((id) => anchor('neighbor', id)),
+      ...BIOME_IDS.map((id) => anchor('biome', id)),
+      ...TRIAL_IDS.map((id) => anchor('trial', id)),
     ];
     for (const id of expected) {
       expect(all, id).toContain(id);
@@ -129,7 +137,7 @@ describe('the English wiki', () => {
 
   it('describes old age, in game years and real time', () => {
     expect(fact('plant-birch', 'Old age')).toBe(
-      'grows old after about 15 years (3 h 20 min) · falls about 5 years later · ' +
+      'grows old between 12 and 18 years (about 3 h 20 min) · falls about 5 years later · ' +
         'when old: +0.02 Dead wood/s · when old: 1 Cavity niche · leaves 15 Dead wood when it falls',
     );
   });

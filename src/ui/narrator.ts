@@ -1,7 +1,8 @@
 import { PLANT_IDS } from '../data/plants';
+import { RITUAL_IDS } from '../data/spirit';
 import { SPECIES_IDS } from '../data/species';
 import { DAYS_PER_SEASON } from '../data/time';
-import { getCalendar } from '../engine/calendar';
+import { getDate } from '../engine/calendar';
 import { getProduction } from '../engine/production';
 import type { GameState } from '../engine/state';
 import {
@@ -39,6 +40,12 @@ function tellEvent(event: GameState['events'][number]): string | undefined {
       return t('journal.seedlingsLost', { count: event.count });
     case 'fire':
       return t('journal.fire', { ash: event.ash, seeds: event.dormantSeeds });
+    case 'trialWon':
+      return t('journal.trialWon', { name: t(`trial.${event.trial}.name`) });
+    case 'migrants':
+      return t(`journal.migrants.${event.phase}`);
+    case 'villageCut':
+      return t('journal.villageCut', { name: plantName(event.plant), count: event.count });
     case 'planted':
       return t('journal.planted', {
         species: speciesName(event.species),
@@ -84,8 +91,8 @@ export function createNarrator(journal: Journal): Narrator {
       return;
     }
 
-    const season = getCalendar(state.days).season;
-    if (season !== getCalendar(before.days).season) {
+    const season = getDate(state).season;
+    if (season !== getDate(before).season) {
       journal.add(t(`journal.season.${season}`));
     }
 
@@ -109,6 +116,16 @@ export function createNarrator(journal: Journal): Narrator {
       }
       if (before.animals[id] < 1 && state.animals[id] >= 1) {
         journal.add(t(`journal.arrival.${id}`));
+      }
+    }
+
+    for (const id of state.biomes.slice(before.biomes.length)) {
+      journal.add(t('journal.biome', { name: t(`neighbor.${id}.name`) }));
+    }
+
+    for (const id of RITUAL_IDS) {
+      if (state.rituals.active[id] > before.rituals.active[id] + 1e-9) {
+        journal.add(t(`journal.ritual.${id}`));
       }
     }
 

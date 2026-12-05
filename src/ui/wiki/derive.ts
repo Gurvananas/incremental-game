@@ -5,6 +5,7 @@ import type { NicheId } from '../../data/niches';
 import { PLANTS, PLANT_IDS, type PlantDef, type PlantId } from '../../data/plants';
 import type { ResourceId } from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
+import { RITUALS, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import { SEASONS, type Season } from '../../data/time';
 import { WEATHER, WEATHER_KINDS, type WeatherKind } from '../../data/weather';
 
@@ -17,12 +18,14 @@ export type Ref =
   | { readonly kind: 'plant'; readonly id: PlantId }
   | { readonly kind: 'species'; readonly id: SpeciesId }
   | { readonly kind: 'discovery'; readonly id: DiscoveryId }
-  | { readonly kind: 'adaptation'; readonly id: AdaptationId };
+  | { readonly kind: 'adaptation'; readonly id: AdaptationId }
+  | { readonly kind: 'ritual'; readonly id: RitualId };
 
 const plant = (id: PlantId): Ref => ({ kind: 'plant', id });
 const species = (id: SpeciesId): Ref => ({ kind: 'species', id });
 const discovery = (id: DiscoveryId): Ref => ({ kind: 'discovery', id });
 const adaptation = (id: AdaptationId): Ref => ({ kind: 'adaptation', id });
+const ritual = (id: RitualId): Ref => ({ kind: 'ritual', id });
 
 function later(a: Era, b: Era): Era {
   return a > b ? a : b;
@@ -112,6 +115,7 @@ export function buyersOf(resource: ResourceId): Ref[] {
     ...PLANT_IDS.filter((id) => PLANTS[id].cost[resource] !== undefined).map(plant),
     ...DISCOVERY_IDS.filter((id) => DISCOVERIES[id].cost[resource] !== undefined).map(discovery),
     ...ADAPTATION_IDS.filter((id) => ADAPTATIONS[id].cost[resource] !== undefined).map(adaptation),
+    ...RITUAL_IDS.filter((id) => RITUALS[id].cost[resource] !== undefined).map(ritual),
   ];
 }
 
@@ -163,6 +167,7 @@ export function unlockedBy(id: DiscoveryId): Ref[] {
     ...PLANT_IDS.filter((p) => PLANTS[p].requires.discoveries?.includes(id)).map(plant),
     ...SPECIES_IDS.filter((s) => SPECIES[s].requires.includes(id)).map(species),
     ...ADAPTATION_IDS.filter((a) => ADAPTATIONS[a].requires.includes(id)).map(adaptation),
+    ...RITUAL_IDS.filter((r) => RITUALS[r].requires.includes(id)).map(ritual),
   ];
 }
 
@@ -187,6 +192,16 @@ export function adaptationsDiscovery(): DiscoveryId | undefined {
     ADAPTATION_IDS.some((a) => ADAPTATIONS[a].requires.includes(id)),
   );
 }
+
+/** The first discovery that makes a ritual of this tab available: it opens the tab. */
+function ritualsDiscovery(tab: 'spirit' | 'memory'): DiscoveryId | undefined {
+  return DISCOVERY_IDS.find((id) =>
+    RITUAL_IDS.some((r) => RITUALS[r].tab === tab && RITUALS[r].requires.includes(id)),
+  );
+}
+
+export const spiritDiscovery = (): DiscoveryId | undefined => ritualsDiscovery('spirit');
+export const memoryDiscovery = (): DiscoveryId | undefined => ritualsDiscovery('memory');
 
 export function plantsWithLight(light: PlantDef['light']): PlantId[] {
   return PLANT_IDS.filter((id) => PLANTS[id].light === light);
