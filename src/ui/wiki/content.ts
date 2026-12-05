@@ -40,6 +40,14 @@ import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../da
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
 import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
+import { TRIAL_DORMANT_SEEDS, TRIAL_GOAL_ERA, TRIAL_IDS } from '../../data/trials';
+import {
+  BIOMES,
+  BIOME_COST,
+  BIOME_COST_GROWTH,
+  BIOME_IDS,
+  TERRITORY_REQUIRES,
+} from '../../data/territory';
 import {
   CORRIDOR_COST,
   EXCHANGES_REQUIRE,
@@ -93,6 +101,8 @@ import { getLocale, t, type MessageKey } from '../../i18n';
 import {
   adaptationName,
   describeGift,
+  describeTrialConstraint,
+  describeTrialReward,
   describePerk,
   discoveryName,
   nicheName,
@@ -159,6 +169,7 @@ export const SECTION_IDS = [
   'exchanges',
   'spirit',
   'memory',
+  'territory',
   'seasons',
   'weather',
   'growth',
@@ -190,6 +201,8 @@ type AnchorKind =
   | 'adaptation'
   | 'ritual'
   | 'neighbor'
+  | 'biome'
+  | 'trial'
   | 'weather'
   | 'threat'
   | 'perk';
@@ -418,6 +431,13 @@ function startSection(): Block[] {
         },
         {
           cells: [
+            [[t('tab.territory')]],
+            [rich('wiki.req.discovery', { discovery: discoveryLink(TERRITORY_REQUIRES) })],
+            [[sectionLink('territory')]],
+          ],
+        },
+        {
+          cells: [
             [[t('tab.memory')]],
             withDiscovery(derive.memoryDiscovery()),
             [[sectionLink('memory')]],
@@ -486,6 +506,9 @@ function resourceEntry(id: ResourceId): Entry {
   const callCost: Amounts = CALL_COST;
   if (callCost[id] !== undefined) {
     paysFor.push([to(t('wiki.resource.calls'), 'fauna')]);
+  }
+  if (BIOME_COST[id] !== undefined) {
+    paysFor.push([sectionLink('territory')]);
   }
 
   const seasonal = SEASON_PRODUCTION_MULTIPLIER[id];
@@ -942,6 +965,42 @@ function exchangesSection(): Block[] {
   ];
 }
 
+function territorySection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.territory.p1', {
+        discovery: discoveryLink(TERRITORY_REQUIRES),
+        canopy: sectionLink('growth'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.territory.cost', {
+        cost: costItems(BIOME_COST).flatMap((item, i) => [...(i > 0 ? [', '] : []), ...item]),
+        factor: num(BIOME_COST_GROWTH),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: BIOME_IDS.map((id) => ({
+        id: anchor('biome', id),
+        title: t(`neighbor.${id}.name`),
+        facts: [
+          ...fact('wiki.fact.surface', [[`+${num(BIOMES[id].surface)}`]]),
+          ...fact('wiki.fact.niches', nicheItems(BIOMES[id].niches)),
+          ...fact(
+            'wiki.fact.species',
+            NICHE_IDS.filter((niche) => (BIOMES[id].niches[niche] ?? 0) > 0).flatMap((niche) =>
+              speciesIn(niche).map((species) => [speciesLink(species)]),
+            ),
+          ),
+        ],
+      })),
+    },
+  ];
+}
+
 function memorySection(): Block[] {
   return [
     {
@@ -1363,6 +1422,25 @@ function fireSection(): Block[] {
         ],
       })),
     },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.trials', {
+        perk: to(t('perk.controlledFires.name'), anchor('perk', 'controlledFires')),
+        era: eraLink(TRIAL_GOAL_ERA),
+        seeds: num(TRIAL_DORMANT_SEEDS),
+      }),
+    },
+    {
+      kind: 'entries',
+      entries: TRIAL_IDS.map((id) => ({
+        id: anchor('trial', id),
+        title: t(`trial.${id}.name`),
+        facts: [
+          ...fact('wiki.fact.constraint', [[describeTrialConstraint(id)]]),
+          ...fact('wiki.fact.reward', [[describeTrialReward(id)]]),
+        ],
+      })),
+    },
   ];
 }
 
@@ -1378,6 +1456,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   exchanges: exchangesSection,
   spirit: spiritSection,
   memory: memorySection,
+  territory: territorySection,
   seasons: seasonsSection,
   weather: weatherSection,
   growth: growthSection,

@@ -5,6 +5,8 @@ import { PERK_IDS, type PerkId } from '../data/prestige';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
 import { NEIGHBOR_IDS, TRUST_START, type NeighborId } from '../data/exchanges';
 import { RITUAL_IDS, type RitualId } from '../data/spirit';
+import type { BiomeId } from '../data/territory';
+import type { TrialId } from '../data/trials';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
 
@@ -42,6 +44,7 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
   | { readonly kind: 'seedlingsLost'; readonly count: number }
   | { readonly kind: 'fire'; readonly ash: number; readonly dormantSeeds: number }
   | { readonly kind: 'migrants'; readonly phase: 'arrive' | 'leave' }
+  | { readonly kind: 'trialWon'; readonly trial: TrialId }
   | { readonly kind: 'villageCut'; readonly plant: PlantId; readonly count: number }
   | {
       readonly kind: 'planted';
@@ -117,6 +120,8 @@ export interface Legacy {
   readonly fires: number;
   /** Every plant and species ever seen, across runs (the naturalist's notebook). */
   readonly notebook: readonly string[];
+  /** Trials won, for their permanent rewards. */
+  readonly trials: readonly TrialId[];
 }
 
 export function noPerks(): Record<PerkId, number> {
@@ -133,6 +138,7 @@ export const NO_LEGACY: Legacy = {
   perks: noPerks(),
   fires: 0,
   notebook: [],
+  trials: [],
 };
 
 /**
@@ -169,6 +175,10 @@ export interface GameState {
   readonly outbreak: boolean;
   readonly rituals: Rituals;
   readonly exchanges: Exchanges;
+  /** Neighbouring lands colonised, in order. */
+  readonly biomes: readonly BiomeId[];
+  /** The trial this forest grows under, if any. */
+  readonly trial: TrialId | null;
   /** Recent events, oldest first, for the journal. */
   readonly events: readonly GameEvent[];
   /** Id of the last event ever logged. */
@@ -232,6 +242,8 @@ export function createInitialState(seed: number): GameState {
     outbreak: false,
     rituals: NO_RITUALS,
     exchanges: NO_EXCHANGES,
+    biomes: [],
+    trial: null,
     events: [],
     eventCount: 0,
     legacy: NO_LEGACY,

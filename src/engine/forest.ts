@@ -1,4 +1,5 @@
 import { LAND_SURFACE, MAX_CANOPY } from '../data/forest';
+import { BIOMES } from '../data/territory';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import type { GameState } from './state';
 
@@ -12,7 +13,7 @@ export function getCanopy(state: GameState): number {
   for (const plant of PLANT_IDS) {
     crowns += state.plants[plant] * PLANTS[plant].crown;
   }
-  return Math.min(MAX_CANOPY, crowns / LAND_SURFACE);
+  return Math.min(MAX_CANOPY, crowns / getSurface(state));
 }
 
 /** Seedlings past half their growth time, per plant: they already produce a little. */
@@ -31,4 +32,9 @@ export function youngCounts(state: GameState): Record<PlantId, number> {
 
 export function adultTrees(state: GameState): number {
   return PLANT_IDS.reduce((sum, plant) => sum + (isTree(plant) ? state.plants[plant] : 0), 0);
+}
+
+/** The land crowns are measured against: the forest's own, plus colonised biomes. */
+export function getSurface(state: GameState): number {
+  return LAND_SURFACE + state.biomes.reduce((sum, id) => sum + BIOMES[id].surface, 0);
 }

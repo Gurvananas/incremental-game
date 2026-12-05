@@ -40,6 +40,8 @@ function tellEvent(event: GameState['events'][number]): string | undefined {
       return t('journal.seedlingsLost', { count: event.count });
     case 'fire':
       return t('journal.fire', { ash: event.ash, seeds: event.dormantSeeds });
+    case 'trialWon':
+      return t('journal.trialWon', { name: t(`trial.${event.trial}.name`) });
     case 'migrants':
       return t(`journal.migrants.${event.phase}`);
     case 'villageCut':
@@ -115,6 +117,10 @@ export function createNarrator(journal: Journal): Narrator {
       if (before.animals[id] < 1 && state.animals[id] >= 1) {
         journal.add(t(`journal.arrival.${id}`));
       }
+    }
+
+    for (const id of state.biomes.slice(before.biomes.length)) {
+      journal.add(t('journal.biome', { name: t(`neighbor.${id}.name`) }));
     }
 
     for (const id of RITUAL_IDS) {

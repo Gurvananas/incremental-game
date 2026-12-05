@@ -352,6 +352,16 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'species.firefly.name': 'Luciole',
   'species.firefly.desc': "Brille au-dessus de la litière humide, les nuits d'été.",
   'niche.wetLitter': 'Litière humide',
+  'species.beaver.name': 'Castor',
+  'species.beaver.desc': 'Ronge le bois mort pour bâtir des barrages qui retiennent la rivière.',
+  'species.heron.name': 'Héron cendré',
+  'species.heron.desc': 'Immobile dans les roseaux, puis il frappe.',
+  'species.chamois.name': 'Chamois',
+  'species.chamois.desc':
+    'Broute les pentes ; ses crottes nourrissent le sol maigre de la montagne.',
+  'niche.riverbank': 'Berge',
+  'niche.reedbed': 'Roselière',
+  'niche.scree': 'Éboulis',
   'niche.clearing': 'Clairière',
   'niche.territory': 'Territoire',
 
@@ -366,6 +376,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'discovery.memory.name': 'Mémoire des cernes',
   'discovery.memory.desc':
     'Le bois garde un cerne pour chaque année : la forêt commence à se souvenir.',
+  'discovery.swarming.name': 'Essaimage',
+  'discovery.swarming.desc': 'De jeunes colonies quittent la forêt pour les terres alentour.',
   'discovery.pyrophytia.name': 'Pyrophytie',
   'discovery.pyrophytia.desc':
     "Des cônes qui ne s'ouvrent que dans le feu : la forêt est prête à brûler et à revenir.",
@@ -386,6 +398,12 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'tab.spirit': 'Esprit',
   'tab.exchanges': 'Échanges',
+  'tab.territory': 'Territoire',
+  'territory.intro':
+    'La forêt peut s’étendre sur les terres voisines. Chacune ajoute du terrain sous le ciel et une espèce qui lui est propre.',
+  'territory.colonize': 'Coloniser : {name}',
+  'territory.done': 'Colonisé',
+  'biome.effect': '+{surface} de surface · {niches}',
   'exchanges.intro':
     'Deux fois par an, les migrateurs relient la forêt à ses voisins. Chaque échange construit la confiance ; à partir de {from}, un voisin donne {percent} % de plus.',
   'exchanges.here': 'Les migrateurs sont là : encore {days} jours pour échanger.',
@@ -477,6 +495,35 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.pyrophyticPines.desc': "Après l'Incendie, {percent} % des pins repoussent en semis.",
   'perk.ancestralSong.name': 'Chant ancestral',
   'perk.ancestralSong.desc': '+{percent} % de Chants.',
+  'perk.earlySpirit.name': 'Esprit précoce',
+  'perk.earlySpirit.desc':
+    '{discovery} est acquise d’office en Ère {numeral} : lucioles et onglet Esprit, en avance.',
+  'perk.controlledFires.name': 'Feux contrôlés',
+  'perk.controlledFires.desc': 'Ouvre les Épreuves : des forêts qui poussent sous une contrainte.',
+  'trials.title': 'Épreuves',
+  'trials.intro':
+    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
+  'trials.reward': 'récompense : {reward}',
+  'trials.confirm':
+    'Toute la forêt va brûler, et la suivante poussera sous l’Épreuve « {name} ». La laisser brûler ?',
+  'trials.current': 'Épreuve en cours : {name}. Atteins l’Ère {numeral} pour la réussir.',
+  'trials.currentWon': 'Épreuve réussie : {name}. La contrainte dure jusqu’au prochain Incendie.',
+  'trials.won': 'réussie',
+  'trials.running': 'en cours',
+  'trial.rain': 'pluie ×{factor}',
+  'trial.humus': 'Humus ×{factor}',
+  'trial.banned': 'sans : {names}',
+  'trial.singleTree': 'une seule essence d’arbre',
+  'trial.reward.plant': '+{percent} % de {resource} pour : {name}',
+  'trial.reward.species': '+{percent} % pour : {name}',
+  'trial.reward.beetles': 'scolytes {percent} % moins nuisibles',
+  'trial.reward.overgrazing': 'surpâturage {percent} % moins fort',
+  'trial.eternalDrought.name': 'Sécheresse éternelle',
+  'trial.silentSpring.name': 'Printemps silencieux',
+  'trial.poorSoil.name': 'Sol pauvre',
+  'trial.monoculture.name': 'Monoculture',
+  'trial.noPredators.name': 'Sans prédateurs',
+  'journal.trialWon': 'La forêt a traversé l’Épreuve « {name} ». Elle s’en souviendra.',
 
   'journal.first.oak': 'Un chêne prend racine. Il a des siècles devant lui.',
   'journal.first.beech': 'Un hêtre étend son ombre dense.',
@@ -490,6 +537,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.arrival.wolf':
     'Un loup hurle. Les chevreuils se déplacent, et les clairières reverdissent.',
   'journal.arrival.firefly': "Des lucioles s'allument au-dessus de la mare.",
+  'journal.arrival.beaver': 'Un castor traîne une branche jusqu’à la rivière. Un barrage commence.',
+  'journal.arrival.heron': 'Un héron cendré se pose dans les roseaux sans un bruit.',
+  'journal.arrival.chamois': 'Des chamois bondissent sur les éboulis au-dessus de la forêt.',
+  'journal.biome': 'La forêt s’étend sur : {name}. Une terre nouvelle, des vies nouvelles.',
   'journal.era.6':
     "La forêt garde chaque année dans ses cernes : l'Ère VI, la forêt ancienne, commence.",
   'journal.fire':
@@ -517,6 +568,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.adaptations': 'Adaptations',
   'wiki.section.spirit': 'Esprit',
   'wiki.section.exchanges': 'Échanges',
+  'wiki.section.territory': 'Territoire',
   'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
@@ -557,6 +609,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fact.unlocks': 'Débloque',
   'wiki.fact.effects': 'Effets',
   'wiki.fact.wants': 'Demande',
+  'wiki.fact.constraint': 'Contrainte',
+  'wiki.fact.reward': 'Récompense',
+  'wiki.fact.surface': 'Surface',
+  'wiki.fact.species': 'Espèces',
   'wiki.fact.leadsTo': 'Mène à',
   'wiki.fact.niche': 'Vit dans',
   'wiki.fact.arrives': 'Arrive avec',
@@ -703,6 +759,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Un corridor écologique ({cost}) garde un voisin ouvert toute l’année.',
   'wiki.exchanges.village':
     'Le village oublie : sa confiance baisse de {loss} chaque année. Sous {below}, il coupe {cuts} arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).',
+  'wiki.territory.p1':
+    'L’onglet Territoire s’ouvre avec {discovery}. Chaque terre colonisée ajoute de la surface : les mêmes couronnes en couvrent moins, et la canopée se rouvre (voir {canopy}). Chacune loge aussi une espèce qui lui est propre.',
+  'wiki.territory.cost':
+    'La première terre coûte {cost} ; chaque terre colonisée rend la suivante ×{factor} plus chère.',
   'wiki.memory.p1':
     'L’onglet Mémoire s’ouvre avec {discovery}. Ses rituels se paient en {rings}, les mêmes que demande la Pyrophytie : chaque cerne dépensé ici retarde le Feu.',
   'wiki.memory.amber':
@@ -740,7 +800,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.growth.water':
     'La pluie apporte {amount} {water}/s, multipliée par la saison et la météo. Les plantes qui boivent, semis compris, se partagent ce qu’il y a : quand le stock est vide, elles ne produisent qu’en proportion de ce qui arrive. En été, gare à la {drought}.',
   'wiki.growth.canopy':
-    'Les couronnes des arbres couvrent le sol. La canopée est la part du terrain sous les couronnes, pour un terrain de {surface}, et elle ne dépasse jamais {max} %.',
+    'Les couronnes des arbres couvrent le sol. La canopée est la part du terrain sous les couronnes, pour un terrain de {surface} (plus avec le Territoire), et elle ne dépasse jamais {max} %.',
   'wiki.growth.formula': 'canopée = min({max} %, Σ couronnes ÷ {surface})',
   'wiki.growth.sun': 'Plantes de soleil',
   'wiki.growth.shade': 'Plantes d’ombre',
@@ -811,6 +871,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fire.ashFormula': 'Cendre = plancher((biomasse − {threshold}) / {per})',
   'wiki.fire.seeds':
     "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
+  'wiki.fire.trials':
+    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
   'wiki.fire.kept':
     "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
   'wiki.fire.bank':

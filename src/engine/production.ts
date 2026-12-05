@@ -28,6 +28,7 @@ import { siltStorage } from './exchanges';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
 import { hasDiscovery, isBalanceActive } from './unlocks';
+import { currentTrial, plantRewardFactor, rewardFactor, speciesRewardFactor } from './trials';
 
 export type PerResource = Record<ResourceId, number>;
 export type PerSpecies<T> = Record<SpeciesId, T>;
@@ -242,7 +243,8 @@ export function getProduction(state: GameState): Production {
       ? OVERGRAZING_MAX_SLOWDOWN *
         Math.min(1, (grazed - OVERGRAZING_THRESHOLD) / (1 - OVERGRAZING_THRESHOLD))
       : 0;
-  const grazing = 1 - slowdown * (1 - Math.min(1, shield));
+  const grazing = 1 - slowdown * rewardFactor(state, 'overgrazing') * (1 - Math.min(1, shield));
+  const trial = currentTrial(state);
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
   const mast = year === state.mastYear;
   const frostProof = adopted.some((a) => a.frostProof);
@@ -251,7 +253,8 @@ export function getProduction(state: GameState): Production {
     (season === 'summer' ? adopted.reduce((product, a) => product * a.summerDrinking, 1) : 1);
 
   // Rain, then what plants drink against what comes in.
-  const rain = BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER[season] * weather.rain;
+  const rain =
+    BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER[season] * weather.rain * (trial?.rain ?? 1);
   lines.water.push({ source: 'rain', count: 0, amount: rain });
   let waterIncome = rain;
   let waterDemand = 0;
@@ -291,6 +294,7 @@ export function getProduction(state: GameState): Production {
         if (id === 'sap') {
           amount *= sapBonus * pests;
         }
+        amount *= plantRewardFactor(state, plant, id);
         amount =
           (amount + old * fromOld) * balanceMultiplier * (isTree(plant) ? treeMultiplier : 1);
         lines[id].push({ source: plant, count: adults, amount });
@@ -389,7 +393,7 @@ export function getProduction(state: GameState): Production {
     for (const resource of RESOURCE_IDS) {
       const base = def.produces[resource];
       if (base !== undefined && inSeason) {
-        const amount = n * base * fed[id] * balanceMultiplier;
+        const amount = n * base * fed[id] * balanceMultiplier * speciesRewardFactor(state, id);
         lines[resource].push({ source: id, count: n, amount });
       }
     }
@@ -411,7 +415,7 @@ export function getProduction(state: GameState): Production {
     );
   };
   scale('seeds', seedBonus, true);
-  scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty), false);
+  scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty) * (trial?.humus ?? 1), false);
   const ash = 1 + ASH_PRODUCTION_BONUS * state.legacy.ash;
   for (const id of RESOURCE_IDS) {
     let factor = ash;

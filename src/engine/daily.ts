@@ -1,10 +1,5 @@
 import { ADAPTATIONS } from '../data/adaptations';
-import {
-  CLEARING_CLOSING_PER_DAY,
-  CLEARING_MIN_CLOSING,
-  EVENT_LOG_SIZE,
-  LAND_SURFACE,
-} from '../data/forest';
+import { CLEARING_CLOSING_PER_DAY, CLEARING_MIN_CLOSING, EVENT_LOG_SIZE } from '../data/forest';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -32,9 +27,11 @@ import {
   type WeatherKind,
 } from '../data/weather';
 import { getCalendar } from './calendar';
+import { getSurface } from './forest';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { passRitualDay, ritualAgeing } from './spirit';
+import { rewardFactor } from './trials';
 import { areExchangesUnlocked } from './exchanges';
 import {
   MIGRATION_DAYS,
@@ -270,7 +267,10 @@ export function runDay(state: GameState, day: number): GameState {
       SPECIES_IDS.reduce((sum, id) => sum + state.animals[id] * SPECIES[id].beetleShield, 0) +
         adopted.reduce((sum, a) => sum + a.beetleShield, 0),
     );
-    const dead = dice.trials(plants.pine, BEETLE_DEATH_PER_DAY * (1 - protection));
+    const dead = dice.trials(
+      plants.pine,
+      BEETLE_DEATH_PER_DAY * (1 - protection) * rewardFactor(state, 'beetles'),
+    );
     const deadOld = Math.min(old.pine, Math.round((dead * old.pine) / Math.max(1, plants.pine)));
     fell('pine', dead, deadOld, 'beetles');
   }
@@ -312,7 +312,7 @@ export function runDay(state: GameState, day: number): GameState {
   // where the ground is still open: under a closed canopy, forgotten seeds rot.
   // (Without this limit, free oaks housed more jays that planted more oaks, forever.)
   const crowns = PLANT_IDS.reduce((sum, p) => sum + plants[p] * PLANTS[p].crown, 0);
-  const openGround = Math.max(0, 1 - crowns / LAND_SURFACE);
+  const openGround = Math.max(0, 1 - crowns / getSurface(state));
   const planting = openGround * adopted.reduce((product, a) => product * a.planting, 1);
   for (const species of SPECIES_IDS) {
     const n = state.animals[species];

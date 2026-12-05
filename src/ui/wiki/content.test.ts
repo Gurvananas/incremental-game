@@ -8,6 +8,8 @@ import { RESOURCE_IDS } from '../../data/resources';
 import { SPECIES_IDS } from '../../data/species';
 import { RITUAL_IDS } from '../../data/spirit';
 import { NEIGHBOR_IDS } from '../../data/exchanges';
+import { BIOME_IDS } from '../../data/territory';
+import { TRIAL_IDS } from '../../data/trials';
 import { WEATHER_KINDS } from '../../data/weather';
 import { LOCALES, setLocale } from '../../i18n';
 import { anchor, buildWiki, rich, type Block, type Inline, type Items, type Wiki } from './content';
@@ -80,6 +82,8 @@ describe.each(LOCALES)('the wiki in %s', (locale) => {
       ...PERK_IDS.map((id) => anchor('perk', id)),
       ...RITUAL_IDS.map((id) => anchor('ritual', id)),
       ...NEIGHBOR_IDS.map((id) => anchor('neighbor', id)),
+      ...BIOME_IDS.map((id) => anchor('biome', id)),
+      ...TRIAL_IDS.map((id) => anchor('trial', id)),
     ];
     for (const id of expected) {
       expect(all, id).toContain(id);

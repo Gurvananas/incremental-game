@@ -27,9 +27,18 @@ import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
 import { createExchangesTab, isExchangesOpen } from './exchangesTab';
+import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
 type TabId =
-  'forest' | 'mycelium' | 'fauna' | 'adaptations' | 'exchanges' | 'spirit' | 'memory' | 'fire';
+  | 'forest'
+  | 'mycelium'
+  | 'fauna'
+  | 'adaptations'
+  | 'exchanges'
+  | 'spirit'
+  | 'memory'
+  | 'territory'
+  | 'fire';
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -64,6 +73,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const exchanges = createExchangesTab(act);
   const spirit = createRitualsTab(act, 'spirit');
   const memory = createRitualsTab(act, 'memory');
+  const territory = createTerritoryTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
   // The wiki opens beside the game, which keeps growing meanwhile.
@@ -83,6 +93,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     exchanges: false,
     spirit: false,
     memory: false,
+    territory: false,
     fire: false,
   };
   const applyTabs = (): void => {
@@ -101,6 +112,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       { id: 'exchanges', label: t('tab.exchanges'), panel: exchanges.element },
       { id: 'spirit', label: t('tab.spirit'), panel: spirit.element },
       { id: 'memory', label: t('tab.memory'), panel: memory.element },
+      { id: 'territory', label: t('tab.territory'), panel: territory.element },
       { id: 'fire', label: t('tab.fire'), panel: fire.element },
     ] as const
   ).map((tab) => {
@@ -186,6 +198,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     open.exchanges = isExchangesOpen(state);
     open.spirit = isRitualsTabOpen(state, 'spirit');
     open.memory = isRitualsTabOpen(state, 'memory');
+    open.territory = isTerritoryOpen(state);
     open.fire = canBurn(state) || state.legacy.fires > 0 || state.legacy.dormantSeeds > 0;
     setLegacyHidden(state.legacy.ash === 0);
     setLegacy(
@@ -208,6 +221,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     exchanges.render(state);
     spirit.render(state);
     memory.render(state);
+    territory.render(state);
     fire.render(state);
     narrate.observe(state);
   };

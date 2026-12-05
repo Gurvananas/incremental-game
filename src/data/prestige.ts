@@ -1,3 +1,6 @@
+import type { DiscoveryId } from './discoveries';
+import type { Era } from './eras';
+
 /** The Fire, the prestige (docs/design.md, "Prestige : l'Incendie"). */
 
 /** A Fire is possible from this era on (it only pays off later). */
@@ -21,6 +24,8 @@ export const PERK_IDS = [
   'lichenMemory',
   'pyrophyticPines',
   'ancestralSong',
+  'earlySpirit',
+  'controlledFires',
 ] as const;
 export type PerkId = (typeof PERK_IDS)[number];
 
@@ -40,6 +45,8 @@ export const PERKS: Readonly<Record<PerkId, PerkDef>> = {
   lichenMemory: { cost: 5, maxLevel: 1 },
   pyrophyticPines: { cost: 5, maxLevel: 1 },
   ancestralSong: { cost: 5, maxLevel: 1 },
+  earlySpirit: { cost: 10, maxLevel: 1 },
+  controlledFires: { cost: 10, maxLevel: 1 },
 };
 
 /** Fertile soil: the next runs start with this. */
@@ -57,3 +64,6 @@ export const LICHEN_MEMORY_DISCOVERIES = 3;
 export const PYROPHYTIC_PINES_SHARE = 0.2;
 /** Ancestral song: more Songs. */
 export const ANCESTRAL_SONG_BONUS = 0.25;
+/** Early spirit: this discovery (fireflies, the Spirit tab) comes free on reaching this era. */
+export const EARLY_SPIRIT_DISCOVERY: DiscoveryId = 'bioluminescence';
+export const EARLY_SPIRIT_ERA: Era = 3;

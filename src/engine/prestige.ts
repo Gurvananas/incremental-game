@@ -19,7 +19,9 @@ import { SPECIES_IDS } from '../data/species';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { createInitialState, type GameState, type Legacy, type Seedling } from './state';
+import { afterProgress } from './trials';
 import { getEra } from './unlocks';
+import type { TrialId } from '../data/trials';
 
 /** Biomass: the weight of every living plantation (an herb 0.1, a birch 10, an oak 50...). */
 export function getBiomass(state: GameState): number {
@@ -98,6 +100,8 @@ function applyHeadStart(state: GameState, id: PerkId): GameState {
       }
       return withinCaps({ ...state, resources, discoveries: [...state.discoveries, ...known] });
     }
+    case 'earlySpirit':
+      return afterProgress(state);
     default:
       return state;
   }
@@ -131,9 +135,19 @@ export function startRun(
   return withinCaps(state);
 }
 
-/** Lets the forest burn: keeps the legacy and starts again from bare ground. */
-export function burn(state: GameState): GameState {
-  if (!canBurn(state)) {
+/** Trials open with controlled fires; each one is won once. */
+export function canStartTrial(state: GameState, trial: TrialId): boolean {
+  return (
+    canBurn(state) && state.legacy.perks.controlledFires > 0 && !state.legacy.trials.includes(trial)
+  );
+}
+
+/**
+ * Lets the forest burn: keeps the legacy and starts again from bare ground,
+ * under a trial's constraint when one is given.
+ */
+export function burn(state: GameState, trial: TrialId | null = null): GameState {
+  if (!canBurn(state) || (trial !== null && !canStartTrial(state, trial))) {
     return state;
   }
   const gains = getFireGains(state);
@@ -153,6 +167,7 @@ export function burn(state: GameState): GameState {
   const next = startRun(seed, legacy, leftovers);
   return {
     ...next,
+    trial,
     eventCount: state.eventCount + 1,
     events: [
       {

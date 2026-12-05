@@ -7,6 +7,8 @@ import { WEATHER_KINDS, type WeatherKind } from '../data/weather';
 import { PERK_IDS, PERKS } from '../data/prestige';
 import { RITUAL_IDS } from '../data/spirit';
 import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
+import { BIOME_IDS, type BiomeId } from '../data/territory';
+import { TRIAL_IDS, type TrialId } from '../data/trials';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
@@ -130,6 +132,10 @@ function isWeatherKind(value: unknown): value is WeatherKind {
   return (WEATHER_KINDS as readonly unknown[]).includes(value);
 }
 
+function isTrialId(value: unknown): value is TrialId {
+  return (TRIAL_IDS as readonly unknown[]).includes(value);
+}
+
 function hydrateLegacy(raw: unknown): Legacy {
   if (!isRecord(raw)) {
     return NO_LEGACY;
@@ -152,6 +158,7 @@ function hydrateLegacy(raw: unknown): Legacy {
     notebook: Array.isArray(raw.notebook)
       ? [...new Set(raw.notebook.filter((id): id is string => typeof id === 'string'))]
       : [],
+    trials: Array.isArray(raw.trials) ? [...new Set(raw.trials.filter(isTrialId))] : [],
   };
 }
 
@@ -308,6 +315,16 @@ function hydrate(raw: unknown): GameState {
     outbreak: raw.outbreak === true,
     rituals: hydrateRituals(raw.rituals),
     exchanges: hydrateExchanges(raw.exchanges),
+    trial: isTrialId(raw.trial) ? raw.trial : null,
+    biomes: Array.isArray(raw.biomes)
+      ? [
+          ...new Set(
+            raw.biomes.filter((id): id is BiomeId =>
+              (BIOME_IDS as readonly unknown[]).includes(id),
+            ),
+          ),
+        ]
+      : [],
     // Past events were already told; the journal starts afresh after a load.
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,

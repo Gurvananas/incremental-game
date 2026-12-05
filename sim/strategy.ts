@@ -12,6 +12,8 @@ import { castRitual } from '../src/engine/rituals';
 import { getRitualCost } from '../src/engine/spirit';
 import { NEIGHBORS, SILT_MAX, type NeighborId } from '../src/data/exchanges';
 import { canReach, exchange } from '../src/engine/exchanges';
+import { BIOME_IDS } from '../src/data/territory';
+import { colonize, getBiomeCost, isTerritoryUnlocked } from '../src/engine/territory';
 import {
   adapt,
   assignNiches,
@@ -228,9 +230,14 @@ function wantsExchange(state: GameState, id: NeighborId): boolean {
     // Insects over half the storage are pests.
     case 'marsh':
       return share('insects') >= 0.5 && state.exchanges.silt < SILT_MAX;
-    // Minerals have no use yet.
+    // Minerals for the next land, once the Territory is open.
     case 'mountain':
-      return false;
+      return (
+        isTerritoryUnlocked(state) &&
+        state.biomes.length < BIOME_IDS.length &&
+        state.resources.minerals < (getBiomeCost(state).minerals ?? 0) &&
+        share('seeds') >= 0.5
+      );
     // Trust is banked in autumn, when berries abound: spring has none to give.
     case 'village':
       return share('berries') >= 0.99 || state.exchanges.trust.village < 60;
@@ -252,6 +259,16 @@ function trade(state: GameState): { state: GameState; bought: boolean } {
   return { state: next, bought: next !== state };
 }
 
+/** Colonises the next land as soon as it can pay for it. */
+function expand(state: GameState): { state: GameState; bought: boolean } {
+  const id = BIOME_IDS.find((biome) => !state.biomes.includes(biome));
+  if (id === undefined) {
+    return { state, bought: false };
+  }
+  const next = colonize(state, id);
+  return { state: next, bought: next !== state };
+}
+
 /** The order in which the simulated player spends dormant seeds. */
 const PERK_ORDER: readonly PerkId[] = [
   'lichenMemory',
@@ -261,6 +278,8 @@ const PERK_ORDER: readonly PerkId[] = [
   'soilBank',
   'ancestralSong',
   'pyrophyticPines',
+  'controlledFires',
+  'earlySpirit',
 ];
 
 /** Spends dormant seeds on the seed bank, in a sensible order. */
@@ -317,6 +336,9 @@ export function botTurn(
   const traded = trade(next);
   next = traded.state;
   bought ||= traded.bought;
+  const expanded = expand(next);
+  next = expanded.state;
+  bought ||= expanded.bought;
   const cast = castRituals(next);
   next = cast.state;
   bought ||= cast.bought;

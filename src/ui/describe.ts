@@ -13,6 +13,8 @@ import {
   SOIL_BANK_SHARE,
   WINGED_SEEDS_GROWTH,
   ANCESTRAL_SONG_BONUS,
+  EARLY_SPIRIT_DISCOVERY,
+  EARLY_SPIRIT_ERA,
   type PerkId,
 } from '../data/prestige';
 import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
@@ -24,6 +26,7 @@ import {
   type NeighborId,
 } from '../data/exchanges';
 import { DAYS_PER_YEAR } from '../data/time';
+import { TRIALS, type TrialId } from '../data/trials';
 import type { RateSource } from '../engine/production';
 import { getLocale, t } from '../i18n';
 import { formatNumber, formatPercent, roman } from './format';
@@ -335,6 +338,54 @@ export function describePerk(id: PerkId): string {
       return t('perk.pyrophyticPines.desc', { percent: percent(PYROPHYTIC_PINES_SHARE) });
     case 'ancestralSong':
       return t('perk.ancestralSong.desc', { percent: percent(ANCESTRAL_SONG_BONUS) });
+    case 'earlySpirit':
+      return t('perk.earlySpirit.desc', {
+        discovery: discoveryName(EARLY_SPIRIT_DISCOVERY),
+        numeral: roman(EARLY_SPIRIT_ERA),
+      });
+    case 'controlledFires':
+      return t('perk.controlledFires.desc');
+  }
+}
+
+/** A trial's constraint, numbers and names from the data. */
+export function describeTrialConstraint(id: TrialId): string {
+  const def = TRIALS[id];
+  const parts: string[] = [];
+  if (def.rain !== 1) {
+    parts.push(t('trial.rain', { factor: amount(def.rain) }));
+  }
+  if (def.humus !== 1) {
+    parts.push(t('trial.humus', { factor: amount(def.humus) }));
+  }
+  if (def.banned.length > 0) {
+    parts.push(t('trial.banned', { names: def.banned.map(speciesName).join(', ') }));
+  }
+  if (def.singleTree) {
+    parts.push(t('trial.singleTree'));
+  }
+  return parts.join(' · ');
+}
+
+/** A trial's permanent reward. */
+export function describeTrialReward(id: TrialId): string {
+  const reward = TRIALS[id].reward;
+  switch (reward.kind) {
+    case 'plant':
+      return t('trial.reward.plant', {
+        name: plantName(reward.plant),
+        resource: resourceName(reward.resource),
+        percent: percent(reward.factor - 1),
+      });
+    case 'species':
+      return t('trial.reward.species', {
+        name: speciesName(reward.species),
+        percent: percent(reward.factor - 1),
+      });
+    case 'beetles':
+      return t('trial.reward.beetles', { percent: percent(1 - reward.factor) });
+    case 'overgrazing':
+      return t('trial.reward.overgrazing', { percent: percent(1 - reward.factor) });
   }
 }
 

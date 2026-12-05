@@ -152,9 +152,11 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Ambre** : après la Mémoire des cernes, 0,5 % de la Résine stockée devient de l'Ambre chaque jour (stockage de base 1 000, comme les Cernes).
 - **Clairière sacrée** (Ère VI, première structure ancienne) : 200 Lueur et 200 Ambre, ×1,25 par exemplaire ; +500 stockage de Lueur, 1 niche Clairière. Le design disait 500 Lueur, impossible à payer avec un stockage de 200. Elle ouvre la **Veille des anciens** (rituel de l'Esprit, 400 Lueur) : les chênes vieillissent deux fois plus vite pendant un an.
 - **Mémoire** (onglet ouvert par la Mémoire des cernes), rituels payés en Cernes, ×1,25 à chaque usage sans retour à la base avant le Feu. **Saison rêvée** : 25 Cernes, 100 jours passent d'un coup (comme hors ligne). **Long été** : 15 Cernes, le prochain été dure 20 jours de plus (quand l'automne devrait commencer, le calendrier recule de 20 jours).
-- **Pyrophytie** : 150 000 Spores et **800 Cernes** (au lieu de 500). La Clairière sacrée lève le plafond de Lueur qui bloquait les vénérables vers 7 ; avec 13 à 15 vénérables, les Cernes arrivent bien plus vite.
+- **Pyrophytie** : 150 000 Spores et **1 000 Cernes** (au lieu de 500), soit tout le stockage de Cernes. La Clairière sacrée lève le plafond de Lueur qui bloquait les vénérables vers 7 ; avec 13 à 20 vénérables, les Cernes arrivent bien plus vite.
 - **Échanges** (onglet ouvert par la Migration). Les migrateurs passent les 10 premiers jours du printemps et de l'automne ; tant qu'ils sont là, on paie chaque voisin autant de fois qu'on veut. **Rivière** : 50 Bois mort → Azote, les semis d'arbres poussent 25 % plus vite pendant 30 jours (cumulable). **Marais** : 100 Insectes → 1 Limon, +10 % de stockage d'Eau et d'Humus chacun, 5 au plus. **Montagne** : 500 Graines → 50 Minéraux (nouvelle ressource, stockage 1 000). **Village** : 100 Baies → 1 nichoir, une niche Cavité. Confiance : 30 au départ sur 100, +5 par échange ; à partir de 50, le voisin donne 25 % de plus. **Corridor écologique** : 2 000 Graines et 500 Humus, un voisin reste ouvert toute l'année. Le village perd 5 de confiance chaque année ; sous 20, il coupe un arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).
-- **À venir dans la v0.5** : Territoire et Épreuves selon le plan du 4 décembre 2026 (voir `docs/decisions.md`).
+- **Territoire** (onglet ouvert par l'Essaimage, 80 000 Spores, après Migration et Mémoire des cernes). Trois terres à coloniser : Rivière, Marais, Montagne. La première coûte 500 Minéraux et 10 000 Graines, chaque terre colonisée rend la suivante ×1,25 plus chère. Chacune ajoute 25 de surface (la canopée se rouvre) et 3 niches pour son espèce. Une espèce par terre en v0.5 (le design en prévoit 3 ou 4, pour la v1.0) : **Castor** (Berge ; mange 0,5 Bois mort par jour ; +0,05 Eau/s, +50 stockage d'Eau), **Héron cendré** (Roselière ; 0,5 Insecte par jour ; un peu de Chants), **Chamois** (Éboulis ; 0,3 Sève par jour ; un peu d'Humus). Ils comptent dans l'Équilibre et dans les Graines dormantes.
+- **Épreuves** (avantage **Feux contrôlés**, 10 Graines dormantes). Une Épreuve se lance à la place d'un Incendie ordinaire (les gains du Feu sont les mêmes) ; la forêt suivante pousse sous sa contrainte jusqu'au Feu suivant. Elle est réussie en atteignant l'Ère V : récompense permanente et 3 Graines dormantes, une seule fois par Épreuve. Contraintes et récompenses du tableau des Épreuves ; Monoculture : une fois une essence plantée (bouleau, pin, chêne, hêtre), les autres ne peuvent plus l'être.
+- **Esprit précoce** (10 Graines dormantes) : la Bioluminescence est acquise d'office en atteignant l'Ère III (lucioles et onglet Esprit en avance).
 
 **Règles précisées en v0.4 (Ères V–VI et l'Incendie)**
 
@@ -164,10 +166,10 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Territoire** : une niche de loup pour 20 arbres adultes. Les loups chassent chevreuils et lapins, comptent quatre fois dans l'Équilibre et protègent les semis (5 % par loup).
 - **Chouette hulotte** (Cavité) : lapins, sinon insectes ; Chants et un peu de Lueur. **Luciole** (Litière humide, une par Mare) : Lueur l'été seulement.
 - **Geais** : ils plantent aussi des chênes (0,0002 par jour), dès que les chênes sont débloqués ; **Glands lourds** double les semis plantés par les animaux. Ces semis ne prennent que sur le sol découvert : leur nombre est multiplié par la part de la surface hors des couronnes.
-- **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 125 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 500 Cernes (800 depuis la v0.5). Arbres-mères et Mémoire doublent chacun le stockage de Spores.
+- **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 125 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 500 Cernes (1 000 depuis la v0.5). Arbres-mères et Mémoire doublent chacun le stockage de Spores.
 - **Incendie** : possible dès l'Ère IV. Cendre = plancher((biomasse − 1 000) / 100), doublée avec la Pyrophytie ; chaque point donne +1 % à toute la production. Graines dormantes = espèces vivantes − 10. Tout le reste repart de zéro, calendrier compris.
-- **Banque de graines** (7 avantages) : Sol fertile 1, Racines profondes 3 (×5 niveaux), Graines ailées 3, Banque du sol 3, Mémoire du lichen 5, Pins pyrophytes 5, Chant ancestral 5. Sol fertile et Mémoire du lichen s'appliquent dès l'achat, puis au début de chaque forêt. Esprit précoce et Feux contrôlés attendent la v0.5 (Esprit, Épreuves).
-- **Pas encore** : Territoire et Épreuves (v0.5). Esprit, Ambre, Clairière sacrée et Mémoire arrivent en v0.5 (voir plus haut).
+- **Banque de graines** (9 avantages) : Sol fertile 1, Racines profondes 3 (×5 niveaux), Graines ailées 3, Banque du sol 3, Mémoire du lichen 5, Pins pyrophytes 5, Chant ancestral 5, Esprit précoce 10 et Feux contrôlés 10 (v0.5). Sol fertile et Mémoire du lichen s'appliquent dès l'achat, puis au début de chaque forêt.
+- Esprit, Ambre, Clairière sacrée, Mémoire, Échanges, Territoire, Épreuves, Esprit précoce et Feux contrôlés : voir « Règles précisées en v0.5 ».
 
 **Règles précisées en v0.3 (la forêt, Ère IV)**
 
@@ -217,27 +219,27 @@ Les premières Spores viennent du Lichen, qui est l'association d'un champignon 
 
 **Découvertes**
 
-| Découverte         | Ère | Coût (Spores)        | Prérequis                     | Débloque                                                              |
-| ------------------ | --- | -------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| Symbiose           | I   | 10                   | —                             | Trèfle, Ver de terre, onglet Faune                                    |
-| Enracinement       | I   | 25                   | Symbiose                      | Plafond de Sève × 2                                                   |
-| Floraison          | I   | 60                   | Enracinement                  | **Ère II** : Fleurs sauvages, Nectar, Graines (+25 d'un coup), Fourmi |
-| Pollinisation      | II  | 150                  | Floraison                     | Abeille sauvage, Papillon                                             |
-| Dispersion         | II  | 250                  | Pollinisation                 | Mare forestière, stockage de Graines et de Spores × 2                 |
-| Fructification     | II  | 400                  | Dispersion                    | **Ère III** : Ronces, Noisetier, Baies                                |
-| Chaîne alimentaire | III | 700                  | Fructification                | Mésange, Hérisson, Lapin, Équilibre (compte à partir d'ici), Appels   |
-| Prédation          | III | 1 200                | Chaîne alimentaire            | Talus, Renard                                                         |
-| Lignification      | III | 2 000                | Fructification                | **Ère IV** : Bouleau, Pin, onglet Adaptations                         |
-| Décomposition      | IV  | 3 500                | Lignification                 | Champignons, Bois mort, Pic épeiche                                   |
-| Mycorhizes         | IV  | 6 000                | Décomposition                 | Les arbres partagent leur Sève ; Spores × 2                           |
-| Migration          | IV  | 5 000                | Lignification                 | Onglet Échanges, Geai, Écureuil                                       |
-| Canopée            | IV  | 9 000                | Lignification                 | **Ère V** : Chêne, Hêtre, Chevreuil                                   |
-| Arbres-mères       | V   | 15 000               | Mycorhizes, Canopée           | Arbre-mère                                                            |
-| Cascade trophique  | V   | 25 000               | Prédation, Canopée            | Chouette hulotte, Loup                                                |
-| Bioluminescence    | V   | 30 000               | Mycorhizes                    | Luciole, Lueur, onglet Esprit                                         |
-| Mémoire des cernes | V   | 125 000              | Arbres-mères                  | **Ère VI** : Cernes, Ambre, onglet Mémoire                            |
-| Essaimage          | VI  | 80 000               | Migration, Mémoire des cernes | Onglet Territoire (biomes voisins)                                    |
-| Pyrophytie         | VI  | 150 000 + 800 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                      |
+| Découverte         | Ère | Coût (Spores)          | Prérequis                     | Débloque                                                              |
+| ------------------ | --- | ---------------------- | ----------------------------- | --------------------------------------------------------------------- |
+| Symbiose           | I   | 10                     | —                             | Trèfle, Ver de terre, onglet Faune                                    |
+| Enracinement       | I   | 25                     | Symbiose                      | Plafond de Sève × 2                                                   |
+| Floraison          | I   | 60                     | Enracinement                  | **Ère II** : Fleurs sauvages, Nectar, Graines (+25 d'un coup), Fourmi |
+| Pollinisation      | II  | 150                    | Floraison                     | Abeille sauvage, Papillon                                             |
+| Dispersion         | II  | 250                    | Pollinisation                 | Mare forestière, stockage de Graines et de Spores × 2                 |
+| Fructification     | II  | 400                    | Dispersion                    | **Ère III** : Ronces, Noisetier, Baies                                |
+| Chaîne alimentaire | III | 700                    | Fructification                | Mésange, Hérisson, Lapin, Équilibre (compte à partir d'ici), Appels   |
+| Prédation          | III | 1 200                  | Chaîne alimentaire            | Talus, Renard                                                         |
+| Lignification      | III | 2 000                  | Fructification                | **Ère IV** : Bouleau, Pin, onglet Adaptations                         |
+| Décomposition      | IV  | 3 500                  | Lignification                 | Champignons, Bois mort, Pic épeiche                                   |
+| Mycorhizes         | IV  | 6 000                  | Décomposition                 | Les arbres partagent leur Sève ; Spores × 2                           |
+| Migration          | IV  | 5 000                  | Lignification                 | Onglet Échanges, Geai, Écureuil                                       |
+| Canopée            | IV  | 9 000                  | Lignification                 | **Ère V** : Chêne, Hêtre, Chevreuil                                   |
+| Arbres-mères       | V   | 15 000                 | Mycorhizes, Canopée           | Arbre-mère                                                            |
+| Cascade trophique  | V   | 25 000                 | Prédation, Canopée            | Chouette hulotte, Loup                                                |
+| Bioluminescence    | V   | 30 000                 | Mycorhizes                    | Luciole, Lueur, onglet Esprit                                         |
+| Mémoire des cernes | V   | 125 000                | Arbres-mères                  | **Ère VI** : Cernes, Ambre, onglet Mémoire                            |
+| Essaimage          | VI  | 80 000                 | Migration, Mémoire des cernes | Onglet Territoire (biomes voisins)                                    |
+| Pyrophytie         | VI  | 150 000 + 1 000 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                      |
 
 **Exemples d'Adaptations**
 
@@ -478,7 +480,7 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 4. **v0.3 — La forêt.** Stades de croissance, canopée, bois mort, champignons, adaptations, météo et menaces. Ère IV. _Fait : Ère IV à 3 h, Canopée (porte de l'Ère V) à 7 h 12 pour le joueur simulé._
 5. **v0.4 — Le feu.** L'essentiel des Ères V et VI, Incendie, Cendre, Graines dormantes. Terminée quand une boucle complète de prestige fonctionne. _Fait : Ère V à 7 h 12, Ère VI à 12 h 10, Pyrophytie à 20 h 26 ; un Feu en Ère IV rend la partie suivante plus rapide (testé en CI)._
    _v0.4.1 : une première partie de 40 h. Ère V à 7 h 04, Ère VI à 18 h 13, Pyrophytie à 37 h 42, 56 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1, en CI)._
-6. **v0.5 — Les couches profondes.** Échanges, Esprit, Mémoire, Territoire, Épreuves.
+6. **v0.5 — Les couches profondes.** Échanges, Esprit, Mémoire, Territoire, Épreuves. _Fait : Ère V à 7 h 29, Ère VI à 19 h 26, Pyrophytie à 38 h 40, 108 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1). Sur les graines 2 à 5 : Pyrophytie entre 31 h 40 et 40 h 16._
 7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète.
 
 **Questions ouvertes**

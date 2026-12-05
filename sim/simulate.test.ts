@@ -108,3 +108,27 @@ describe('prestige loop', () => {
     expect(second.violations).toEqual([]);
   });
 });
+
+/** A trial: a Fire into a forest without pollinators, played for an hour and a half. */
+describe('trial run', () => {
+  const first = runSimulation({ seed: 2, seconds: 200 * 60 });
+  const ready = {
+    ...first.final,
+    legacy: {
+      ...first.final.legacy,
+      perks: { ...first.final.legacy.perks, controlledFires: 1 },
+    },
+  };
+  const trial = runSimulation({ seed: 2, initial: burn(ready, 'silentSpring'), seconds: 90 * 60 });
+
+  it('grows under its constraint: no bee or butterfly ever comes', () => {
+    expect(trial.final.trial).toBe('silentSpring');
+    expect(trial.milestones.species.bee).toBeUndefined();
+    expect(trial.milestones.species.butterfly).toBeUndefined();
+    expect(trial.milestones.eras[3]).toBeDefined();
+  });
+
+  it('keeps every invariant', () => {
+    expect(trial.violations).toEqual([]);
+  });
+});
