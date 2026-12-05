@@ -28,11 +28,15 @@ export const VARIANTS: readonly Variant[] = [
 export const variantCost = ({ perk, levels }: Variant): number =>
   perk === null ? 0 : PERKS[perk].cost * levels;
 
-/** The new forest right after a Fire, with exactly this advantage bought (and no seed left). */
-export function withVariant(reborn: GameState, variant: Variant): GameState {
+/**
+ * A forest with exactly this advantage bought (and no seed left). Bought before the
+ * Fire, as by a player who already owns it: the soil bank and pyrophytic pines act
+ * at the Fire, not after it.
+ */
+export function withVariant(forest: GameState, variant: Variant): GameState {
   let state: GameState = {
-    ...reborn,
-    legacy: { ...reborn.legacy, dormantSeeds: variantCost(variant) },
+    ...forest,
+    legacy: { ...forest.legacy, dormantSeeds: variantCost(variant) },
   };
   for (let i = 0; i < variant.levels && variant.perk !== null; i++) {
     state = buyPerk(state, variant.perk);

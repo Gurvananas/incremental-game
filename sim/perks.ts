@@ -11,11 +11,12 @@ import { VARIANTS, variantCost, withVariant, type Variant } from './seedbank';
 import { runSimulation } from './simulate';
 
 /**
- * What each seed bank advantage is worth: the first run is played once per seed
- * (rule rate) and burned; from that same Fire, a second run is played with no
- * advantage, then with each advantage alone, until Pyrophytia. The hours saved
- * against no advantage, per dormant seed spent, measure its value.
- * Usage: npm run sim:perks -- --seeds=1,2,3,4 --hours=48
+ * What each seed bank advantage is worth: the first run is played once per seed,
+ * until the rule rate would burn it. From that same forest, each advantage alone is
+ * bought just before the Fire (none for the reference), then the second run is
+ * played until Pyrophytia. The hours saved against no advantage, per dormant seed
+ * spent, measure its value. Seeds differ a lot (oak lifespans): use eight.
+ * Usage: npm run sim:perks -- --seeds=1,2,3,4,5,6,7,8 --hours=48
  */
 
 type Job =
@@ -45,12 +46,12 @@ function work(job: Job): GameState | SecondResult {
       seconds: job.maxSeconds,
       stopWhen: createBurnDecision('rate'),
     });
-    return burn(run.final);
+    return run.final;
   }
-  const reborn = JSON.parse(readFileSync(job.file, 'utf8')) as GameState;
+  const forest = JSON.parse(readFileSync(job.file, 'utf8')) as GameState;
   const run = runSimulation({
     seed: job.seed,
-    initial: withVariant(reborn, job.variant),
+    initial: burn(withVariant(forest, job.variant)),
     seconds: job.maxSeconds,
     stopWhen: (state) => hasDiscovery(state, 'pyrophytia'),
   });
@@ -102,7 +103,7 @@ const job = workerJob<Job>();
 if (job !== undefined) {
   reply(work(job));
 } else {
-  const seeds = numbers(arg('seeds') ?? '1,2,3,4');
+  const seeds = numbers(arg('seeds') ?? '1,2,3,4,5,6,7,8');
   const maxSeconds = (numbers(arg('hours') ?? '48')[0] ?? 48) * 3600;
   const script = fileURLToPath(import.meta.url);
   console.log(`Sylve seed bank: seeds ${seeds.join(', ')}, ${VARIANTS.length} variants`);
