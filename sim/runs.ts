@@ -1,16 +1,19 @@
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { ERAS } from '../src/data/eras';
 import { BURN_RULES, type BurnRuleId } from './burn';
 import { runCampaign, type RunReport } from './campaign';
+import { checkCampaigns, RUN_HOURS } from './targets';
 
 /**
  * Several runs in a row, each ended by a Fire: how fast the runs after the first go.
  * Each seed and rule is a campaign of its own, played in parallel (one process each).
- * Usage: npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate --hours=48 --json=out.json
- * Measures only (no target yet): it fails only on a broken invariant or a run that cannot burn.
+ * Usage: npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate,early --hours=48 --json=out.json
+ * Re-check saved results without playing again: npm run sim:runs -- --check=out.json
+ * Fails on a broken invariant, a run that cannot burn, or a guardrail of sim/targets.ts
+ * (run times of the rule rate; an early Fire must give less Ash per hour, when both rules ran).
  */
 
 interface Job {
@@ -132,7 +135,10 @@ function print(result: JobResult): void {
 }
 
 const worker = arg('worker');
-if (worker !== undefined) {
+const saved = arg('check');
+if (saved !== undefined) {
+  report(JSON.parse(readFileSync(saved, 'utf8')) as JobResult[]);
+} else if (worker !== undefined) {
   const [seed, rule] = worker.split(':');
   work({ seed: Number(seed), rule: rules(rule ?? '')[0] ?? 'rate' });
 } else {
@@ -141,12 +147,18 @@ if (worker !== undefined) {
     `Sylve campaigns: ${runs} runs, seeds ${seeds.join(', ')}, rules ${ruleList.join(', ')}`,
   );
   const results = await runAll(jobs);
-  results.sort((a, b) => a.rule.localeCompare(b.rule) || a.seed - b.seed);
-  results.forEach(print);
   if (json !== undefined) {
     writeFileSync(json, JSON.stringify(results, null, 2));
+  }
+  report(results);
+  if (json !== undefined) {
     console.log(`\nWritten to ${json}`);
   }
+}
+
+function report(results: JobResult[]): void {
+  results.sort((a, b) => a.rule.localeCompare(b.rule) || a.seed - b.seed);
+  results.forEach(print);
   const broken = results.flatMap((result) =>
     result.runs
       .filter((run) => !run.burned || run.violations.length > 0)
@@ -155,5 +167,18 @@ if (worker !== undefined) {
   if (broken.length > 0) {
     console.error(`\nNo Fire or a broken invariant in: ${broken.join('; ')}`);
     process.exitCode = 1;
+  }
+  const checks = checkCampaigns(results);
+  if (checks.length > 0) {
+    const runs = Object.entries(RUN_HOURS)
+      .map(([index, [from, to]]) => `run ${index} ${from}-${to} h`)
+      .join(', ');
+    console.log(`\nGuardrails (rule rate: ${runs}; no runaway; early loses)`);
+    for (const check of checks) {
+      console.log(`${check.ok ? 'ok  ' : 'FAIL'} ${check.label.padEnd(50)} (${check.detail})`);
+    }
+    if (checks.some((check) => !check.ok)) {
+      process.exitCode = 1;
+    }
   }
 }

@@ -423,7 +423,21 @@ N ← N + g × N × (1 − N / K)
 
 **Outillage.** Tous les chiffres vivent dans des fichiers de données, jamais dans le code. Un simulateur sans interface joue une stratégie simple (acheter ce qui est utile et le moins cher) et mesure le temps pour atteindre chaque ère. Il tourne à chaque modification pour repérer les ruptures de rythme.
 
-**Parties enchaînées** (`npm run sim:runs`, en CI sans bloquer). Le joueur simulé joue plusieurs parties de suite : il brûle, dépense ses Graines dormantes dans l'ordre de `PERK_ORDER`, puis recommence. Trois règles pour décider du Feu : `pyrophytia` (dès la Pyrophytie), `rate` (la règle de référence : après la Pyrophytie, il brûle quand la Cendre que donnerait le Feu, rapportée à la durée de la partie, n'a pas progressé depuis 1 h de jeu) et `early` (la même règle, permise dès l'Ère IV). Une partie qui n'a pas brûlé à 48 h brûle d'office. Pour chaque partie : durée jusqu'au Feu, date de chaque ère et de la Pyrophytie, Cendre gagnée et cumulée, Graines dormantes, avantages achetés, espèces, biomasse, plus longue attente. Pas encore d'objectifs de rythme pour les parties suivantes : ils seront fixés après la première mesure.
+**Parties enchaînées** (`npm run sim:runs`, en CI sans bloquer). Le joueur simulé joue plusieurs parties de suite : il brûle, dépense ses Graines dormantes dans l'ordre de `PERK_ORDER`, puis recommence. Trois règles pour décider du Feu : `pyrophytia` (dès la Pyrophytie), `rate` (la règle de référence : après la Pyrophytie, il brûle quand la Cendre que donnerait le Feu, rapportée à la durée de la partie, n'a pas progressé depuis 1 h de jeu) et `early` (la même règle, permise dès l'Ère IV). Une partie qui n'a pas brûlé à 48 h brûle d'office. Pour chaque partie : durée jusqu'au Feu, date de chaque ère et de la Pyrophytie, Cendre gagnée et cumulée, Graines dormantes, avantages achetés, espèces, biomasse, plus longue attente. Commande de référence : `npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate,early` (environ 1 h 30 sur 4 cœurs) ; `--check=fichier.json` revérifie des résultats enregistrés sans rejouer.
+
+_Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque partie avec la règle `rate`_ : 1re 41 h 14 – 46 h 44, 2e 22 h 24 – 32 h 17, 3e 20 h 29 – 22 h 51, 4e 15 h 54 – 18 h 25, 5e 15 h 44 – 18 h 41 ; 120 à 135 h pour cinq parties, 432 à 476 Cendre au bout. Les neuf avantages sont achetés au 3e Feu, puis les Graines dormantes s'accumulent sans usage (environ 50 à la 5e partie). Cendre par heure de jeu sur les cinq parties : `rate` 3,5, `pyrophytia` 3,1 (des parties un peu plus courtes), `early` 0,6 (il brûle en Ère V pour 1 à 9 Cendre et ne s'accélère presque pas) : un Feu avant l'Ère VI ne paie pas, comme prévu.
+
+**Garde-fous des parties suivantes** (`sim/targets.ts`, règle `rate`). Ils décrivent le jeu mesuré, pour repérer une régression ; ce ne sont pas des cibles d'équilibrage.
+
+| Mesure                       | Garde-fou                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Feu de la 2e partie          | 20 à 33 h                                                                      |
+| Feu de la 3e partie          | 15 à 23 h                                                                      |
+| Feu des 4e et 5e parties     | 12 à 19 h                                                                      |
+| Pas d'emballement            | dès la 3e partie, chaque partie dure au moins 60 % de la précédente            |
+| Le Feu précoce reste perdant | la règle `early` donne moins de Cendre par heure que `rate`, graine par graine |
+
+**Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
 
 ## Interface et ambiance
 
@@ -494,4 +508,5 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 - [x] Prédation : vraie dynamique proies-prédateurs.
 - [x] Langue : anglais d'abord, français ensuite.
 - [ ] Faut-il une couche de prestige au-dessus de l'Incendie ? Quel en serait l'intérêt ?
+- [ ] Les parties suivantes doivent continuer à raccourcir : comment donner prise à la Cendre (ou aux Graines dormantes, sans usage après le 3e Feu) sur la fin de partie ? Voir « Le plafond des parties suivantes ».
 - [x] Rythme lent des arbres : confirmé.
