@@ -457,6 +457,18 @@ Seules les Racines profondes ×5 se distinguent nettement du hasard (la durée d
 
 **Épreuves** (`npm run sim:trials`). Dans la même forêt sur le point de brûler, la partie suivante est jouée libre puis sous chaque Épreuve, jusqu'à l'Ère V. Deux moments : au 1er Feu (Feux contrôlés offert, le cas le plus dur) et au 4e (le joueur simulé achète Feux contrôlés après son 3e Feu). Le script vérifie que la contrainte tient (aucune espèce interdite, une seule essence en Monoculture) et que l'Épreuve est bien gagnée à l'Ère V.
 
+_Mesure du 5 décembre 2026 (v0.5, graines 1 à 4)._ Les cinq Épreuves sont gagnées partout et leurs contraintes tiennent. Temps jusqu'à l'Ère V, rapporté à la partie libre (3 h – 4 h 50 au 1er Feu, 1 h 25 au 4e) :
+
+| Épreuve              | Ère V, 1er Feu | Ère V, 4e Feu | Pyrophytie, 1er Feu     | Pyrophytie, 4e Feu |
+| -------------------- | -------------- | ------------- | ----------------------- | ------------------ |
+| Sécheresse éternelle | ×0,95          | ×1,01         | ×0,89                   | ×1,03              |
+| Printemps silencieux | ×1,64          | ×1,17         | ×1,06                   | ×1,05              |
+| Sol pauvre           | ×1,46          | ×1,12         | 3 sur 4 en 48 h (×1,13) | ×1,11              |
+| Monoculture          | ×1,41          | ×1,10         | jamais (48 h)           | jamais (48 h)      |
+| Sans prédateurs      | ×0,96          | ×1,00         | ×1,10                   | ×1,03              |
+
+Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). À trancher avec l'équilibrage des Épreuves.
+
 **Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
 
 ## Interface et ambiance
