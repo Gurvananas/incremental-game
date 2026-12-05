@@ -149,7 +149,11 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 **Règles précisées en v0.5 (les couches profondes)**
 
 - **Esprit** (onglet ouvert par la Bioluminescence). Rituels payés en Lueur, à effet temporaire. **Appel de la pluie** : 100 Lueur, 10 jours de pluie. **Bénédiction des semis** : 150 Lueur, les semis poussent deux fois plus vite pendant une saison (100 jours ; l'hiver les arrête toujours). Chaque lancer dans la même année coûte ×1,25 ; les prix reviennent à la base au début de chaque année. Relancer un rituel en cours ajoute toute sa durée.
-- **Plus tard dans la v0.5** : Clairière sacrée (500 Lueur, 200 Ambre ; +500 stockage de Lueur) et son rituel **Veille des anciens** (400 Lueur, les vieux chênes vieillissent deux fois plus vite pendant un an) ; Ambre (0,5 % de la Résine stockée par jour, après la Mémoire des cernes) ; Mémoire (Saison rêvée 25 Cernes, Long été 15 Cernes, ×1,25 par usage) ; Échanges, Territoire et Épreuves selon le plan du 4 décembre 2026 (voir `docs/decisions.md`).
+- **Ambre** : après la Mémoire des cernes, 0,5 % de la Résine stockée devient de l'Ambre chaque jour (stockage de base 1 000, comme les Cernes).
+- **Clairière sacrée** (Ère VI, première structure ancienne) : 200 Lueur et 200 Ambre, ×1,25 par exemplaire ; +500 stockage de Lueur, 1 niche Clairière. Le design disait 500 Lueur, impossible à payer avec un stockage de 200. Elle ouvre la **Veille des anciens** (rituel de l'Esprit, 400 Lueur) : les chênes vieillissent deux fois plus vite pendant un an.
+- **Mémoire** (onglet ouvert par la Mémoire des cernes), rituels payés en Cernes, ×1,25 à chaque usage sans retour à la base avant le Feu. **Saison rêvée** : 25 Cernes, 100 jours passent d'un coup (comme hors ligne). **Long été** : 15 Cernes, le prochain été dure 20 jours de plus (quand l'automne devrait commencer, le calendrier recule de 20 jours).
+- **Pyrophytie** : 150 000 Spores et **800 Cernes** (au lieu de 500). La Clairière sacrée lève le plafond de Lueur qui bloquait les vénérables vers 7 ; avec 13 à 15 vénérables, les Cernes arrivent bien plus vite.
+- **À venir dans la v0.5** : Échanges, Territoire et Épreuves selon le plan du 4 décembre 2026 (voir `docs/decisions.md`).
 
 **Règles précisées en v0.4 (Ères V–VI et l'Incendie)**
 
@@ -159,10 +163,10 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Territoire** : une niche de loup pour 20 arbres adultes. Les loups chassent chevreuils et lapins, comptent quatre fois dans l'Équilibre et protègent les semis (5 % par loup).
 - **Chouette hulotte** (Cavité) : lapins, sinon insectes ; Chants et un peu de Lueur. **Luciole** (Litière humide, une par Mare) : Lueur l'été seulement.
 - **Geais** : ils plantent aussi des chênes (0,0002 par jour), dès que les chênes sont débloqués ; **Glands lourds** double les semis plantés par les animaux. Ces semis ne prennent que sur le sol découvert : leur nombre est multiplié par la part de la surface hors des couronnes.
-- **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 125 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 500 Cernes. Arbres-mères et Mémoire doublent chacun le stockage de Spores.
+- **Coûts** : Arbres-mères 15 000 Spores, Cascade trophique 25 000, Bioluminescence 30 000, Mémoire des cernes 125 000 (au lieu de 60 000), Pyrophytie 150 000 Spores et 500 Cernes (800 depuis la v0.5). Arbres-mères et Mémoire doublent chacun le stockage de Spores.
 - **Incendie** : possible dès l'Ère IV. Cendre = plancher((biomasse − 1 000) / 100), doublée avec la Pyrophytie ; chaque point donne +1 % à toute la production. Graines dormantes = espèces vivantes − 10. Tout le reste repart de zéro, calendrier compris.
 - **Banque de graines** (7 avantages) : Sol fertile 1, Racines profondes 3 (×5 niveaux), Graines ailées 3, Banque du sol 3, Mémoire du lichen 5, Pins pyrophytes 5, Chant ancestral 5. Sol fertile et Mémoire du lichen s'appliquent dès l'achat, puis au début de chaque forêt. Esprit précoce et Feux contrôlés attendent la v0.5 (Esprit, Épreuves).
-- **Pas encore** : Ambre, Clairière sacrée, Mémoire, Territoire et Épreuves (v0.5). Les premiers rituels de l'Esprit arrivent en v0.5 (voir plus haut).
+- **Pas encore** : Territoire et Épreuves (v0.5). Esprit, Ambre, Clairière sacrée et Mémoire arrivent en v0.5 (voir plus haut).
 
 **Règles précisées en v0.3 (la forêt, Ère IV)**
 
@@ -232,7 +236,7 @@ Les premières Spores viennent du Lichen, qui est l'association d'un champignon 
 | Bioluminescence    | V   | 30 000               | Mycorhizes                    | Luciole, Lueur, onglet Esprit                                         |
 | Mémoire des cernes | V   | 125 000              | Arbres-mères                  | **Ère VI** : Cernes, Ambre, onglet Mémoire                            |
 | Essaimage          | VI  | 80 000               | Migration, Mémoire des cernes | Onglet Territoire (biomes voisins)                                    |
-| Pyrophytie         | VI  | 150 000 + 500 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                      |
+| Pyrophytie         | VI  | 150 000 + 800 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                      |
 
 **Exemples d'Adaptations**
 

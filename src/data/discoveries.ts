@@ -98,7 +98,7 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
   // Pine cones that only open in a fire: the forest is ready to burn and come back.
   pyrophytia: {
     ...BASE,
-    cost: { spores: 150000, rings: 500 },
+    cost: { spores: 150000, rings: 800 },
     requires: ['memory'],
     ashMultiplier: 2,
   },
