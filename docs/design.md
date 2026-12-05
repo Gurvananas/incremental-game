@@ -423,6 +423,8 @@ N ← N + g × N × (1 − N / K)
 
 **Outillage.** Tous les chiffres vivent dans des fichiers de données, jamais dans le code. Un simulateur sans interface joue une stratégie simple (acheter ce qui est utile et le moins cher) et mesure le temps pour atteindre chaque ère. Il tourne à chaque modification pour repérer les ruptures de rythme.
 
+**Parties enchaînées** (`npm run sim:runs`, en CI sans bloquer). Le joueur simulé joue plusieurs parties de suite : il brûle, dépense ses Graines dormantes dans l'ordre de `PERK_ORDER`, puis recommence. Trois règles pour décider du Feu : `pyrophytia` (dès la Pyrophytie), `rate` (la règle de référence : après la Pyrophytie, il brûle quand la Cendre que donnerait le Feu, rapportée à la durée de la partie, n'a pas progressé depuis 1 h de jeu) et `early` (la même règle, permise dès l'Ère IV). Une partie qui n'a pas brûlé à 48 h brûle d'office. Pour chaque partie : durée jusqu'au Feu, date de chaque ère et de la Pyrophytie, Cendre gagnée et cumulée, Graines dormantes, avantages achetés, espèces, biomasse, plus longue attente. Pas encore d'objectifs de rythme pour les parties suivantes : ils seront fixés après la première mesure.
+
 ## Interface et ambiance
 
 L'interface garde la sobriété textuelle de Kittens Game : ressources à gauche, onglets au centre, journal à droite. Seule une bande illustrée, en haut, montre la forêt qui pousse.

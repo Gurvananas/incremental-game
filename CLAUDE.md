@@ -18,6 +18,7 @@ npm run check        # TOUT : types, lint, format, tests, simulateur, build. Doi
 npm test             # tests seuls (npm run test:watch pour le mode continu)
 npm run sim -- --minutes=480 --seed=1   # simulation sans interface (8 h de jeu)
 npm run sim:long     # une première partie complète (45 h de jeu, quelques minutes) : rythme de fin de partie
+npm run sim:runs -- --seeds=1,2 --runs=5 --rules=rate,early   # parties enchaînées par des Feux (en parallèle)
 npm run format       # reformate le code
 ```
 
