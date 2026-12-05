@@ -410,14 +410,14 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'exchanges.away': 'Les migrateurs reviennent dans {days} jours.',
   'exchanges.nitrogen': 'Azote : encore {days} jours',
   'exchanges.silt': 'Limon : {amount} sur {max}',
-  'exchanges.nestBoxes': 'Nichoirs : {amount}',
+  'exchanges.nestBoxes': 'Nichoirs : {amount} sur {max}',
   'exchange.trust': 'confiance {value}/{max}',
   'exchange.gift.nitrogen':
     'les semis d’arbres poussent {percent} % plus vite pendant {days} jours',
   'exchange.gift.silt':
     '{amount} limon : +{percent} % de stockage d’Eau et d’Humus chacun, {max} au plus',
   'exchange.gift.minerals': '+{amount} Minéraux',
-  'exchange.gift.nestBoxes': '+{amount} nichoirs (niches Cavité)',
+  'exchange.gift.nestBoxes': '+{amount} nichoirs (niches Cavité), {max} au plus',
   'exchange.corridor': 'Corridor vers : {name}',
   'exchange.corridor.effect': 'le voisin reste ouvert toute l’année',
   'neighbor.river.name': 'Rivière',

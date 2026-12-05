@@ -20,6 +20,7 @@ import {
 import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
 import {
   NEIGHBORS,
+  NEST_BOXES_MAX,
   NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
@@ -407,6 +408,6 @@ export function describeGift(id: NeighborId, gift: number): string {
     case 'minerals':
       return t('exchange.gift.minerals', { amount: amount(gift) });
     case 'nestBoxes':
-      return t('exchange.gift.nestBoxes', { amount: amount(gift) });
+      return t('exchange.gift.nestBoxes', { amount: amount(gift), max: amount(NEST_BOXES_MAX) });
   }
 }

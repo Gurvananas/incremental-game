@@ -45,6 +45,8 @@ export const CORRIDOR_COST: Amounts = { seeds: 2000, humus: 500 };
 
 /** Nitrogen from the river: tree seedlings grow this much faster while it lasts. */
 export const NITROGEN_GROWTH = 1.25;
+/** Village nest boxes: at most this many become cavities. */
+export const NEST_BOXES_MAX = 10;
 /** Silt from the marsh: each measure adds this share to the Water and Humus storage... */
 export const SILT_STORAGE = 0.1;
 /** ...up to this many measures. */

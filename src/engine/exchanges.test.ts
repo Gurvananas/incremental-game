@@ -3,6 +3,7 @@ import {
   CORRIDOR_COST,
   MIGRATION_DAYS,
   NEIGHBORS,
+  NEST_BOXES_MAX,
   NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
@@ -119,9 +120,11 @@ describe('migrants and exchanges', () => {
     );
   });
 
-  it('village nest boxes are cavities', () => {
+  it('village nest boxes are cavities, up to a limit', () => {
     const state = met();
     expect(getNiches(exchange(state, 'village')).cavity).toBe(getNiches(state).cavity + 1);
+    const lots = { ...state, exchanges: { ...state.exchanges, nestBoxes: NEST_BOXES_MAX + 50 } };
+    expect(getNiches(lots).cavity).toBe(getNiches(state).cavity + NEST_BOXES_MAX);
   });
 
   it('the village forgets each year, and cuts trees each season when it no longer trusts the forest', () => {

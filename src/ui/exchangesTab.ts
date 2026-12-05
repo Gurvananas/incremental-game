@@ -2,6 +2,7 @@ import {
   CORRIDOR_COST,
   NEIGHBORS,
   NEIGHBOR_IDS,
+  NEST_BOXES_MAX,
   SILT_MAX,
   TRUST_BONUS,
   TRUST_BONUS_FROM,
@@ -119,7 +120,12 @@ export function createExchangesTab(act: Act): {
         );
       }
       if (nestBoxes >= 1) {
-        parts.push(t('exchanges.nestBoxes', { amount: num(Math.floor(nestBoxes)) }));
+        parts.push(
+          t('exchanges.nestBoxes', {
+            amount: num(Math.min(NEST_BOXES_MAX, Math.floor(nestBoxes))),
+            max: num(NEST_BOXES_MAX),
+          }),
+        );
       }
       setEffects(parts.join(' · '));
       for (const neighbor of neighbors) {

@@ -10,7 +10,7 @@ import { getDate } from '../src/engine/calendar';
 import type { RitualId } from '../src/data/spirit';
 import { castRitual } from '../src/engine/rituals';
 import { getRitualCost } from '../src/engine/spirit';
-import { NEIGHBORS, SILT_MAX, type NeighborId } from '../src/data/exchanges';
+import { NEIGHBORS, NEST_BOXES_MAX, SILT_MAX, type NeighborId } from '../src/data/exchanges';
 import { canReach, exchange } from '../src/engine/exchanges';
 import { BIOME_IDS } from '../src/data/territory';
 import { colonize, getBiomeCost, isTerritoryUnlocked } from '../src/engine/territory';
@@ -240,7 +240,10 @@ function wantsExchange(state: GameState, id: NeighborId): boolean {
       );
     // Trust is banked in autumn, when berries abound: spring has none to give.
     case 'village':
-      return share('berries') >= 0.99 || state.exchanges.trust.village < 60;
+      return (
+        (share('berries') >= 0.99 && state.exchanges.nestBoxes < NEST_BOXES_MAX) ||
+        state.exchanges.trust.village < 60
+      );
   }
 }
 

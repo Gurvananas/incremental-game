@@ -4,6 +4,7 @@ import {
   MIGRATION_DAYS,
   MIGRATION_SEASONS,
   NEIGHBORS,
+  NEST_BOXES_MAX,
   NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
@@ -99,7 +100,7 @@ export function siltStorage(state: GameState): number {
 
 /** Cavities from the village's nest boxes. */
 export function nestBoxCavities(state: GameState): number {
-  return Math.floor(state.exchanges.nestBoxes);
+  return Math.min(NEST_BOXES_MAX, Math.floor(state.exchanges.nestBoxes));
 }
 
 /** Game days before the migrants come back (0 while they are here). */
