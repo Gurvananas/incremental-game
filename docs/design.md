@@ -455,6 +455,8 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 8)._ Sans avantage, la deuxième
 
 Seules les Racines profondes ×5 se distinguent nettement du hasard (la durée de vie des chênes fait varier une partie de ±5 h) : elles avancent l'Ère VI de 6 h, sans doute par les plafonds de Spores et de Cernes. Les avantages de début de partie gagnent au plus 25 minutes sur l'Ère V et presque rien au total, car la fin de partie suit le calendrier (voir le plafond ci-dessous). Esprit précoce est le moins rentable. Rééquilibrage à proposer avec le chantier du plafond.
 
+**Épreuves** (`npm run sim:trials`). Dans la même forêt sur le point de brûler, la partie suivante est jouée libre puis sous chaque Épreuve, jusqu'à l'Ère V. Deux moments : au 1er Feu (Feux contrôlés offert, le cas le plus dur) et au 4e (le joueur simulé achète Feux contrôlés après son 3e Feu). Le script vérifie que la contrainte tient (aucune espèce interdite, une seule essence en Monoculture) et que l'Épreuve est bien gagnée à l'Ère V.
+
 **Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
 
 ## Interface et ambiance
