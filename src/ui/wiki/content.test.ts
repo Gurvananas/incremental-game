@@ -197,6 +197,24 @@ describe('rich', () => {
     expect(rich('wiki.req.discovery', { discovery: link })).toEqual(['Avec ', link]);
   });
 
+  it('elides « de » before a link that starts with a vowel, in French', () => {
+    setLocale('fr');
+    const water = { text: 'Eau', href: '#resource-water' };
+    const sap = { text: 'Sève', href: '#resource-sap' };
+    expect(rich('effect.storage', { amount: '50', resource: water })).toEqual([
+      '+',
+      '50',
+      ' de stockage d’',
+      water,
+    ]);
+    expect(rich('effect.storage', { amount: '50', resource: sap })).toEqual([
+      '+',
+      '50',
+      ' de stockage de ',
+      sap,
+    ]);
+  });
+
   it('accepts a whole line as a placeholder', () => {
     expect(rich('wiki.plant.whenOld', { effect: ['+1 ', { text: 'Sap', href: '#x' }] })).toEqual([
       'when old: ',
