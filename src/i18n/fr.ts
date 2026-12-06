@@ -870,7 +870,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Ce qui brûle devient Cendre : chaque point ajoute {bonus} % à toute la production, dans chaque forêt suivante, pour toujours. Découvertes qui la multiplient : {boosters}.',
   'wiki.fire.ashFormula': 'Cendre = plancher((biomasse − {threshold}) / {per})',
   'wiki.fire.ageing':
-    'La Cendre nourrit aussi le sol : chaque point fait vieillir {trees} {bonus} % plus vite. Les forêts suivantes atteignent leurs vénérables plus tôt, Feu après Feu.',
+    'La Cendre nourrit aussi le sol : chaque point fait vieillir ces arbres {bonus} % plus vite : {trees}. Les forêts suivantes atteignent leurs vénérables plus tôt, Feu après Feu.',
   'wiki.fire.seeds':
     "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
   'wiki.fire.trials':
