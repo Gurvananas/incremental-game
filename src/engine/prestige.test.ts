@@ -4,6 +4,7 @@ import {
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
   ASH_PRODUCTION_BONUS,
+  DORMANT_SEED_BONUS,
   FERTILE_SOIL_LICHENS,
   PERKS,
 } from '../data/prestige';
@@ -139,5 +140,23 @@ describe('Era V and VI', () => {
     expect(getProduction(night).rates.glow).toBe(0);
     const summer = { ...night, days: 100 };
     expect(getProduction(summer).rates.glow).toBeGreaterThan(0);
+  });
+});
+
+describe('dormant seeds kept unspent', () => {
+  it('add to all production, and stop once spent', () => {
+    const state = makeState({ plants: { lichen: 10 } });
+    const withSeeds = (seeds: number) => ({
+      ...state,
+      legacy: { ...state.legacy, dormantSeeds: seeds },
+    });
+    const humus = (s: ReturnType<typeof withSeeds>) => getProduction(s).rates.humus;
+    expect(humus(state)).toBeGreaterThan(0);
+    expect(humus(withSeeds(40))).toBeCloseTo(humus(state) * (1 + DORMANT_SEED_BONUS * 40));
+    const spent = buyPerk(withSeeds(40), 'controlledFires');
+    expect(spent.legacy.dormantSeeds).toBe(40 - PERKS.controlledFires.cost);
+    expect(humus(spent)).toBeCloseTo(
+      humus(state) * (1 + DORMANT_SEED_BONUS * spent.legacy.dormantSeeds),
+    );
   });
 });

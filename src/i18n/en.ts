@@ -457,7 +457,8 @@ export const en = {
     'The whole forest will burn. You keep Ash, dormant seeds and the seed bank. Let it burn?',
   'fire.legacy': 'Fires so far: {fires} · Naturalist’s notebook: {seen} species',
   'bank.title': 'Seed bank',
-  'bank.intro': 'Dormant seeds: {count}. These advantages are kept forever.',
+  'bank.intro':
+    'Dormant seeds: {count} (+{percent}% production while kept). These advantages are kept forever.',
   'bank.level': 'level {level} of {max}',
   'bank.cost': '{cost} dormant seeds',
   'perk.fertileSoil.name': 'Fertile soil',
@@ -844,7 +845,7 @@ export const en = {
   'wiki.fire.kept':
     'What survives the Fire: Ash, dormant seeds, the seed bank and the naturalist’s notebook. Everything else burns: plantations, animals, discoveries, adaptations and resources, and the calendar starts again. Biomass of each living plantation:',
   'wiki.fire.bank':
-    'The seed bank sells advantages for dormant seeds. They are kept forever. Head starts (fertile soil, lichen memory) apply as soon as they are bought, then at the start of every forest.',
+    'The seed bank sells advantages for dormant seeds. They are kept forever. Each dormant seed kept unspent adds {bonus}% to all production. Head starts (fertile soil, lichen memory) apply as soon as they are bought, then at the start of every forest.',
 
   'debug.title': 'Debug',
   'debug.speed': 'Speed',
