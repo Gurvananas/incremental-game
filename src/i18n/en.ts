@@ -482,7 +482,7 @@ export const en = {
   'perk.controlledFires.desc': 'Opens the trials: forests grown under a constraint.',
   'trials.title': 'Trials',
   'trials.intro':
-    'A trial is a Fire whose next forest grows under a constraint. Reach Era {numeral} under it to win a lasting reward and {seeds} dormant seeds.',
+    'A trial is a Fire whose next forest grows under a constraint, and Ash only works at {ash}%. Reach Era {numeral} under it to win a lasting reward and {seeds} dormant seeds.',
   'trials.reward': 'reward: {reward}',
   'trials.confirm':
     'The whole forest will burn, and the next one will grow under the trial “{name}”. Let it burn?',

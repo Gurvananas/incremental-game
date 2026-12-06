@@ -503,7 +503,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.controlledFires.desc': 'Ouvre les Épreuves : des forêts qui poussent sous une contrainte.',
   'trials.title': 'Épreuves',
   'trials.intro':
-    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
+    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte, et la Cendre n’y agit qu’à {ash} %. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
   'trials.reward': 'récompense : {reward}',
   'trials.confirm':
     'Toute la forêt va brûler, et la suivante poussera sous l’Épreuve « {name} ». La laisser brûler ?',

@@ -1,5 +1,5 @@
 import { PERKS, PERK_IDS } from '../data/prestige';
-import { ASH_PRODUCTION_BONUS } from '../data/prestige';
+import { ASH_PRODUCTION_BONUS, TRIAL_ASH_SHARE } from '../data/prestige';
 import { buyPerk, burn, canBurn, canStartTrial, getFireGains, perkCost } from '../engine/prestige';
 import { TRIAL_DORMANT_SEEDS, TRIAL_GOAL_ERA, TRIAL_IDS } from '../data/trials';
 import type { GameState } from '../engine/state';
@@ -110,6 +110,7 @@ export function createFireTab(act: Act): {
       text: t('trials.intro', {
         numeral: roman(TRIAL_GOAL_ERA),
         seeds: formatNumber(TRIAL_DORMANT_SEEDS, { locale: getLocale() }),
+        ash: formatPercent(TRIAL_ASH_SHARE, { locale: getLocale() }),
       }),
     }),
     h(
