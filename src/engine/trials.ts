@@ -1,4 +1,4 @@
-import { EARLY_SPIRIT_DISCOVERY, EARLY_SPIRIT_ERA } from '../data/prestige';
+import { EARLY_SPIRIT_DISCOVERY, EARLY_SPIRIT_ERA, TRIAL_ASH_SHARE } from '../data/prestige';
 import type { PlantId } from '../data/plants';
 import type { ResourceId } from '../data/resources';
 import type { SpeciesId } from '../data/species';
@@ -17,6 +17,11 @@ import { getEra } from './unlocks';
 /** The constraint of the current run, if any. */
 export function currentTrial(state: GameState): TrialDef | null {
   return state.trial === null ? null : TRIALS[state.trial];
+}
+
+/** The Ash that works in this run: all of it, or a share during a trial. */
+export function activeAsh(state: GameState): number {
+  return state.trial === null ? state.legacy.ash : state.legacy.ash * TRIAL_ASH_SHARE;
 }
 
 function rewards(state: GameState): TrialReward[] {

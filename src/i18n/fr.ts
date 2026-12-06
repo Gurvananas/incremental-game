@@ -876,7 +876,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fire.seeds':
     "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
   'wiki.fire.trials':
-    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
+    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. La Cendre n’y agit qu’à {ash} %. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
   'wiki.fire.kept':
     "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
   'wiki.fire.bank':

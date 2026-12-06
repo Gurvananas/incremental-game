@@ -15,6 +15,7 @@ import { getLocale, t } from '../i18n';
 import { button, classSlot, h, hiddenSlot, link, slot, textSlot } from './dom';
 import { ASH_PRODUCTION_BONUS } from '../data/prestige';
 import { canBurn } from '../engine/prestige';
+import { activeAsh } from '../engine/trials';
 import { createAdaptationsTab } from './adaptationsTab';
 import { createFireTab } from './fireTab';
 import { createFaunaTab } from './faunaTab';
@@ -204,7 +205,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     setLegacy(
       t('ash.label', {
         value: state.legacy.ash,
-        percent: formatPercent(state.legacy.ash * ASH_PRODUCTION_BONUS, { locale }),
+        percent: formatPercent(activeAsh(state) * ASH_PRODUCTION_BONUS, { locale }),
       }),
     );
     if (!open[active]) {

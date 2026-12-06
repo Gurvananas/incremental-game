@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_RAIN_PER_SECOND, SEASON_RAIN_MULTIPLIER } from '../data/climate';
 import { DISCOVERY_IDS } from '../data/discoveries';
-import { EARLY_SPIRIT_DISCOVERY } from '../data/prestige';
+import { ASH_PRODUCTION_BONUS, EARLY_SPIRIT_DISCOVERY, TRIAL_ASH_SHARE } from '../data/prestige';
 import { TRIALS, TRIAL_DORMANT_SEEDS } from '../data/trials';
 import { discover, plant } from './actions';
-import { burn, buyPerk, canStartTrial } from './prestige';
+import { ashAgeing, burn, buyPerk, canStartTrial } from './prestige';
 import { getCapacity, getNiches } from './habitat';
 import { getProduction } from './production';
 import { deserialize, serialize } from './save';
@@ -71,6 +71,23 @@ describe('trials', () => {
     expect(getCapacity(free, 'rabbit')).toBe(2);
     expect(getCapacity({ ...free, trial: 'noPredators' }, 'rabbit')).toBe(grassland);
     expect(getCapacity({ ...free, trial: 'poorSoil' }, 'rabbit')).toBe(2);
+  });
+
+  it('Ash only works at a share during a trial, for production and ageing', () => {
+    const state = makeState({ plants: { lichen: 10 } });
+    const ashen = { ...state, legacy: { ...state.legacy, ash: 100 } };
+    const inTrial: GameState = { ...ashen, trial: 'poorSoil' };
+    const lichenHumus = (s: GameState): number =>
+      getProduction(s).lines.humus.find((line) => line.source === 'lichen')?.amount ?? 0;
+    expect(lichenHumus(ashen)).toBeCloseTo(lichenHumus(state) * (1 + ASH_PRODUCTION_BONUS * 100));
+    expect(lichenHumus(inTrial)).toBeCloseTo(
+      lichenHumus(state) *
+        TRIALS.poorSoil.humus *
+        (1 + ASH_PRODUCTION_BONUS * 100 * TRIAL_ASH_SHARE),
+    );
+    expect(ashAgeing(inTrial, 'oak') - 1).toBeCloseTo(
+      (ashAgeing(ashen, 'oak') - 1) * TRIAL_ASH_SHARE,
+    );
   });
 
   it('poor soil halves Humus', () => {

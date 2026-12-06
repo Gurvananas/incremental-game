@@ -28,7 +28,13 @@ import { siltStorage } from './exchanges';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
 import { hasDiscovery, isBalanceActive } from './unlocks';
-import { currentTrial, plantRewardFactor, rewardFactor, speciesRewardFactor } from './trials';
+import {
+  activeAsh,
+  currentTrial,
+  plantRewardFactor,
+  rewardFactor,
+  speciesRewardFactor,
+} from './trials';
 
 export type PerResource = Record<ResourceId, number>;
 export type PerSpecies<T> = Record<SpeciesId, T>;
@@ -417,7 +423,7 @@ export function getProduction(state: GameState): Production {
   scale('seeds', seedBonus, true);
   scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty) * (trial?.humus ?? 1), false);
   scale('water', trial?.water ?? 1, false);
-  const ash = 1 + ASH_PRODUCTION_BONUS * state.legacy.ash;
+  const ash = 1 + ASH_PRODUCTION_BONUS * activeAsh(state);
   for (const id of RESOURCE_IDS) {
     let factor = ash;
     for (const discovery of state.discoveries) {

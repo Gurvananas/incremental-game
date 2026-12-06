@@ -148,6 +148,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 
 **Règles précisées en v1.0 (équilibrage)**
 
+- **La Cendre à moitié pendant une Épreuve** : production et vieillissement des chênes ne comptent que la moitié de la Cendre. Avec toute la Cendre, une Épreuve au 4e Feu ne coûtait presque rien (×0,99 à ×1,18 jusqu'à la Pyrophytie) ; à moitié, elle coûte ×1,65 à ×1,76 (cible ×1,5 à ×2). Sans Cendre du tout, c'était ×3,8 à ×4,2 au 4e Feu, et presque aucune Épreuve n'atteignait la Pyrophytie en 48 h au 1er Feu.
 - **Sécheresse éternelle** divise par 2 toute l'Eau gagnée, pas seulement la pluie : la pluie n'apporte que 0,5 Eau par seconde sur 5 à 6 dans une forêt de l'Ère IV, la mousse et les mares font le reste. Pluie seule divisée par 2, l'Épreuve allait aussi vite que la partie libre.
 - **Sans prédateurs** : sans Renard ni Loup pour les tenir, les lapins s'étendent seuls à toutes les niches d'Herbe libres (en plus de celles qu'on leur donne). Le surpâturage devient réel au-delà de 75 % ; les Ronces protègent les semis. Avant, un joueur qui ne donnait pas plus de 75 % des prairies aux lapins ne voyait aucune différence.
 - **Monoculture sans Pins pyrophytes** : un Feu qui lance la Monoculture ne laisse pas repousser les pins. Leurs semis choisissaient l'essence unique avant le joueur, et le pin interdit le chêne, donc la Pyrophytie. Le chêne n'arrive qu'avec la Canopée (Ère V) : tout miser sur lui demande assez de Cendre pour atteindre l'Ère V sans arbre ; sinon, on gagne l'Épreuve avec le bouleau ou le pin, et la partie finit par un Feu pauvre.
@@ -479,6 +480,18 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4)._ Les cinq Épreuves sont gag
 | Sans prédateurs      | ×0,96          | ×1,00         | ×1,10                   | ×1,03              |
 
 Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). Corrigé en v1.0 (« Monoculture sans Pins pyrophytes »).
+
+_Mesure du 6 décembre 2026 (v1.0, graines 1 à 4, jusqu'à la Pyrophytie, plafond 60 h)_, avec les règles v1.0 des Épreuves (Cendre à moitié, Eau × 0,5, lapins sans limite, pas de Pins pyrophytes en Monoculture). Partie libre : 24 h 35 – 35 h 34 au 1er Feu, 8 h 48 – 9 h 47 au 4e. Toutes les Épreuves sont gagnées, leurs contraintes tiennent.
+
+| Épreuve              | Pyrophytie, 1er Feu | Pyrophytie, 4e Feu | Ère V, 1er Feu |
+| -------------------- | ------------------- | ------------------ | -------------- |
+| Sécheresse éternelle | ×1,20               | ×1,65              | 7 h 03         |
+| Printemps silencieux | ×1,41               | ×1,67              | 12 h 23        |
+| Sol pauvre           | ×1,50               | ×1,76              | 12 h 54        |
+| Monoculture          | jamais (60 h)       | ×1,69              | 6 h 16         |
+| Sans prédateurs      | ×1,26               | ×1,69              | 5 h 24         |
+
+Au 4e Feu, une Épreuve demande environ 15 h au lieu de 9 h 30 : les cinq coûtent une trentaine d'heures, pour cinq récompenses et 15 Graines dormantes. L'écart vient surtout de la Cendre à moitié, et les Épreuves coûtent presque toutes pareil ; leurs contraintes se sentent dans la course à l'Ère V (partie libre : 3 h 47 au 1er Feu). Avec toute la Cendre, les nouvelles contraintes retardent l'Ère V (Sécheresse ×1,38, Sans prédateurs ×1,18 au 1er Feu) mais pas la Pyrophytie, réglée par l'attente du premier vieux chêne. En Monoculture au 1er Feu, le joueur simulé attend le chêne 3 h puis prend une autre essence : Épreuve gagnée, partie sans Pyrophytie.
 
 **Le plafond des parties suivantes** (mesure de la v0.5) : dès la 4e partie, les parties ne raccourcissaient plus (15 h 44 – 18 h 41 à la 5e), alors que chaque Feu ajoutait environ 100 Cendre. La chronologie d'une 5e partie l'expliquait : Ère VI à 4 h 30, puis 7 h d'attente du premier vieux chêne, puis 1 000 Cernes en 3 h 30. Corrigé par « la Cendre nourrit le sol » (voir « Règles précisées en v1.0 »). Trois pistes ont été comparées au simulateur : 0,2 % par point de Cendre (retenue : 5e partie entre 10 h 59 et 12 h 28, chaque partie plus courte que la précédente), 0,4 % (trop fort : 5e partie sous 10 h, une partie à 48 % de la précédente), et un avantage à 5 niveaux (+15 % chacun, proche à la 5e partie mais plafonné une fois acheté).
 

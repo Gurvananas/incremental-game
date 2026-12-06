@@ -21,7 +21,7 @@ import { SPECIES_IDS } from '../data/species';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { createInitialState, type GameState, type Legacy, type Seedling } from './state';
-import { afterProgress } from './trials';
+import { activeAsh, afterProgress } from './trials';
 import { getEra } from './unlocks';
 import { TRIALS, type TrialId } from '../data/trials';
 
@@ -40,7 +40,7 @@ export function livingSpecies(state: GameState): string[] {
 
 /** Ash feeds the soil: how much faster a tree of this kind grows old (1 = no change). */
 export function ashAgeing(state: GameState, plant: PlantId): number {
-  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * state.legacy.ash : 1;
+  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * activeAsh(state) : 1;
 }
 
 export interface FireGains {

@@ -840,7 +840,7 @@ export const en = {
   'wiki.fire.seeds':
     'Diversity becomes dormant seeds: one per living species above {threshold}. A plant counts once it has an adult, an animal once it has at least one individual.',
   'wiki.fire.trials':
-    'With {perk}, a Fire can start a trial instead: the next forest grows under a constraint until the following Fire. Reaching {era} under it wins the trial for good: a lasting reward and {seeds} dormant seeds.',
+    'With {perk}, a Fire can start a trial instead: the next forest grows under a constraint until the following Fire. Ash only works at {ash}% meanwhile. Reaching {era} under it wins the trial for good: a lasting reward and {seeds} dormant seeds.',
   'wiki.fire.kept':
     'What survives the Fire: Ash, dormant seeds, the seed bank and the naturalist’s notebook. Everything else burns: plantations, animals, discoveries, adaptations and resources, and the calendar starts again. Biomass of each living plantation:',
   'wiki.fire.bank':

@@ -17,6 +17,8 @@ export const ASH_PRODUCTION_BONUS = 0.01;
 /** Ash feeds the soil: each point makes these trees grow old this much faster. */
 export const ASH_AGEING_PER_POINT = 0.002;
 export const ASH_AGEING_PLANTS: readonly PlantId[] = ['oak'];
+/** During a trial, Ash works at this share (production and ageing): a trial is a real detour. */
+export const TRIAL_ASH_SHARE = 0.5;
 
 /** Dormant seeds = living species at the Fire minus this. */
 export const DORMANT_SPECIES_THRESHOLD = 10;
