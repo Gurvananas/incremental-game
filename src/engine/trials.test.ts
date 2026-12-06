@@ -5,6 +5,7 @@ import { EARLY_SPIRIT_DISCOVERY } from '../data/prestige';
 import { TRIALS, TRIAL_DORMANT_SEEDS } from '../data/trials';
 import { discover, plant } from './actions';
 import { burn, buyPerk, canStartTrial } from './prestige';
+import { getCapacity, getNiches } from './habitat';
 import { getProduction } from './production';
 import { deserialize, serialize } from './save';
 import type { GameState } from './state';
@@ -36,7 +37,7 @@ describe('trials', () => {
     expect(next.trial).toBe('eternalDrought');
     expect(next.legacy.fires).toBe(1);
     expect(rainOf(next)).toBeCloseTo(
-      BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER.spring * TRIALS.eternalDrought.rain,
+      BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER.spring * TRIALS.eternalDrought.water,
     );
     // A plain Fire ends it.
     expect(burn({ ...next, discoveries: DISCOVERY_IDS.slice(0, 9) }).trial).toBeNull();
@@ -51,6 +52,25 @@ describe('trials', () => {
     const free = makeState({ discoveries: ['predation'] });
     expect(isSpeciesUnlocked(free, 'fox')).toBe(true);
     expect(isSpeciesUnlocked({ ...free, trial: 'noPredators' }, 'fox')).toBe(false);
+  });
+
+  it('eternal drought cuts all Water, from moss as well as rain', () => {
+    const state = makeState({ plants: { moss: 10 } });
+    const dry: GameState = { ...state, trial: 'eternalDrought' };
+    const fromMoss = (s: GameState): number =>
+      getProduction(s).lines.water.find((line) => line.source === 'moss')?.amount ?? 0;
+    expect(fromMoss(state)).toBeGreaterThan(0);
+    expect(fromMoss(dry)).toBeCloseTo(fromMoss(state) * TRIALS.eternalDrought.water);
+  });
+
+  it('no predators: rabbits take every free grassland niche', () => {
+    const state = makeState({ plants: { grass: 20 }, discoveries: ['foodChain'] });
+    const free = { ...state, assignments: { ...state.assignments, rabbit: 2 } };
+    const grassland = getNiches(free).grassland;
+    expect(grassland).toBeGreaterThan(2);
+    expect(getCapacity(free, 'rabbit')).toBe(2);
+    expect(getCapacity({ ...free, trial: 'noPredators' }, 'rabbit')).toBe(grassland);
+    expect(getCapacity({ ...free, trial: 'poorSoil' }, 'rabbit')).toBe(2);
   });
 
   it('poor soil halves Humus', () => {

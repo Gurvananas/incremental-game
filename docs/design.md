@@ -148,6 +148,8 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 
 **Règles précisées en v1.0 (équilibrage)**
 
+- **Sécheresse éternelle** divise par 2 toute l'Eau gagnée, pas seulement la pluie : la pluie n'apporte que 0,5 Eau par seconde sur 5 à 6 dans une forêt de l'Ère IV, la mousse et les mares font le reste. Pluie seule divisée par 2, l'Épreuve allait aussi vite que la partie libre.
+- **Sans prédateurs** : sans Renard ni Loup pour les tenir, les lapins s'étendent seuls à toutes les niches d'Herbe libres (en plus de celles qu'on leur donne). Le surpâturage devient réel au-delà de 75 % ; les Ronces protègent les semis. Avant, un joueur qui ne donnait pas plus de 75 % des prairies aux lapins ne voyait aucune différence.
 - **Monoculture sans Pins pyrophytes** : un Feu qui lance la Monoculture ne laisse pas repousser les pins. Leurs semis choisissaient l'essence unique avant le joueur, et le pin interdit le chêne, donc la Pyrophytie. Le chêne n'arrive qu'avec la Canopée (Ère V) : tout miser sur lui demande assez de Cendre pour atteindre l'Ère V sans arbre ; sinon, on gagne l'Épreuve avec le bouleau ou le pin, et la partie finit par un Feu pauvre.
 - **La Cendre nourrit le sol** : chaque point fait vieillir les chênes 0,2 % plus vite (×1,5 à 250 Cendre), en plus du +1 % de production. Sans elle, les parties suivantes plafonnaient vers 15 h : à la 5e partie, la forêt attendait 7 h que son premier chêne vieillisse, temps sur lequel la Cendre n'avait aucune prise. La première partie ne change pas.
 
@@ -373,13 +375,13 @@ Par exemple, un premier feu en Ère VI avec B = 3 500 et 22 espèces donne 25 Ce
 
 **Épreuves.** Ce sont des parties avec une contrainte, l'équivalent des défis de Kittens Game. On en réussit une en atteignant l'Ère V. Chacune donne une récompense permanente et 3 Graines dormantes.
 
-| Épreuve              | Contrainte                | Récompense permanente            |
-| -------------------- | ------------------------- | -------------------------------- |
-| Sécheresse éternelle | Pluie divisée par 2       | +50 % d'Eau pour la Mousse       |
-| Printemps silencieux | Aucun pollinisateur       | +10 % de Graines pour les fleurs |
-| Sol pauvre           | Humus × 0,5               | +25 % pour les vers de terre     |
-| Monoculture          | Une seule essence d'arbre | Épidémies 50 % moins fortes      |
-| Sans prédateurs      | Ni Renard ni Loup         | Surpâturage 25 % moins fort      |
+| Épreuve              | Contrainte                                                               | Récompense permanente            |
+| -------------------- | ------------------------------------------------------------------------ | -------------------------------- |
+| Sécheresse éternelle | Eau × 0,5 (pluie, mousse, mares)                                         | +50 % d'Eau pour la Mousse       |
+| Printemps silencieux | Aucun pollinisateur                                                      | +10 % de Graines pour les fleurs |
+| Sol pauvre           | Humus × 0,5                                                              | +25 % pour les vers de terre     |
+| Monoculture          | Une seule essence d'arbre                                                | Épidémies 50 % moins fortes      |
+| Sans prédateurs      | Ni Renard ni Loup ; les lapins prennent toutes les niches d'Herbe libres | Surpâturage 25 % moins fort      |
 
 Une couche de prestige au-dessus de l'Incendie, par exemple une Ère glaciaire qui remettrait la Cendre à zéro, reste à décider pour plus tard.
 
