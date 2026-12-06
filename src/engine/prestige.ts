@@ -1,6 +1,8 @@
 import { DISCOVERIES, DISCOVERY_IDS } from '../data/discoveries';
-import { PLANTS, PLANT_IDS } from '../data/plants';
+import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import {
+  ASH_AGEING_PER_POINT,
+  ASH_AGEING_PLANTS,
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
   DORMANT_SPECIES_THRESHOLD,
@@ -34,6 +36,11 @@ export function livingSpecies(state: GameState): string[] {
     ...PLANT_IDS.filter((id) => state.plants[id] > 0 && PLANTS[id].biomass > 0),
     ...SPECIES_IDS.filter((id) => state.animals[id] >= 1),
   ];
+}
+
+/** Ash feeds the soil: how much faster a tree of this kind grows old (1 = no change). */
+export function ashAgeing(state: GameState, plant: PlantId): number {
+  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * state.legacy.ash : 1;
 }
 
 export interface FireGains {

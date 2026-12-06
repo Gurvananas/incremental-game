@@ -35,6 +35,7 @@ import { getCalendar } from './calendar';
 import { getSurface } from './forest';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
+import { ashAgeing } from './prestige';
 import { passRitualDay, ritualAgeing } from './spirit';
 import { rewardFactor } from './trials';
 import { areExchangesUnlocked } from './exchanges';
@@ -212,10 +213,10 @@ export function runDay(state: GameState, day: number): GameState {
     events.push({ kind: 'fell', plant, count, cause });
   };
 
-  // Every adult tree has its own time left before old age (a ritual can hurry it).
+  // Every adult tree has its own time left before old age (a ritual or Ash can hurry it).
   const ageing: AgeingTree[] = [];
   for (const tree of reconcileAgeing(state.ageing, plants, old, dice)) {
-    const daysLeft = tree.daysLeft - ritualAgeing(state, tree.plant);
+    const daysLeft = tree.daysLeft - ritualAgeing(state, tree.plant) * ashAgeing(state, tree.plant);
     if (daysLeft <= 0) {
       old[tree.plant] += 1;
     } else {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { burn, canBurn, getFireGains } from '../src/engine/prestige';
+import { burn, canBurn } from '../src/engine/prestige';
+import { runCampaign } from './campaign';
 import { runSimulation } from './simulate';
-import { buyPerks } from './strategy';
 
 /** One long run shared by the pacing checks: a first game, played for 8 hours. */
 const report = runSimulation({ seed: 1, seconds: 480 * 60 });
@@ -83,29 +83,36 @@ describe('pacing (simulated active player)', () => {
   });
 });
 
-/** A full prestige loop: play to Era IV, let it burn, spend the dormant seeds, play again. */
+/** A short campaign: two runs, each burned as soon as it reaches Era IV. */
 describe('prestige loop', () => {
-  const first = runSimulation({ seed: 2, seconds: 200 * 60 });
-  const gains = getFireGains(first.final);
-  const reborn = buyPerks(burn(first.final));
-  const second = runSimulation({ seed: 2, initial: reborn, seconds: 90 * 60 });
+  const campaign = runCampaign({
+    seed: 2,
+    runs: 2,
+    rule: () => (state, second) => second % 60 === 0 && canBurn(state),
+    maxSeconds: 210 * 60,
+  });
+  const [first, second] = campaign.runs;
 
-  it('reaches Era IV, where a Fire is possible, and earns dormant seeds from diversity', () => {
-    expect(canBurn(first.final)).toBe(true);
-    expect(gains.dormantSeeds).toBeGreaterThan(0);
-    expect(reborn.legacy.fires).toBe(1);
+  it('burns each run as soon as Era IV is reached, and earns dormant seeds from diversity', () => {
+    expect(campaign.runs.map((run) => [run.burned, run.ruleBurned])).toEqual([
+      [true, true],
+      [true, true],
+    ]);
+    expect(first?.dormantSeeds).toBeGreaterThan(0);
+    expect(campaign.next.legacy.fires).toBe(2);
   });
 
   it('spends the dormant seeds in the seed bank', () => {
-    expect(Object.values(reborn.legacy.perks).some((level) => level > 0)).toBe(true);
+    expect(Object.keys(first?.perksBought ?? {})).not.toEqual([]);
   });
 
   it('makes the second run faster than the first', () => {
-    expect(minutes(second.milestones.eras[3])).toBeLessThan(minutes(first.milestones.eras[3]));
+    expect(minutes(second?.milestones.eras[3])).toBeLessThan(minutes(first?.milestones.eras[3]));
+    expect(second?.seconds).toBeLessThan(first?.seconds ?? 0);
   });
 
   it('keeps every invariant after the Fire', () => {
-    expect(second.violations).toEqual([]);
+    expect(campaign.runs.flatMap((run) => run.violations)).toEqual([]);
   });
 });
 

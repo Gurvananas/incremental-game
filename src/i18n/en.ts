@@ -833,6 +833,8 @@ export const en = {
   'wiki.fire.ash':
     'What burns becomes Ash: each point adds {bonus}% to all production, in every later forest, for good. Discoveries that multiply it: {boosters}.',
   'wiki.fire.ashFormula': 'Ash = floor((biomass − {threshold}) / {per})',
+  'wiki.fire.ageing':
+    'Ash also feeds the soil: each point makes these trees grow old {bonus}% faster: {trees}. Later forests reach their venerables sooner, Fire after Fire.',
   'wiki.fire.seeds':
     'Diversity becomes dormant seeds: one per living species above {threshold}. A plant counts once it has an adult, an animal once it has at least one individual.',
   'wiki.fire.trials':

@@ -20,6 +20,8 @@ export interface SimulationOptions {
   /** Real seconds to play. */
   readonly seconds: number;
   readonly profile?: BotProfile;
+  /** Ends the run early when it returns true (e.g. the player decides to burn). */
+  readonly stopWhen?: (state: GameState, second: number) => boolean;
 }
 
 /** Real seconds from the start of the run at which something first happened. */
@@ -43,6 +45,8 @@ export interface Sample {
 
 export interface SimulationReport {
   readonly final: GameState;
+  /** Real seconds actually played: fewer than asked when the run was stopped. */
+  readonly seconds: number;
   readonly milestones: Milestones;
   /** One sample at the start of each season. */
   readonly samples: readonly Sample[];
@@ -75,6 +79,7 @@ export function runSimulation({
   initial,
   seconds,
   profile = ACTIVE_PLAYER,
+  stopWhen,
 }: SimulationOptions): SimulationReport {
   let state = initial ?? createInitialState(seed);
   let firstPlant: number | undefined;
@@ -93,7 +98,11 @@ export function runSimulation({
   const violations: string[] = [];
   let lastSeason = getDate(state).season;
 
+  let played = 0;
   for (let second = 0; second < seconds; second++) {
+    if (stopWhen?.(state, second) === true) {
+      break;
+    }
     // After the first hour the player checks in every few seconds, not every second.
     const decides = second < 3600 || second % LATE_DECISION_EVERY === 0;
     const turn = decides ? botTurn(state, second, profile) : { state, bought: false };
@@ -125,9 +134,10 @@ export function runSimulation({
       samples.push({ second: second + 1, date, state });
       lastSeason = date.season;
     }
+    played = second + 1;
   }
 
   const rest = { discoveries, eras, species, longestWait, longestWaitFrom };
   const milestones: Milestones = firstPlant === undefined ? rest : { firstPlant, ...rest };
-  return { final: state, milestones, samples, violations };
+  return { final: state, seconds: played, milestones, samples, violations };
 }

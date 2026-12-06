@@ -32,3 +32,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run sim:long
+
+  # Several runs in a row, each ended by a Fire (v1.0 balancing). Measures only, never blocks.
+  campaigns:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate,early --json=campaigns.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaigns
+          path: campaigns.json
