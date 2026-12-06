@@ -471,7 +471,8 @@ export const en = {
   'perk.lichenMemory.name': 'Lichen memory',
   'perk.lichenMemory.desc': 'The first {count} discoveries are known from the start.',
   'perk.pyrophyticPines.name': 'Pyrophytic pines',
-  'perk.pyrophyticPines.desc': 'After the Fire, {percent}% of the pines come back as seedlings.',
+  'perk.pyrophyticPines.desc':
+    'After the Fire, {percent}% of the pines come back as seedlings (not under Monoculture).',
   'perk.ancestralSong.name': 'Ancestral song',
   'perk.ancestralSong.desc': '+{percent}% Songs.',
   'perk.earlySpirit.name': 'Early spirit',
@@ -481,7 +482,7 @@ export const en = {
   'perk.controlledFires.desc': 'Opens the trials: forests grown under a constraint.',
   'trials.title': 'Trials',
   'trials.intro':
-    'A trial is a Fire whose next forest grows under a constraint. Reach Era {numeral} under it to win a lasting reward and {seeds} dormant seeds.',
+    'A trial is a Fire whose next forest grows under a constraint, and Ash only works at {ash}%. Reach Era {numeral} under it to win a lasting reward and {seeds} dormant seeds.',
   'trials.reward': 'reward: {reward}',
   'trials.confirm':
     'The whole forest will burn, and the next one will grow under the trial “{name}”. Let it burn?',
@@ -489,10 +490,11 @@ export const en = {
   'trials.currentWon': 'Trial won: {name}. The constraint lasts until the next Fire.',
   'trials.won': 'won',
   'trials.running': 'under way',
-  'trial.rain': 'rain ×{factor}',
+  'trial.water': 'Water ×{factor}',
   'trial.humus': 'Humus ×{factor}',
   'trial.banned': 'no {names}',
   'trial.singleTree': 'a single kind of tree',
+  'trial.wildGrazers': 'grazers take every free grassland niche',
   'trial.reward.plant': '+{percent}% {resource} from {name}',
   'trial.reward.species': '+{percent}% from {name}',
   'trial.reward.beetles': 'bark beetles do {percent}% less harm',
@@ -838,7 +840,7 @@ export const en = {
   'wiki.fire.seeds':
     'Diversity becomes dormant seeds: one per living species above {threshold}. A plant counts once it has an adult, an animal once it has at least one individual.',
   'wiki.fire.trials':
-    'With {perk}, a Fire can start a trial instead: the next forest grows under a constraint until the following Fire. Reaching {era} under it wins the trial for good: a lasting reward and {seeds} dormant seeds.',
+    'With {perk}, a Fire can start a trial instead: the next forest grows under a constraint until the following Fire. Ash only works at {ash}% meanwhile. Reaching {era} under it wins the trial for good: a lasting reward and {seeds} dormant seeds.',
   'wiki.fire.kept':
     'What survives the Fire: Ash, dormant seeds, the seed bank and the naturalist’s notebook. Everything else burns: plantations, animals, discoveries, adaptations and resources, and the calendar starts again. Biomass of each living plantation:',
   'wiki.fire.bank':

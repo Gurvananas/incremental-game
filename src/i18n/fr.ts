@@ -492,7 +492,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.lichenMemory.name': 'Mémoire du lichen',
   'perk.lichenMemory.desc': 'Les {count} premières découvertes sont acquises dès le départ.',
   'perk.pyrophyticPines.name': 'Pins pyrophytes',
-  'perk.pyrophyticPines.desc': "Après l'Incendie, {percent} % des pins repoussent en semis.",
+  'perk.pyrophyticPines.desc':
+    "Après l'Incendie, {percent} % des pins repoussent en semis (pas en Monoculture).",
   'perk.ancestralSong.name': 'Chant ancestral',
   'perk.ancestralSong.desc': '+{percent} % de Chants.',
   'perk.earlySpirit.name': 'Esprit précoce',
@@ -502,7 +503,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.controlledFires.desc': 'Ouvre les Épreuves : des forêts qui poussent sous une contrainte.',
   'trials.title': 'Épreuves',
   'trials.intro':
-    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
+    'Une Épreuve est un Incendie dont la forêt suivante pousse sous une contrainte, et la Cendre n’y agit qu’à {ash} %. Atteindre l’Ère {numeral} malgré elle donne une récompense durable et {seeds} Graines dormantes.',
   'trials.reward': 'récompense : {reward}',
   'trials.confirm':
     'Toute la forêt va brûler, et la suivante poussera sous l’Épreuve « {name} ». La laisser brûler ?',
@@ -510,10 +511,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'trials.currentWon': 'Épreuve réussie : {name}. La contrainte dure jusqu’au prochain Incendie.',
   'trials.won': 'réussie',
   'trials.running': 'en cours',
-  'trial.rain': 'pluie ×{factor}',
+  'trial.water': 'Eau ×{factor}',
   'trial.humus': 'Humus ×{factor}',
   'trial.banned': 'sans : {names}',
   'trial.singleTree': 'une seule essence d’arbre',
+  'trial.wildGrazers': 'les brouteurs prennent toutes les niches d’Herbe libres',
   'trial.reward.plant': '+{percent} % de {resource} pour : {name}',
   'trial.reward.species': '+{percent} % pour : {name}',
   'trial.reward.beetles': 'scolytes {percent} % moins nuisibles',
@@ -874,7 +876,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fire.seeds':
     "La diversité devient des graines dormantes : une par espèce vivante au-delà de {threshold}. Une plante compte dès qu'elle a un adulte, un animal dès qu'il a au moins un individu.",
   'wiki.fire.trials':
-    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
+    'Avec {perk}, un Incendie peut lancer une Épreuve : la forêt suivante pousse sous une contrainte jusqu’au prochain Feu. La Cendre n’y agit qu’à {ash} %. Atteindre {era} malgré elle réussit l’Épreuve pour de bon : une récompense durable et {seeds} Graines dormantes.',
   'wiki.fire.kept':
     "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
   'wiki.fire.bank':

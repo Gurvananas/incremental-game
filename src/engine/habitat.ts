@@ -5,6 +5,7 @@ import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import { BIOMES } from '../data/territory';
 import { nestBoxCavities } from './exchanges';
 import { adultTrees } from './forest';
+import { currentTrial } from './trials';
 import type { GameState } from './state';
 
 /** Niches offered by adult plantations, old trees and animals that make some, per type. */
@@ -38,6 +39,9 @@ export function speciesIn(niche: NicheId): SpeciesId[] {
   return SPECIES_IDS.filter((id) => SPECIES[id].niche === niche);
 }
 
+/** Grazers living on grassland: under some trials, they share its free niches. */
+const grasslandGrazers = speciesIn('grassland').filter((id) => SPECIES[id].grazer);
+
 export function assignedIn(state: GameState, niche: NicheId): number {
   return speciesIn(niche).reduce((sum, id) => sum + state.assignments[id], 0);
 }
@@ -65,7 +69,8 @@ export function capacityFrom(
   const available = niches[niche];
   const assigned = assignedIn(state, niche);
   if (assigned <= available) {
-    return state.assignments[id];
+    const wild = niche === 'grassland' && SPECIES[id].grazer && currentTrial(state)?.wildGrazers;
+    return state.assignments[id] + (wild ? (available - assigned) / grasslandGrazers.length : 0);
   }
   return assigned === 0 ? 0 : (state.assignments[id] * available) / assigned;
 }

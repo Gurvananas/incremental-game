@@ -28,7 +28,13 @@ import { siltStorage } from './exchanges';
 import { capacityFrom, getNiches } from './habitat';
 import type { GameState } from './state';
 import { hasDiscovery, isBalanceActive } from './unlocks';
-import { currentTrial, plantRewardFactor, rewardFactor, speciesRewardFactor } from './trials';
+import {
+  activeAsh,
+  currentTrial,
+  plantRewardFactor,
+  rewardFactor,
+  speciesRewardFactor,
+} from './trials';
 
 export type PerResource = Record<ResourceId, number>;
 export type PerSpecies<T> = Record<SpeciesId, T>;
@@ -254,12 +260,12 @@ export function getProduction(state: GameState): Production {
 
   // Rain, then what plants drink against what comes in.
   const rain =
-    BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER[season] * weather.rain * (trial?.rain ?? 1);
+    BASE_RAIN_PER_SECOND * SEASON_RAIN_MULTIPLIER[season] * weather.rain * (trial?.water ?? 1);
   lines.water.push({ source: 'rain', count: 0, amount: rain });
   let waterIncome = rain;
   let waterDemand = 0;
   for (const plant of PLANT_IDS) {
-    waterIncome += state.plants[plant] * (PLANTS[plant].produces.water ?? 0);
+    waterIncome += state.plants[plant] * (PLANTS[plant].produces.water ?? 0) * (trial?.water ?? 1);
     waterDemand += owned[plant] * PLANTS[plant].drinks * drinking;
   }
   const waterSupply = satisfaction(state.resources.water, waterIncome, waterDemand);
@@ -416,7 +422,8 @@ export function getProduction(state: GameState): Production {
   };
   scale('seeds', seedBonus, true);
   scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty) * (trial?.humus ?? 1), false);
-  const ash = 1 + ASH_PRODUCTION_BONUS * state.legacy.ash;
+  scale('water', trial?.water ?? 1, false);
+  const ash = 1 + ASH_PRODUCTION_BONUS * activeAsh(state);
   for (const id of RESOURCE_IDS) {
     let factor = ash;
     for (const discovery of state.discoveries) {

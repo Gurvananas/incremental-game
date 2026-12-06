@@ -6,6 +6,7 @@ import { PLANTS, PLANT_IDS, type PlantId } from '../src/data/plants';
 import { RESOURCE_IDS, type Amounts, type ResourceId } from '../src/data/resources';
 import { SPECIES_IDS } from '../src/data/species';
 import { DROUGHT_WATER_SHARE } from '../src/data/threats';
+import { TRIALS } from '../src/data/trials';
 import { getDate } from '../src/engine/calendar';
 import type { RitualId } from '../src/data/spirit';
 import { castRitual } from '../src/engine/rituals';
@@ -34,6 +35,7 @@ import {
   isAdaptationAvailable,
   isDiscoveryAvailable,
   isPlantUnlocked,
+  isPlantedTree,
   isSpeciesUnlocked,
   ownedCount,
 } from '../src/engine/unlocks';
@@ -50,6 +52,11 @@ export interface BotProfile {
   readonly patienceGrowth: number;
   /** Share of the grassland it lets rabbits have (more means overgrazing). */
   readonly rabbitShare: number;
+  /**
+   * Under monoculture, it keeps the single tree for the oak (the only way to venerables
+   * and Pyrophytia) this many seconds, then settles for another tree to win the trial.
+   */
+  readonly waitForOakSeconds: number;
 }
 
 /** A reasonable first-time player: clicks for two minutes, then lets the game run. */
@@ -59,6 +66,7 @@ export const ACTIVE_PLAYER: BotProfile = {
   patienceSeconds: 60,
   patienceGrowth: 0.03,
   rabbitShare: 0.5,
+  waitForOakSeconds: 3 * 3600,
 };
 
 /** Resources whose storage is too small for something the player wants now. */
@@ -102,11 +110,14 @@ function isUseful(state: GameState, id: PlantId, blocked: Set<ResourceId>): bool
 }
 
 /** Picks the plantation to save for: the one owned the least, among those useful and reachable soon. */
-function target(state: GameState, patience: number): PlantId | undefined {
+function target(state: GameState, patience: number, oakOnly: boolean): PlantId | undefined {
   const blocked = blockedStorage(state);
   const production = getProduction(state);
   const candidates = PLANT_IDS.filter((id) => {
     if (!isPlantUnlocked(state, id) || !isUseful(state, id, blocked) || !hasOldTreeFor(state, id)) {
+      return false;
+    }
+    if (oakOnly && isPlantedTree(id) && id !== 'oak') {
       return false;
     }
     const affordability = getAffordability(state, getPlantCost(state, id), production);
@@ -346,8 +357,12 @@ export function botTurn(
   next = cast.state;
   bought ||= cast.bought;
   const patience = profile.patienceSeconds + profile.patienceGrowth * elapsedSeconds;
+  const oakOnly =
+    next.trial !== null &&
+    TRIALS[next.trial].singleTree &&
+    elapsedSeconds < profile.waitForOakSeconds;
   for (let i = 0; i < 20; i++) {
-    const id = target(next, patience);
+    const id = target(next, patience, oakOnly);
     if (id === undefined || !canAfford(next, getPlantCost(next, id))) {
       break;
     }

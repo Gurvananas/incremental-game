@@ -21,9 +21,9 @@ import { SPECIES_IDS } from '../data/species';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { createInitialState, type GameState, type Legacy, type Seedling } from './state';
-import { afterProgress } from './trials';
+import { activeAsh, afterProgress } from './trials';
 import { getEra } from './unlocks';
-import type { TrialId } from '../data/trials';
+import { TRIALS, type TrialId } from '../data/trials';
 
 /** Biomass: the weight of every living plantation (an herb 0.1, a birch 10, an oak 50...). */
 export function getBiomass(state: GameState): number {
@@ -40,7 +40,7 @@ export function livingSpecies(state: GameState): string[] {
 
 /** Ash feeds the soil: how much faster a tree of this kind grows old (1 = no change). */
 export function ashAgeing(state: GameState, plant: PlantId): number {
-  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * state.legacy.ash : 1;
+  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * activeAsh(state) : 1;
 }
 
 export interface FireGains {
@@ -166,9 +166,11 @@ export function burn(state: GameState, trial: TrialId | null = null): GameState 
     notebook: [...new Set([...state.legacy.notebook, ...livingSpecies(state)])],
   };
   const perks = legacy.perks;
+  // Under monoculture, pine seedlings would choose the single tree before the player does.
+  const pinesReturn = perks.pyrophyticPines > 0 && (trial === null || !TRIALS[trial].singleTree);
   const leftovers = {
     seeds: perks.soilBank > 0 ? Math.floor(state.resources.seeds * SOIL_BANK_SHARE) : 0,
-    pines: perks.pyrophyticPines > 0 ? Math.floor(state.plants.pine * PYROPHYTIC_PINES_SHARE) : 0,
+    pines: pinesReturn ? Math.floor(state.plants.pine * PYROPHYTIC_PINES_SHARE) : 0,
   };
   const [, seed] = nextRandom(state.rng);
   const next = startRun(seed, legacy, leftovers);

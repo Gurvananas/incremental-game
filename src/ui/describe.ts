@@ -353,8 +353,8 @@ export function describePerk(id: PerkId): string {
 export function describeTrialConstraint(id: TrialId): string {
   const def = TRIALS[id];
   const parts: string[] = [];
-  if (def.rain !== 1) {
-    parts.push(t('trial.rain', { factor: amount(def.rain) }));
+  if (def.water !== 1) {
+    parts.push(t('trial.water', { factor: amount(def.water) }));
   }
   if (def.humus !== 1) {
     parts.push(t('trial.humus', { factor: amount(def.humus) }));
@@ -364,6 +364,9 @@ export function describeTrialConstraint(id: TrialId): string {
   }
   if (def.singleTree) {
     parts.push(t('trial.singleTree'));
+  }
+  if (def.wildGrazers) {
+    parts.push(t('trial.wildGrazers'));
   }
   return parts.join(' · ');
 }

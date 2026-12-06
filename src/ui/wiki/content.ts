@@ -33,6 +33,7 @@ import {
   ASH_AGEING_PER_POINT,
   ASH_AGEING_PLANTS,
   ASH_PRODUCTION_BONUS,
+  TRIAL_ASH_SHARE,
   DORMANT_SPECIES_THRESHOLD,
   FIRE_MIN_ERA,
   PERKS,
@@ -1439,6 +1440,7 @@ function fireSection(): Block[] {
         perk: to(t('perk.controlledFires.name'), anchor('perk', 'controlledFires')),
         era: eraLink(TRIAL_GOAL_ERA),
         seeds: num(TRIAL_DORMANT_SEEDS),
+        ash: pct(TRIAL_ASH_SHARE),
       }),
     },
     {
