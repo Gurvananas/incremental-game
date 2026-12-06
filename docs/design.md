@@ -146,6 +146,10 @@ Les bâtiments sont des plantations. Leur prix est multiplié par 1,15 à chaque
 
 Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » environ 40 minutes. Les chiffres sont des valeurs de départ à régler au simulateur.
 
+**Règles précisées en v1.0 (équilibrage)**
+
+- **La Cendre nourrit le sol** : chaque point fait vieillir les chênes 0,2 % plus vite (×1,5 à 250 Cendre), en plus du +1 % de production. Sans elle, les parties suivantes plafonnaient vers 15 h : à la 5e partie, la forêt attendait 7 h que son premier chêne vieillisse, temps sur lequel la Cendre n'avait aucune prise. La première partie ne change pas.
+
 **Règles précisées en v0.5 (les couches profondes)**
 
 - **Esprit** (onglet ouvert par la Bioluminescence). Rituels payés en Lueur, à effet temporaire. **Appel de la pluie** : 100 Lueur, 10 jours de pluie. **Bénédiction des semis** : 150 Lueur, les semis poussent deux fois plus vite pendant une saison (100 jours ; l'hiver les arrête toujours). Chaque lancer dans la même année coûte ×1,25 ; les prix reviennent à la base au début de chaque année. Relancer un rituel en cours ajoute toute sa durée.
@@ -332,7 +336,7 @@ Le Village a une particularité : si sa Confiance tombe trop bas, il coupe des a
 
 ## Prestige : l'Incendie
 
-L'Incendie remet la forêt à zéro. Il convertit la biomasse en Cendre, qui donne +1 % de production par point, et la biodiversité en Graines dormantes, qui achètent des avantages permanents.
+L'Incendie remet la forêt à zéro. Il convertit la biomasse en Cendre, qui donne +1 % de production par point et fait vieillir les chênes 0,2 % plus vite par point (la cendre enrichit le sol), et la biodiversité en Graines dormantes, qui achètent des avantages permanents.
 
 **Quand.** Le feu volontaire est possible dès l'Ère IV, mais il ne devient rentable qu'en Ère VI. La Découverte Pyrophytie montre le gain avant de confirmer. La première fois, une courte séquence de texte raconte le feu, puis les premières pousses dans la cendre.
 
@@ -427,13 +431,15 @@ N ← N + g × N × (1 − N / K)
 
 _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque partie avec la règle `rate`_ : 1re 41 h 14 – 46 h 44, 2e 22 h 24 – 32 h 17, 3e 20 h 29 – 22 h 51, 4e 15 h 54 – 18 h 25, 5e 15 h 44 – 18 h 41 ; 120 à 135 h pour cinq parties, 432 à 476 Cendre au bout. Les neuf avantages sont achetés au 3e Feu, puis les Graines dormantes s'accumulent sans usage (environ 50 à la 5e partie). Cendre par heure de jeu sur les cinq parties : `rate` 3,5, `pyrophytia` 3,1 (des parties un peu plus courtes), `early` 0,6 (il brûle en Ère V pour 1 à 9 Cendre et ne s'accélère presque pas) : un Feu avant l'Ère VI ne paie pas, comme prévu.
 
-**Garde-fous des parties suivantes** (`sim/targets.ts`, règle `rate`). Ils décrivent le jeu mesuré, pour repérer une régression ; ce ne sont pas des cibles d'équilibrage.
+**Objectifs des parties suivantes** (`sim/targets.ts`, règle `rate`, graines 1 à 4) :
 
-| Mesure                       | Garde-fou                                                                      |
+| Mesure                       | Objectif                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------ |
-| Feu de la 2e partie          | 20 à 33 h                                                                      |
-| Feu de la 3e partie          | 15 à 23 h                                                                      |
-| Feu des 4e et 5e parties     | 12 à 19 h                                                                      |
+| Feu de la 2e partie          | 20 à 32 h                                                                      |
+| Feu de la 3e partie          | 15 à 25 h                                                                      |
+| Feu de la 4e partie          | 13 à 17 h                                                                      |
+| Feu de la 5e partie          | 10 à 13 h                                                                      |
+| Chaque partie raccourcit     | chaque partie dure moins que la précédente                                     |
 | Pas d'emballement            | dès la 3e partie, chaque partie dure au moins 60 % de la précédente            |
 | Le Feu précoce reste perdant | la règle `early` donne moins de Cendre par heure que `rate`, graine par graine |
 
@@ -469,7 +475,7 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4)._ Les cinq Épreuves sont gag
 
 Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). À trancher avec l'équilibrage des Épreuves.
 
-**Le plafond des parties suivantes** est le premier chantier d'équilibrage de la v1.0. Dès la 4e partie, les parties ne raccourcissent plus (la 5e est parfois plus longue que la 4e), alors que chaque Feu ajoute environ 100 Cendre : la fin de partie dépend du calendrier (chênes de 40 ans, vénérables, 1 000 Cernes), sur lequel la Cendre n'a pas de prise. Entre l'Ère VI et la Pyrophytie, il reste 9 à 10 h quelle que soit la Cendre. L'objectif cible (par exemple chaque partie plus courte que la précédente jusqu'au 5e Feu, vers 10 à 12 h) sera fixé avec le correctif proposé, et remplacera alors le garde-fou.
+**Le plafond des parties suivantes** (mesure de la v0.5) : dès la 4e partie, les parties ne raccourcissaient plus (15 h 44 – 18 h 41 à la 5e), alors que chaque Feu ajoutait environ 100 Cendre. La chronologie d'une 5e partie l'expliquait : Ère VI à 4 h 30, puis 7 h d'attente du premier vieux chêne, puis 1 000 Cernes en 3 h 30. Corrigé par « la Cendre nourrit le sol » (voir « Règles précisées en v1.0 »). Trois pistes ont été comparées au simulateur : 0,2 % par point de Cendre (retenue : 5e partie entre 11 h et 12 h 30, chaque partie plus courte que la précédente), 0,4 % (trop fort : 5e partie sous 10 h, une partie à 48 % de la précédente), et un avantage à 5 niveaux (+15 % chacun, proche à la 5e partie mais plafonné une fois acheté).
 
 ## Interface et ambiance
 
@@ -540,5 +546,6 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 - [x] Prédation : vraie dynamique proies-prédateurs.
 - [x] Langue : anglais d'abord, français ensuite.
 - [ ] Faut-il une couche de prestige au-dessus de l'Incendie ? Quel en serait l'intérêt ?
-- [ ] Les parties suivantes doivent continuer à raccourcir : comment donner prise à la Cendre (ou aux Graines dormantes, sans usage après le 3e Feu) sur la fin de partie ? Voir « Le plafond des parties suivantes ».
+- [x] Les parties suivantes doivent continuer à raccourcir : la Cendre fait vieillir les chênes plus vite (v1.0).
+- [ ] Les Graines dormantes n'ont plus d'usage après le 3e Feu : faut-il des avantages à plusieurs niveaux, ou une couche de prestige au-dessus ?
 - [x] Rythme lent des arbres : confirmé.

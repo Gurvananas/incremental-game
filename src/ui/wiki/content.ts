@@ -30,6 +30,8 @@ import { NICHE_IDS, type NicheAmounts, type NicheId } from '../../data/niches';
 import {
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
+  ASH_AGEING_PER_POINT,
+  ASH_AGEING_PLANTS,
   ASH_PRODUCTION_BONUS,
   DORMANT_SPECIES_THRESHOLD,
   FIRE_MIN_ERA,
@@ -1397,6 +1399,13 @@ function fireSection(): Block[] {
       text: t('wiki.fire.ashFormula', {
         threshold: num(ASH_BIOMASS_THRESHOLD),
         per: num(ASH_BIOMASS_PER_POINT),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.ageing', {
+        bonus: pct(ASH_AGEING_PER_POINT),
+        trees: ASH_AGEING_PLANTS.flatMap((id, i) => [...(i > 0 ? [', '] : []), plantLink(id)]),
       }),
     },
     {

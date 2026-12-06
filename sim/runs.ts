@@ -11,7 +11,7 @@ import { checkCampaigns, RUN_HOURS } from './targets';
  * Each seed and rule is a campaign of its own, played in parallel (one process each).
  * Usage: npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate,early --hours=48 --json=out.json
  * Re-check saved results without playing again: npm run sim:runs -- --check=out.json
- * Fails on a broken invariant, a run that cannot burn, or a guardrail of sim/targets.ts
+ * Fails on a broken invariant, a run that cannot burn, or a target of sim/targets.ts
  * (run times of the rule rate; an early Fire must give less Ash per hour, when both rules ran).
  */
 
@@ -120,7 +120,7 @@ function report(results: JobResult[]): void {
     const runs = Object.entries(RUN_HOURS)
       .map(([index, [from, to]]) => `run ${index} ${from}-${to} h`)
       .join(', ');
-    console.log(`\nGuardrails (rule rate: ${runs}; no runaway; early loses)`);
+    console.log(`\nTargets (rule rate: ${runs}; each run shorter; no runaway; early loses)`);
     for (const check of checks) {
       console.log(`${check.ok ? 'ok  ' : 'FAIL'} ${check.label.padEnd(50)} (${check.detail})`);
     }

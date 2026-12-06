@@ -1,5 +1,6 @@
 import type { DiscoveryId } from './discoveries';
 import type { Era } from './eras';
+import type { PlantId } from './plants';
 
 /** The Fire, the prestige (docs/design.md, "Prestige : l'Incendie"). */
 
@@ -12,6 +13,10 @@ export const ASH_BIOMASS_PER_POINT = 100;
 
 /** Each point of Ash adds this much to all production, for good. */
 export const ASH_PRODUCTION_BONUS = 0.01;
+
+/** Ash feeds the soil: each point makes these trees grow old this much faster. */
+export const ASH_AGEING_PER_POINT = 0.002;
+export const ASH_AGEING_PLANTS: readonly PlantId[] = ['oak'];
 
 /** Dormant seeds = living species at the Fire minus this. */
 export const DORMANT_SPECIES_THRESHOLD = 10;

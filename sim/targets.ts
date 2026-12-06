@@ -2,17 +2,17 @@ import type { BurnRuleId } from './burn';
 import type { RunReport } from './campaign';
 
 /**
- * Guardrails for the runs after the first (docs/design.md, "Parties enchaînées").
- * They describe the game as measured at v0.5 with the reference rule (rate),
- * seeds 1 to 4: they catch a regression, they are not the balancing goal.
+ * Pacing targets for the runs after the first (docs/design.md, "Parties enchaînées"),
+ * with the reference rule (rate), seeds 1 to 4: each run shorter than the one
+ * before, about 10 to 13 hours by the fifth, without running away.
  */
 
 /** Hours from the start of a run to its Fire, by run number (rule rate). */
 export const RUN_HOURS: Readonly<Record<number, readonly [number, number]>> = {
-  2: [20, 33],
-  3: [15, 23],
-  4: [12, 19],
-  5: [12, 19],
+  2: [20, 32],
+  3: [15, 25],
+  4: [13, 17],
+  5: [10, 13],
 };
 
 /**
@@ -58,6 +58,13 @@ export function checkRuns(campaign: Campaign): Check[] {
       });
     }
     const previous = campaign.runs[i - 1];
+    if (previous !== undefined) {
+      checks.push({
+        ok: run.seconds < previous.seconds,
+        label: `seed ${campaign.seed}, run ${run.index}: shorter than run ${previous.index}`,
+        detail: `${hours(run.seconds)} after ${hours(previous.seconds)}`,
+      });
+    }
     if (previous !== undefined && run.index >= NO_RUNAWAY_FROM_RUN) {
       const share = run.seconds / previous.seconds;
       checks.push({
