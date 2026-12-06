@@ -58,7 +58,9 @@ export function checkRuns(campaign: Campaign): Check[] {
       });
     }
     const previous = campaign.runs[i - 1];
-    if (previous !== undefined) {
+    // Each run shorter than the one before, up to the last run with a target: later,
+    // runs settle around 8 to 9 hours.
+    if (previous !== undefined && range !== undefined) {
       checks.push({
         ok: run.seconds < previous.seconds,
         label: `seed ${campaign.seed}, run ${run.index}: shorter than run ${previous.index}`,

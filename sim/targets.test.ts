@@ -45,6 +45,19 @@ describe('checkRuns', () => {
     ]);
   });
 
+  it('lets the runs after the last target settle', () => {
+    const runs = [
+      run(1, 40),
+      run(2, 26),
+      run(3, 18),
+      run(4, 15),
+      run(5, 12),
+      run(6, 10),
+      run(7, 10.5),
+    ];
+    expect(checkRuns({ seed: 1, rule: 'rate', runs }).every((c) => c.ok)).toBe(true);
+  });
+
   it('lets the second run be much shorter than the first', () => {
     const runs = [run(1, 46), run(2, 22)];
     // 48 % of the first run: allowed, the first purchases make the big jump.

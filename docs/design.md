@@ -439,9 +439,11 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque parti
 | Feu de la 3e partie          | 15 à 25 h                                                                      |
 | Feu de la 4e partie          | 13 à 17 h                                                                      |
 | Feu de la 5e partie          | 10 à 13 h                                                                      |
-| Chaque partie raccourcit     | chaque partie dure moins que la précédente                                     |
+| Chaque partie raccourcit     | jusqu'à la 5e, chaque partie dure moins que la précédente                      |
 | Pas d'emballement            | dès la 3e partie, chaque partie dure au moins 60 % de la précédente            |
 | Le Feu précoce reste perdant | la règle `early` donne moins de Cendre par heure que `rate`, graine par graine |
+
+_Mesure du 6 décembre 2026 (v1.0 en cours, la Cendre nourrit le sol, graines 1 à 4, huit parties)._ Heure du Feu, règle `rate` : 1re 41 h 14 – 46 h 44, 2e 20 h 23 – 31 h 09, 3e 15 h 58 – 24 h 13, 4e 13 h 52 – 15 h 51, 5e 10 h 59 – 12 h 28, 6e 9 h 00 – 11 h 10, 7e 8 h 21 – 9 h 22, 8e 8 h 06 – 8 h 54 : les parties se stabilisent vers 8 à 9 h à partir de la 7e. 818 à 920 Cendre au bout de huit parties, et 115 à 117 Graines dormantes sans usage. La règle `early` brûle toutes les 7 à 10 h pour 36 à 48 Cendre en tout : toujours perdante.
 
 **Valeur des avantages** (`npm run sim:perks`). Pour chaque graine, la première partie est jouée une fois, jusqu'au moment où la règle `rate` brûlerait ; dans cette même forêt, chaque avantage seul est acheté juste avant le Feu (Banque du sol et Pins pyrophytes agissent au Feu), puis la deuxième partie est jouée jusqu'à la Pyrophytie ; la référence n'a aucun avantage (Racines profondes aux niveaux 1 et 5 ; Feux contrôlés n'agit pas sur une partie). Les heures gagnées sur la partie sans avantage, rapportées aux Graines dormantes dépensées, mesurent ce que vaut chaque avantage.
 
@@ -475,7 +477,7 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4)._ Les cinq Épreuves sont gag
 
 Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). À trancher avec l'équilibrage des Épreuves.
 
-**Le plafond des parties suivantes** (mesure de la v0.5) : dès la 4e partie, les parties ne raccourcissaient plus (15 h 44 – 18 h 41 à la 5e), alors que chaque Feu ajoutait environ 100 Cendre. La chronologie d'une 5e partie l'expliquait : Ère VI à 4 h 30, puis 7 h d'attente du premier vieux chêne, puis 1 000 Cernes en 3 h 30. Corrigé par « la Cendre nourrit le sol » (voir « Règles précisées en v1.0 »). Trois pistes ont été comparées au simulateur : 0,2 % par point de Cendre (retenue : 5e partie entre 11 h et 12 h 30, chaque partie plus courte que la précédente), 0,4 % (trop fort : 5e partie sous 10 h, une partie à 48 % de la précédente), et un avantage à 5 niveaux (+15 % chacun, proche à la 5e partie mais plafonné une fois acheté).
+**Le plafond des parties suivantes** (mesure de la v0.5) : dès la 4e partie, les parties ne raccourcissaient plus (15 h 44 – 18 h 41 à la 5e), alors que chaque Feu ajoutait environ 100 Cendre. La chronologie d'une 5e partie l'expliquait : Ère VI à 4 h 30, puis 7 h d'attente du premier vieux chêne, puis 1 000 Cernes en 3 h 30. Corrigé par « la Cendre nourrit le sol » (voir « Règles précisées en v1.0 »). Trois pistes ont été comparées au simulateur : 0,2 % par point de Cendre (retenue : 5e partie entre 10 h 59 et 12 h 28, chaque partie plus courte que la précédente), 0,4 % (trop fort : 5e partie sous 10 h, une partie à 48 % de la précédente), et un avantage à 5 niveaux (+15 % chacun, proche à la 5e partie mais plafonné une fois acheté).
 
 ## Interface et ambiance
 
