@@ -148,6 +148,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 
 **Règles précisées en v1.0 (équilibrage)**
 
+- **Les Graines dormantes gardées fertilisent** : chaque Graine dormante non dépensée ajoute 0,25 % à toute la production (aussi pendant une Épreuve) ; une graine dépensée ne compte plus. Sans cela, la Banque de graines (57 graines) était vidée au 3e Feu et chaque Feu suivant ajoutait une vingtaine de graines sans usage (115 après huit parties). Le modèle est celui des points de paragon de Kittens Game.
 - **La Cendre à moitié pendant une Épreuve** : production et vieillissement des chênes ne comptent que la moitié de la Cendre. Avec toute la Cendre, une Épreuve au 4e Feu ne coûtait presque rien (×0,99 à ×1,18 jusqu'à la Pyrophytie) ; à moitié, elle coûte ×1,65 à ×1,76 (cible ×1,5 à ×2). Sans Cendre du tout, c'était ×3,8 à ×4,2 au 4e Feu, et presque aucune Épreuve n'atteignait la Pyrophytie en 48 h au 1er Feu.
 - **Sécheresse éternelle** divise par 2 toute l'Eau gagnée, pas seulement la pluie : la pluie n'apporte que 0,5 Eau par seconde sur 5 à 6 dans une forêt de l'Ère IV, la mousse et les mares font le reste. Pluie seule divisée par 2, l'Épreuve allait aussi vite que la partie libre.
 - **Sans prédateurs** : sans Renard ni Loup pour les tenir, les lapins s'étendent seuls à toutes les niches d'Herbe libres (en plus de celles qu'on leur donne). Le surpâturage devient réel au-delà de 75 % ; les Ronces protègent les semis. Avant, un joueur qui ne donnait pas plus de 75 % des prairies aux lapins ne voyait aucune différence.
@@ -449,6 +450,8 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4), heure du Feu de chaque parti
 
 _Mesure du 6 décembre 2026 (v1.0 en cours, la Cendre nourrit le sol, graines 1 à 4, huit parties)._ Heure du Feu, règle `rate` : 1re 41 h 14 – 46 h 44, 2e 20 h 23 – 31 h 09, 3e 15 h 58 – 24 h 13, 4e 13 h 52 – 15 h 51, 5e 10 h 59 – 12 h 28, 6e 9 h 00 – 11 h 10, 7e 8 h 21 – 9 h 22, 8e 8 h 06 – 8 h 54 : les parties se stabilisent vers 8 à 9 h à partir de la 7e. 818 à 920 Cendre au bout de huit parties, et 115 à 117 Graines dormantes sans usage. La règle `early` brûle toutes les 7 à 10 h pour 36 à 48 Cendre en tout : toujours perdante.
 
+_Mesure du 6 décembre 2026 (v1.0, Graines dormantes gardées, graines 1 à 4, huit parties, règle `rate`)._ Heure du Feu, sans le bonus → 0,25 % par graine → 0,5 % par graine : 6e partie 9 h 00 – 11 h 10 → 8,6 – 9,6 h → 8,4 – 9,8 h ; 8e partie 8 h 06 – 8 h 54 → 7,0 – 7,8 h → 6,8 – 7,9 h. Retenu : 0,25 %. Les deux valeurs raccourcissent presque autant la fin de campagne (l'attente des vieux chênes domine), mais 0,5 % fait sortir la graine 2 des cibles aux 4e et 5e parties ; à 0,25 %, seule sa 4e partie passe juste sous la cible (12,8 h pour 13 h). Les autres échecs des deux mesures viennent d'une 2e partie plus longue (jusqu'à 34,5 h) alors que le bonus n'y vaut qu'environ 1 % : la 2e partie varie de plusieurs heures au moindre changement, ses cibles sont fragiles.
+
 **Valeur des avantages** (`npm run sim:perks`). Pour chaque graine, la première partie est jouée une fois, jusqu'au moment où la règle `rate` brûlerait ; dans cette même forêt, chaque avantage seul est acheté juste avant le Feu (Banque du sol et Pins pyrophytes agissent au Feu), puis la deuxième partie est jouée jusqu'à la Pyrophytie ; la référence n'a aucun avantage (Racines profondes aux niveaux 1 et 5 ; Feux contrôlés n'agit pas sur une partie). Les heures gagnées sur la partie sans avantage, rapportées aux Graines dormantes dépensées, mesurent ce que vaut chaque avantage.
 
 _Mesure du 5 décembre 2026 (v0.5, graines 1 à 8)._ Sans avantage, la deuxième partie atteint la Pyrophytie entre 29 h 41 et 36 h 01 (Ère V vers 3 h 45, Ère VI vers 17 h 35). Heures gagnées en moyenne (± erreur type), et par Graine dormante :
@@ -565,5 +568,5 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 - [x] Langue : anglais d'abord, français ensuite.
 - [ ] Faut-il une couche de prestige au-dessus de l'Incendie ? Quel en serait l'intérêt ?
 - [x] Les parties suivantes doivent continuer à raccourcir : la Cendre fait vieillir les chênes plus vite (v1.0).
-- [ ] Les Graines dormantes n'ont plus d'usage après le 3e Feu : faut-il des avantages à plusieurs niveaux, ou une couche de prestige au-dessus ?
+- [x] Les Graines dormantes n'ont plus d'usage après le 3e Feu : chaque graine gardée donne +0,25 % de production (v1.0). Une couche de prestige au-dessus reste pour plus tard.
 - [x] Rythme lent des arbres : confirmé.

@@ -1,5 +1,5 @@
 import { PERKS, PERK_IDS } from '../data/prestige';
-import { ASH_PRODUCTION_BONUS, TRIAL_ASH_SHARE } from '../data/prestige';
+import { ASH_PRODUCTION_BONUS, DORMANT_SEED_BONUS, TRIAL_ASH_SHARE } from '../data/prestige';
 import { buyPerk, burn, canBurn, canStartTrial, getFireGains, perkCost } from '../engine/prestige';
 import { TRIAL_DORMANT_SEEDS, TRIAL_GOAL_ERA, TRIAL_IDS } from '../data/trials';
 import type { GameState } from '../engine/state';
@@ -184,7 +184,12 @@ export function createFireTab(act: Act): {
 
       const anything = fires > 0 || dormantSeeds > 0;
       setBankHidden(!anything);
-      setBankIntro(t('bank.intro', { count: dormantSeeds }));
+      setBankIntro(
+        t('bank.intro', {
+          count: dormantSeeds,
+          percent: formatPercent(dormantSeeds * DORMANT_SEED_BONUS, { locale }),
+        }),
+      );
       for (const perk of perks) {
         const level = state.legacy.perks[perk.id];
         perk.setLevel(t('bank.level', { level, max: PERKS[perk.id].maxLevel }));
