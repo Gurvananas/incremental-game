@@ -471,7 +471,8 @@ export const en = {
   'perk.lichenMemory.name': 'Lichen memory',
   'perk.lichenMemory.desc': 'The first {count} discoveries are known from the start.',
   'perk.pyrophyticPines.name': 'Pyrophytic pines',
-  'perk.pyrophyticPines.desc': 'After the Fire, {percent}% of the pines come back as seedlings.',
+  'perk.pyrophyticPines.desc':
+    'After the Fire, {percent}% of the pines come back as seedlings (not under Monoculture).',
   'perk.ancestralSong.name': 'Ancestral song',
   'perk.ancestralSong.desc': '+{percent}% Songs.',
   'perk.earlySpirit.name': 'Early spirit',

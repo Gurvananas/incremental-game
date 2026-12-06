@@ -72,6 +72,16 @@ describe('trials', () => {
     expect(isPlantUnlocked(birch, 'birch')).toBe(true);
   });
 
+  it('monoculture: pyrophytic pines do not come back, so the single tree stays a choice', () => {
+    const forest = readyToBurn({ pyrophyticPines: 1 });
+    const pines = { ...forest, plants: { ...forest.plants, pine: 100 } };
+    expect(burn(pines).seedlings.some((s) => s.plant === 'pine')).toBe(true);
+    expect(burn(pines, 'poorSoil').seedlings.some((s) => s.plant === 'pine')).toBe(true);
+    const mono = burn(pines, 'monoculture');
+    expect(mono.seedlings.some((s) => s.plant === 'pine')).toBe(false);
+    expect(isPlantUnlocked({ ...mono, discoveries: ['lignification'] }, 'birch')).toBe(true);
+  });
+
   it('is won on reaching Era V, for a lasting reward and dormant seeds', () => {
     const before = DISCOVERY_IDS.indexOf('canopy');
     const state: GameState = {

@@ -33,7 +33,7 @@ export function meetsRequirement(state: GameState, requirement: Requirement): bo
 }
 
 /** A tree planted by hand, not grown from an old one (birch, pine, oak, beech). */
-function isPlantedTree(plant: PlantId): boolean {
+export function isPlantedTree(plant: PlantId): boolean {
   return PLANTS[plant].crown > 0 && PLANTS[plant].fromOld === null;
 }
 

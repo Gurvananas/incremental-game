@@ -492,7 +492,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.lichenMemory.name': 'Mémoire du lichen',
   'perk.lichenMemory.desc': 'Les {count} premières découvertes sont acquises dès le départ.',
   'perk.pyrophyticPines.name': 'Pins pyrophytes',
-  'perk.pyrophyticPines.desc': "Après l'Incendie, {percent} % des pins repoussent en semis.",
+  'perk.pyrophyticPines.desc':
+    "Après l'Incendie, {percent} % des pins repoussent en semis (pas en Monoculture).",
   'perk.ancestralSong.name': 'Chant ancestral',
   'perk.ancestralSong.desc': '+{percent} % de Chants.',
   'perk.earlySpirit.name': 'Esprit précoce',

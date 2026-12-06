@@ -148,6 +148,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 
 **Règles précisées en v1.0 (équilibrage)**
 
+- **Monoculture sans Pins pyrophytes** : un Feu qui lance la Monoculture ne laisse pas repousser les pins. Leurs semis choisissaient l'essence unique avant le joueur, et le pin interdit le chêne, donc la Pyrophytie. Le chêne n'arrive qu'avec la Canopée (Ère V) : tout miser sur lui demande assez de Cendre pour atteindre l'Ère V sans arbre ; sinon, on gagne l'Épreuve avec le bouleau ou le pin, et la partie finit par un Feu pauvre.
 - **La Cendre nourrit le sol** : chaque point fait vieillir les chênes 0,2 % plus vite (×1,5 à 250 Cendre), en plus du +1 % de production. Sans elle, les parties suivantes plafonnaient vers 15 h : à la 5e partie, la forêt attendait 7 h que son premier chêne vieillisse, temps sur lequel la Cendre n'avait aucune prise. La première partie ne change pas.
 
 **Règles précisées en v0.5 (les couches profondes)**
@@ -358,17 +359,17 @@ Par exemple, un premier feu en Ère VI avec B = 3 500 et 22 espèces donne 25 Ce
 
 **Banque de graines : avantages permanents**
 
-| Avantage          | Coût (Graines dormantes) | Effet                                               |
-| ----------------- | ------------------------ | --------------------------------------------------- |
-| Sol fertile       | 1                        | La partie commence avec 50 Humus et 5 Lichens       |
-| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                           |
-| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite |
-| Banque du sol     | 3                        | 10 % des Graines survivent au feu                   |
-| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office  |
-| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent en semis     |
-| Chant ancestral   | 5                        | +25 % de Chants                                     |
-| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                         |
-| Feux contrôlés    | 10                       | Débloque les Épreuves                               |
+| Avantage          | Coût (Graines dormantes) | Effet                                                     |
+| ----------------- | ------------------------ | --------------------------------------------------------- |
+| Sol fertile       | 1                        | La partie commence avec 50 Humus et 5 Lichens             |
+| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                                 |
+| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite       |
+| Banque du sol     | 3                        | 10 % des Graines survivent au feu                         |
+| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office        |
+| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent (sauf Monoculture) |
+| Chant ancestral   | 5                        | +25 % de Chants                                           |
+| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                               |
+| Feux contrôlés    | 10                       | Débloque les Épreuves                                     |
 
 **Épreuves.** Ce sont des parties avec une contrainte, l'équivalent des défis de Kittens Game. On en réussit une en atteignant l'Ère V. Chacune donne une récompense permanente et 3 Graines dormantes.
 
@@ -475,7 +476,7 @@ _Mesure du 5 décembre 2026 (v0.5, graines 1 à 4)._ Les cinq Épreuves sont gag
 | Monoculture          | ×1,41          | ×1,10         | jamais (48 h)           | jamais (48 h)      |
 | Sans prédateurs      | ×0,96          | ×1,00         | ×1,10                   | ×1,03              |
 
-Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). À trancher avec l'équilibrage des Épreuves.
+Au 4e Feu, moment où le joueur simulé lance sa première Épreuve, elles coûtent au plus 15 minutes. Sécheresse éternelle et Sans prédateurs ne contraignent rien, même au 1er Feu. **Monoculture** n'atteint jamais la Pyrophytie : la première essence plantée n'est pas le chêne, donc ni vénérable ni Cernes, et la partie ne peut finir que par un Feu pauvre. Au 4e Feu, les Pins pyrophytes imposent même le pin dès la première seconde (les semis comptent comme plantés). Corrigé en v1.0 (« Monoculture sans Pins pyrophytes »).
 
 **Le plafond des parties suivantes** (mesure de la v0.5) : dès la 4e partie, les parties ne raccourcissaient plus (15 h 44 – 18 h 41 à la 5e), alors que chaque Feu ajoutait environ 100 Cendre. La chronologie d'une 5e partie l'expliquait : Ère VI à 4 h 30, puis 7 h d'attente du premier vieux chêne, puis 1 000 Cernes en 3 h 30. Corrigé par « la Cendre nourrit le sol » (voir « Règles précisées en v1.0 »). Trois pistes ont été comparées au simulateur : 0,2 % par point de Cendre (retenue : 5e partie entre 10 h 59 et 12 h 28, chaque partie plus courte que la précédente), 0,4 % (trop fort : 5e partie sous 10 h, une partie à 48 % de la précédente), et un avantage à 5 niveaux (+15 % chacun, proche à la 5e partie mais plafonné une fois acheté).
 
