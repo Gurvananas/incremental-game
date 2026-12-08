@@ -53,6 +53,7 @@ export type GameEvent = { readonly id: number; readonly day: number } & (
   | { readonly kind: 'migrants'; readonly phase: 'arrive' | 'leave' }
   | { readonly kind: 'trialWon'; readonly trial: TrialId }
   | { readonly kind: 'villageCut'; readonly plant: PlantId; readonly count: number }
+  | { readonly kind: 'soilBank'; readonly plant: PlantId; readonly count: number }
   | {
       readonly kind: 'planted';
       readonly species: SpeciesId;

@@ -46,6 +46,8 @@ function tellEvent(event: GameState['events'][number]): string | undefined {
       return t(`journal.migrants.${event.phase}`);
     case 'villageCut':
       return t('journal.villageCut', { name: plantName(event.plant), count: event.count });
+    case 'soilBank':
+      return t('journal.soilBank', { name: plantName(event.plant), count: event.count });
     case 'planted':
       return t('journal.planted', {
         species: speciesName(event.species),

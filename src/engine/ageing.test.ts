@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIFESPAN_SPREAD } from '../data/forest';
 import { PLANTS } from '../data/plants';
-import { ASH_AGEING_PER_POINT } from '../data/prestige';
+import { ASH_AGEING_PER_POINT, FERTILE_SOIL_AGEING_ASH, TRIAL_ASH_SHARE } from '../data/prestige';
 import { SECONDS_PER_DAY } from '../data/time';
 import { drawLifespan } from './daily';
 import { ashAgeing } from './prestige';
@@ -43,6 +43,27 @@ describe('trees growing old', () => {
     expect(ashAgeing(makeState({}), 'oak')).toBe(1);
     expect(ashAgeing(ashen, 'oak')).toBeCloseTo(1 + 250 * ASH_AGEING_PER_POINT);
     expect(ashAgeing(ashen, 'birch')).toBe(1);
+  });
+
+  it('fertile soil ages oaks at least as fast as its Ash would, even during a trial', () => {
+    const fertile = (ash: number) => {
+      const state = withAsh(makeState(), ash);
+      return {
+        ...state,
+        legacy: { ...state.legacy, perks: { ...state.legacy.perks, fertileSoil: 1 } },
+      };
+    };
+    const floor = 1 + FERTILE_SOIL_AGEING_ASH * ASH_AGEING_PER_POINT;
+    expect(ashAgeing(fertile(0), 'oak')).toBeCloseTo(floor);
+    expect(ashAgeing(fertile(0), 'birch')).toBe(1);
+    // Ash beyond the floor still counts in full.
+    const beyond = FERTILE_SOIL_AGEING_ASH + 150;
+    expect(ashAgeing(fertile(beyond), 'oak')).toBeCloseTo(1 + beyond * ASH_AGEING_PER_POINT);
+    // During a trial, the floor works at the trial's share, like Ash.
+    const inTrial = { ...fertile(0), trial: 'poorSoil' as const };
+    expect(ashAgeing(inTrial, 'oak')).toBeCloseTo(
+      1 + FERTILE_SOIL_AGEING_ASH * TRIAL_ASH_SHARE * ASH_AGEING_PER_POINT,
+    );
   });
 
   it('with Ash, an oak grows old before the shortest lifespan of a bare forest', () => {

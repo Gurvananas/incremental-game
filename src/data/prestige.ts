@@ -47,7 +47,7 @@ export interface PerkDef {
 
 /** The seed bank: permanent advantages bought with dormant seeds. */
 export const PERKS: Readonly<Record<PerkId, PerkDef>> = {
-  fertileSoil: { cost: 1, maxLevel: 1 },
+  fertileSoil: { cost: 3, maxLevel: 1 },
   deepRoots: { cost: 3, maxLevel: 5 },
   wingedSeeds: { cost: 3, maxLevel: 1 },
   soilBank: { cost: 3, maxLevel: 1 },
@@ -61,12 +61,21 @@ export const PERKS: Readonly<Record<PerkId, PerkDef>> = {
 /** Fertile soil: the next runs start with this. */
 export const FERTILE_SOIL_HUMUS = 50;
 export const FERTILE_SOIL_LICHENS = 5;
+/**
+ * Fertile soil also ages oaks (the trees Ash ages) at least as fast as this much Ash
+ * would: it helps the first runs, then fades once Ash goes beyond it.
+ */
+export const FERTILE_SOIL_AGEING_ASH = 250;
 /** Deep roots: +10% to all storage caps per level. */
 export const DEEP_ROOTS_STORAGE = 0.1;
 /** Winged seeds: birches grow this many times faster. */
 export const WINGED_SEEDS_GROWTH = 2;
-/** Soil bank: share of the seeds that survive the Fire. */
-export const SOIL_BANK_SHARE = 0.1;
+/**
+ * Soil bank: as soon as this tree can be planted, this many of its seedlings sprout
+ * from seeds kept in the soil (not under a single-tree trial: they would choose the tree).
+ */
+export const SOIL_BANK_PLANT: PlantId = 'oak';
+export const SOIL_BANK_SEEDLINGS = 5;
 /** Lichen memory: the first discoveries are known from the start. */
 export const LICHEN_MEMORY_DISCOVERIES = 3;
 /** Pyrophytic pines: share of the pines that come back as seedlings after the Fire. */

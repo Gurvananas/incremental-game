@@ -7,12 +7,15 @@ import {
   DORMANT_SEED_BONUS,
   FERTILE_SOIL_LICHENS,
   PERKS,
+  SOIL_BANK_PLANT,
+  SOIL_BANK_SEEDLINGS,
 } from '../data/prestige';
 import { RESOURCES } from '../data/resources';
-import { plant } from './actions';
+import { discover, plant } from './actions';
 import { getNiches } from './habitat';
 import { buyPerk, burn, canBurn, getBiomass, getFireGains } from './prestige';
 import { getCaps, getProduction } from './production';
+import type { GameState } from './state';
 import { makeState } from './testing';
 
 const ERA_IV = [
@@ -158,5 +161,42 @@ describe('dormant seeds kept unspent', () => {
     expect(humus(spent)).toBeCloseTo(
       humus(state) * (1 + DORMANT_SEED_BONUS * spent.legacy.dormantSeeds),
     );
+  });
+});
+
+describe('the soil bank', () => {
+  const ready = makeState({ discoveries: ERA_IV, resources: { spores: 20000 } });
+  const banked: GameState = {
+    ...ready,
+    legacy: { ...ready.legacy, perks: { ...ready.legacy.perks, soilBank: 1 } },
+  };
+  const sprouted = (state: GameState): number =>
+    state.seedlings.filter((seedling) => seedling.plant === SOIL_BANK_PLANT).length;
+
+  it('sprouts seedlings of its tree as soon as that tree can be planted', () => {
+    const next = discover(banked, 'canopy');
+    expect(next.discoveries).toContain('canopy');
+    expect(sprouted(next)).toBe(SOIL_BANK_SEEDLINGS);
+    expect(next.events.at(-1)).toMatchObject({
+      kind: 'soilBank',
+      plant: SOIL_BANK_PLANT,
+      count: SOIL_BANK_SEEDLINGS,
+    });
+    expect(sprouted(discover(ready, 'canopy'))).toBe(0);
+  });
+
+  it('waits for that tree, and does not choose it under a single-tree trial', () => {
+    expect(sprouted(discover(banked, 'migration'))).toBe(0);
+    expect(sprouted(discover({ ...banked, trial: 'monoculture' }, 'canopy'))).toBe(0);
+  });
+
+  it('no longer keeps Seeds through the Fire', () => {
+    const forest = makeState({
+      plants: { oak: 150 },
+      discoveries: ERA_IV,
+      resources: { seeds: 500 },
+    });
+    const kept = { ...forest, legacy: { ...forest.legacy, perks: banked.legacy.perks } };
+    expect(burn(kept).resources.seeds).toBe(burn(forest).resources.seeds);
   });
 });

@@ -184,7 +184,9 @@ describe('the Fire in the English wiki', () => {
     expect(text).toContain('each point adds 1% to all production');
     expect(text).toContain('one per living species above 10');
     expect(text).toContain('Pyrophytia ×2');
-    expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens.');
+    expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens, and oaks grow old');
+    expect(text).toContain('at least as fast as with 250 Ash');
+    expect(text).toContain('As soon as the Oak can be planted, 5 seedlings sprout');
     expect(text).toContain('3 dormant seeds');
   });
 });
