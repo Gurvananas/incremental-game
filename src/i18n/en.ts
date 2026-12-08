@@ -472,7 +472,7 @@ export const en = {
   'perk.wingedSeeds.desc': 'Birches grow {factor} times as fast.',
   'perk.soilBank.name': 'Soil bank',
   'perk.soilBank.desc':
-    'As soon as the {name} can be planted, {count} seedlings sprout from acorns kept in the soil (not under Monoculture).',
+    '{percent}% of the Seeds survive the Fire. As soon as the {name} can be planted, {count} seedlings sprout from acorns kept in the soil (not under Monoculture).',
   'perk.lichenMemory.name': 'Lichen memory',
   'perk.lichenMemory.desc': 'The first {count} discoveries are known from the start.',
   'perk.pyrophyticPines.name': 'Pyrophytic pines',

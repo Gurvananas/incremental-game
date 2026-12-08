@@ -16,6 +16,7 @@ import {
   PYROPHYTIC_PINES_SHARE,
   SOIL_BANK_PLANT,
   SOIL_BANK_SEEDLINGS,
+  SOIL_BANK_SHARE,
   type PerkId,
 } from '../data/prestige';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
@@ -125,16 +126,25 @@ function applyHeadStart(state: GameState, id: PerkId): GameState {
 }
 
 /**
- * A new run with the legacy's perks applied, plus the pines that come back from
- * their cones after the Fire.
+ * A new run with the legacy's perks applied, plus what the previous forest leaves
+ * behind (seeds kept in the soil, pines that come back from their cones).
  */
-export function startRun(seed: number, legacy: Legacy, pines = 0): GameState {
+export function startRun(
+  seed: number,
+  legacy: Legacy,
+  leftovers: { seeds: number; pines: number } = { seeds: 0, pines: 0 },
+): GameState {
   const fresh = createInitialState(seed);
   const seedlings: Seedling[] = [];
-  for (let i = 0; i < pines; i++) {
+  for (let i = 0; i < leftovers.pines; i++) {
     seedlings.push({ plant: 'pine', daysLeft: PLANTS.pine.growthDays });
   }
-  let state: GameState = { ...fresh, seedlings, legacy };
+  let state: GameState = {
+    ...fresh,
+    resources: { ...fresh.resources, seeds: fresh.resources.seeds + leftovers.seeds },
+    seedlings,
+    legacy,
+  };
   for (const id of PERK_IDS) {
     if (legacy.perks[id] > 0) {
       state = applyHeadStart(state, id);
@@ -169,9 +179,12 @@ export function burn(state: GameState, trial: TrialId | null = null): GameState 
   const perks = legacy.perks;
   // Under monoculture, pine seedlings would choose the single tree before the player does.
   const pinesReturn = perks.pyrophyticPines > 0 && (trial === null || !TRIALS[trial].singleTree);
-  const pines = pinesReturn ? Math.floor(state.plants.pine * PYROPHYTIC_PINES_SHARE) : 0;
+  const leftovers = {
+    seeds: perks.soilBank > 0 ? Math.floor(state.resources.seeds * SOIL_BANK_SHARE) : 0,
+    pines: pinesReturn ? Math.floor(state.plants.pine * PYROPHYTIC_PINES_SHARE) : 0,
+  };
   const [, seed] = nextRandom(state.rng);
-  const next = startRun(seed, legacy, pines);
+  const next = startRun(seed, legacy, leftovers);
   return {
     ...next,
     trial,

@@ -70,6 +70,8 @@ export const FERTILE_SOIL_AGEING_ASH = 250;
 export const DEEP_ROOTS_STORAGE = 0.1;
 /** Winged seeds: birches grow this many times faster. */
 export const WINGED_SEEDS_GROWTH = 2;
+/** Soil bank: share of the Seeds that survive the Fire (within the starting storage). */
+export const SOIL_BANK_SHARE = 0.1;
 /**
  * Soil bank: as soon as this tree can be planted, this many of its seedlings sprout
  * from seeds kept in the soil (not under a single-tree trial: they would choose the tree).

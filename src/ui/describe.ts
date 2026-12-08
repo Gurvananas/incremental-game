@@ -13,6 +13,7 @@ import {
   PYROPHYTIC_PINES_SHARE,
   SOIL_BANK_PLANT,
   SOIL_BANK_SEEDLINGS,
+  SOIL_BANK_SHARE,
   WINGED_SEEDS_GROWTH,
   ANCESTRAL_SONG_BONUS,
   EARLY_SPIRIT_DISCOVERY,
@@ -336,6 +337,7 @@ export function describePerk(id: PerkId): string {
       return t('perk.wingedSeeds.desc', { factor: amount(WINGED_SEEDS_GROWTH) });
     case 'soilBank':
       return t('perk.soilBank.desc', {
+        percent: percent(SOIL_BANK_SHARE),
         count: amount(SOIL_BANK_SEEDLINGS),
         name: plantName(SOIL_BANK_PLANT),
       });

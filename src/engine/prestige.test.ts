@@ -9,6 +9,7 @@ import {
   PERKS,
   SOIL_BANK_PLANT,
   SOIL_BANK_SEEDLINGS,
+  SOIL_BANK_SHARE,
 } from '../data/prestige';
 import { RESOURCES } from '../data/resources';
 import { discover, plant } from './actions';
@@ -190,13 +191,16 @@ describe('the soil bank', () => {
     expect(sprouted(discover({ ...banked, trial: 'monoculture' }, 'canopy'))).toBe(0);
   });
 
-  it('no longer keeps Seeds through the Fire', () => {
+  it('also keeps a share of the Seeds through the Fire, within the starting storage', () => {
     const forest = makeState({
       plants: { oak: 150 },
       discoveries: ERA_IV,
       resources: { seeds: 500 },
     });
     const kept = { ...forest, legacy: { ...forest.legacy, perks: banked.legacy.perks } };
-    expect(burn(kept).resources.seeds).toBe(burn(forest).resources.seeds);
+    const bare = burn(forest).resources.seeds;
+    expect(burn(kept).resources.seeds).toBe(bare + Math.floor(500 * SOIL_BANK_SHARE));
+    const rich = { ...kept, resources: { ...kept.resources, seeds: 1e6 } };
+    expect(burn(rich).resources.seeds).toBe(getCaps(burn(rich)).seeds);
   });
 });

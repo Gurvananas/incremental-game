@@ -149,7 +149,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 **Règles précisées en v1.0 (équilibrage)**
 
 - **Sol fertile fait vieillir les chênes** (3 Graines dormantes au lieu de 1) : en plus de 50 Humus et 5 Lichens au départ, les chênes vieillissent au moins aussi vite qu'avec 250 Cendre (×1,5), et la moitié pendant une Épreuve, comme la Cendre. Ce plancher aide les premières parties, puis s'efface quand la Cendre dépasse 250 (vers le 3e Feu). Il vise ce qui freine la 2e partie : l'attente des vieux chênes, qui règle à la fois le premier arbre-mère, l'Ère VI et les vénérables qui donnent les Cernes. Mesuré sur un prototype (6 décembre, 8 graines) : 6,1 ± 0,9 h gagnées sur la 2e partie (avant : 0,3 ± 1,3) ; en campagne, la 2e partie passe de 27,0 à 22,5 h en moyenne, son écart type de 4,9 à 2,2 h, et les parties 3 à 8 ne changent pas.
-- **La Banque du sol garde des glands** : dès que le chêne peut être planté (Canopée), 5 semis de chêne germent, sauf en Monoculture (ils choisiraient l'essence unique, comme les Pins pyrophytes). Les 10 % de Graines gardés au Feu disparaissent : le stockage de départ (100 Graines) les coupait, l'avantage ne servait presque à rien (0,1 ± 1,3 h). Prototype : 3,6 ± 1,3 h gagnées sur la 2e partie quand il est acheté seul ; en campagne, il est acheté après le 2e Feu et raccourcit la 3e partie d'environ 1 h, sans toucher aux suivantes.
+- **La Banque du sol garde des glands** : dès que le chêne peut être planté (Canopée), 5 semis de chêne germent, sauf en Monoculture (ils choisiraient l'essence unique, comme les Pins pyrophytes). Elle garde aussi ses 10 % de Graines au Feu : coupées au stockage de départ (150 Graines avec les Racines profondes), elles ne changent presque rien à la 2e partie (0,1 ± 1,3 h), mais lancent vite les parties courtes de fin de campagne (la forêt repart avec 150 Graines au lieu de 25) ; sans elles, les 6e à 8e parties duraient 0,3 à 0,8 h de plus. Prototype : 3,6 ± 1,3 h gagnées sur la 2e partie quand il est acheté seul ; en campagne, il est acheté après le 2e Feu et raccourcit la 3e partie d'environ 1 h, sans toucher aux suivantes.
 - **Chant ancestral et Graines ailées restent tels quels** : orientés vers les chênes (+50 % de Cernes ; tous les semis d'arbres ×2), ils gagnaient 4,3 et 4,6 h chacun sur la 2e partie, mais le joueur les achète à partir de la 3e partie, où les objectifs ne laissent plus de marge : avec les quatre changements, la 3e partie tombe à 15,6 h et la 4e à 13,2 h en moyenne. Avec Mémoire du lichen et Esprit précoce, ce sont des conforts de début de partie, qui abrègent la première heure de chaque forêt.
 - **Les Graines dormantes gardées fertilisent** : chaque Graine dormante non dépensée ajoute 0,25 % à toute la production (aussi pendant une Épreuve) ; une graine dépensée ne compte plus. Sans cela, la Banque de graines (57 graines) était vidée au 3e Feu et chaque Feu suivant ajoutait une vingtaine de graines sans usage (115 après huit parties). Le modèle est celui des points de paragon de Kittens Game.
 - **La Cendre à moitié pendant une Épreuve** : production et vieillissement des chênes ne comptent que la moitié de la Cendre. Avec toute la Cendre, une Épreuve au 4e Feu ne coûtait presque rien (×0,99 à ×1,18 jusqu'à la Pyrophytie) ; à moitié, elle coûte ×1,65 à ×1,76 (cible ×1,5 à ×2). Sans Cendre du tout, c'était ×3,8 à ×4,2 au 4e Feu, et presque aucune Épreuve n'atteignait la Pyrophytie en 48 h au 1er Feu.
@@ -366,17 +366,17 @@ Par exemple, un premier feu en Ère VI avec B = 3 500 et 22 espèces donne 25 Ce
 
 **Banque de graines : avantages permanents**
 
-| Avantage          | Coût (Graines dormantes) | Effet                                                                                    |
-| ----------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
-| Sol fertile       | 3                        | 50 Humus et 5 Lichens au départ ; les chênes vieillissent au moins comme avec 250 Cendre |
-| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                                                                |
-| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite                                      |
-| Banque du sol     | 3                        | 5 semis de chêne germent dès la Canopée (sauf Monoculture)                               |
-| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office                                       |
-| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent (sauf Monoculture)                                |
-| Chant ancestral   | 5                        | +25 % de Chants                                                                          |
-| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                                                              |
-| Feux contrôlés    | 10                       | Débloque les Épreuves                                                                    |
+| Avantage          | Coût (Graines dormantes) | Effet                                                                                          |
+| ----------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Sol fertile       | 3                        | 50 Humus et 5 Lichens au départ ; les chênes vieillissent au moins comme avec 250 Cendre       |
+| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                                                                      |
+| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite                                            |
+| Banque du sol     | 3                        | 10 % des Graines survivent au feu ; 5 semis de chêne germent dès la Canopée (sauf Monoculture) |
+| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office                                             |
+| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent (sauf Monoculture)                                      |
+| Chant ancestral   | 5                        | +25 % de Chants                                                                                |
+| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                                                                    |
+| Feux contrôlés    | 10                       | Débloque les Épreuves                                                                          |
 
 **Épreuves.** Ce sont des parties avec une contrainte, l'équivalent des défis de Kittens Game. On en réussit une en atteignant l'Ère V. Chacune donne une récompense permanente et 3 Graines dormantes.
 
