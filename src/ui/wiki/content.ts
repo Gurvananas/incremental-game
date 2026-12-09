@@ -83,6 +83,7 @@ import {
   LIGHTNING_MAX_BURNED,
   LIGHTNING_MAX_SHIELD,
   LIGHTNING_POND_SHIELD,
+  LIGHTNING_SPARED,
   STORM_FALL_ADULT_PER_DAY,
   STORM_FALL_OLD_PER_DAY,
 } from '../../data/threats';
@@ -1306,6 +1307,7 @@ function threatFacts(id: ThreatId): Fact[] {
           rich('wiki.threat.lightning.effect', {
             percent: pct(LIGHTNING_CHANCE_PER_DAY),
             max: num(LIGHTNING_MAX_BURNED),
+            spared: num(LIGHTNING_SPARED),
           }),
         ]),
         ...fact('wiki.fact.counter', [

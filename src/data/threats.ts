@@ -30,3 +30,8 @@ export const LIGHTNING_POND_SHIELD = 0.03;
 export const LIGHTNING_MAX_SHIELD = 0.8;
 /** A strike burns between 1 and this many plantations. */
 export const LIGHTNING_MAX_BURNED = 3;
+/**
+ * A strike always leaves this many plantations of the kind it hits: burning the last
+ * wildflowers before any hazel would leave no source of Seeds, and no way back.
+ */
+export const LIGHTNING_SPARED = 1;

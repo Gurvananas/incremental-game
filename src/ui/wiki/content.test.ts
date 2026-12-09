@@ -154,6 +154,9 @@ describe('the English wiki', () => {
     expect(fact('threat-lightning', 'Counter')).toBe(
       'each Forest pond cuts the risk by 3%, at most −80%',
     );
+    expect(fact('threat-lightning', 'Effect')).toBe(
+      '15% chance a day: 1 to 3 plantations of one kind burn, but at least 1 of that kind always stays standing',
+    );
   });
 });
 

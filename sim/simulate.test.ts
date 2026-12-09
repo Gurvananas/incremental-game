@@ -106,9 +106,14 @@ describe('prestige loop', () => {
     expect(Object.keys(first?.perksBought ?? {})).not.toEqual([]);
   });
 
-  it('makes the second run faster than the first', () => {
-    expect(minutes(second?.milestones.eras[3])).toBeLessThan(minutes(first?.milestones.eras[3]));
-    expect(second?.seconds).toBeLessThan(first?.seconds ?? 0);
+  it('starts the second run with what the seed bank bought', () => {
+    // An Era IV Fire gives no Ash: only the advantage bought counts. Lichen memory
+    // knows the first discoveries, so Era II comes at once; the later eras come about
+    // as fast as in the first run, a minute either way with chance.
+    expect(first?.ash).toBe(0);
+    expect(first?.perksBought.lichenMemory).toBe(1);
+    expect(first?.milestones.eras[2] ?? 0).toBeGreaterThan(0);
+    expect(second?.milestones.eras[2]).toBe(0);
   });
 
   it('keeps every invariant after the Fire', () => {

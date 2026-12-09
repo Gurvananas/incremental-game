@@ -821,7 +821,7 @@ export const en = {
   'wiki.threat.beetles.max': 'at most −{percent}% in all',
   'wiki.threat.beetles.mix': 'mix tree species',
   'wiki.threat.lightning.effect':
-    '{percent}% chance a day: 1 to {max} plantations of one kind burn',
+    '{percent}% chance a day: 1 to {max} plantations of one kind burn, but at least {spared} of that kind always stays standing',
   'wiki.threat.lightning.counter': 'each {pond} cuts the risk by {percent}%, at most −{max}%',
   'wiki.threat.overgrazing.when': 'Grazers fill more than {percent}% of the {niche} niches',
   'wiki.threat.overgrazing.effect':

@@ -148,6 +148,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 
 **Règles précisées en v1.0 (équilibrage)**
 
+- **La foudre n'anéantit jamais une sorte de plantation** : elle brûle toujours 1 à 3 plantations d'une même sorte, mais en laisse au moins une debout. Le 9 décembre, `sim:perks` a trouvé une forêt bloquée pour de bon (graine 7, Mémoire du lichen) : la foudre avait brûlé ses 2 seules Fleurs sauvages avant tout noisetier ; il ne restait aucune source de Graines, et 9,3 Graines pour une fleur à 10. La forêt est restée 47 h en Ère III ; un vrai joueur aurait été coincé de même, puisque le Feu demande l'Ère IV. La règle ne tire aucun nombre au hasard de plus : seules changent les parties où la foudre aurait détruit toute une sorte.
 - **Sol fertile fait vieillir les chênes** (3 Graines dormantes au lieu de 1) : en plus de 50 Humus et 5 Lichens au départ, les chênes vieillissent au moins aussi vite qu'avec 250 Cendre (×1,5), et la moitié pendant une Épreuve, comme la Cendre. Ce plancher aide les premières parties, puis s'efface quand la Cendre dépasse 250 (vers le 3e Feu). Il vise ce qui freine la 2e partie : l'attente des vieux chênes, qui règle à la fois le premier arbre-mère, l'Ère VI et les vénérables qui donnent les Cernes. Acheté seul, il fait gagner 3,7 ± 0,5 h sur la 2e partie, 8 graines sur 8 (chaque partie jouée 4 fois, voir la mesure du 8 décembre) ; en campagne, la 2e partie passe de 27,0 à 22,5 h en moyenne, son écart type de 4,9 à 2,2 h, et les parties 3 à 8 ne changent pas.
 - **La Banque du sol garde des glands** : dès que le chêne peut être planté (Canopée), 5 semis de chêne germent, sauf en Monoculture (ils choisiraient l'essence unique, comme les Pins pyrophytes). Elle garde aussi ses 10 % de Graines au Feu : coupées au stockage de départ (150 Graines avec les Racines profondes), elles ne changent presque rien à la 2e partie (0,1 ± 1,3 h), mais lancent vite les parties courtes de fin de campagne (la forêt repart avec 150 Graines au lieu de 25) ; sans elles, les 6e à 8e parties duraient 0,3 à 0,8 h de plus. Achetée seule, elle ne change pas la 2e partie de façon mesurable (0,4 ± 0,6 h, chaque partie jouée 4 fois) ; en campagne, achetée après le 2e Feu, elle raccourcit la 3e partie de 1,2 ± 0,6 h (6 graines sur 8). Cela reste un petit avantage.
 - **Chant ancestral et Graines ailées restent tels quels** : orientés vers les chênes (+50 % de Cernes ; tous les semis d'arbres ×2), ils gagnaient environ 2,2 et 1,2 h de plus que leur version actuelle sur la 2e partie, mais le joueur les achète à partir de la 3e partie, où les objectifs ne laissent plus de marge : avec les quatre changements, la 3e partie tombe à 15,6 h et la 4e à 13,2 h en moyenne. Avec Mémoire du lichen et Esprit précoce, ce sont des conforts de début de partie, qui abrègent la première heure de chaque forêt.
@@ -195,7 +196,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Sécheresse.** En été, Eau sous 20 % du stockage : plantes assoiffées à moitié, et 0,3 % des semis sèchent chaque jour.
 - **Tempêtes.** Chaque jour de tempête, 20 % des vieux arbres et 0,2 % des adultes tombent.
 - **Scolytes.** Au moins 5 pins, 40 % des arbres ou plus, et sécheresse ou canicule : alerte au premier jour, épidémie au troisième, fin après 5 jours calmes. Chaque pin meurt avec 3 % de chance par jour d'épidémie, moins 5 % par pic épeiche et 50 % avec l'Écorce épaisse (90 % de protection au plus).
-- **Foudre.** Les jours d'orage, 15 % de chance de frapper (−3 % par Mare, 80 % au plus) : 1 à 3 plantations vivantes brûlent.
+- **Foudre.** Les jours d'orage, 15 % de chance de frapper (−3 % par Mare, 80 % au plus) : 1 à 3 plantations vivantes d'une même sorte brûlent ; depuis la v1.0, au moins une de cette sorte reste debout.
 - **Semis gratuits.** Chaque écureuil et chaque geai plante en moyenne 0,0005 Noisetier par jour (des réserves oubliées).
 - **Champignons, Souche creuse, Tas de bois mort** coûtent 15, 20 et 25 Bois mort.
 - **Le Bois mort** se décompose de 1 % par jour.
@@ -320,14 +321,14 @@ Les menaces naissent de déséquilibres que le joueur peut prévenir. Les voisin
 
 **Menaces**
 
-| Menace      | Déclencheur                                                  | Effet                                       | Parade                               | Revers utile                             |
-| ----------- | ------------------------------------------------------------ | ------------------------------------------- | ------------------------------------ | ---------------------------------------- |
-| Sécheresse  | Été et Eau sous 20 % du plafond                              | Production divisée par 2, semis qui meurent | Mousse, Mare, Feuilles cireuses      | —                                        |
-| Tempête     | Automne, aléatoire                                           | Des vieux arbres tombent                    | Diversité des âges                   | Bois mort et clairières                  |
-| Scolytes    | Pins au-dessus de 40 % des arbres, aggravé par la sécheresse | Épidémie : des pins meurent chaque jour     | Pic épeiche, Mésange, Écorce épaisse | Bois mort                                |
-| Surpâturage | Herbivores au-delà de leurs niches                           | Semis mangés, Équilibre en baisse           | Renard, Loup, Ronces                 | —                                        |
-| Gel tardif  | Printemps, aléatoire                                         | Pas de Nectar pendant l'épisode             | Floraison tardive                    | —                                        |
-| Foudre      | Orage                                                        | Petit feu : quelques plantations brûlent    | Mares, zones humides                 | Un peu de Cendre pour la partie en cours |
+| Menace      | Déclencheur                                                  | Effet                                                            | Parade                               | Revers utile                             |
+| ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
+| Sécheresse  | Été et Eau sous 20 % du plafond                              | Production divisée par 2, semis qui meurent                      | Mousse, Mare, Feuilles cireuses      | —                                        |
+| Tempête     | Automne, aléatoire                                           | Des vieux arbres tombent                                         | Diversité des âges                   | Bois mort et clairières                  |
+| Scolytes    | Pins au-dessus de 40 % des arbres, aggravé par la sécheresse | Épidémie : des pins meurent chaque jour                          | Pic épeiche, Mésange, Écorce épaisse | Bois mort                                |
+| Surpâturage | Herbivores au-delà de leurs niches                           | Semis mangés, Équilibre en baisse                                | Renard, Loup, Ronces                 | —                                        |
+| Gel tardif  | Printemps, aléatoire                                         | Pas de Nectar pendant l'épisode                                  | Floraison tardive                    | —                                        |
+| Foudre      | Orage                                                        | Petit feu : quelques plantations brûlent, jamais toute une sorte | Mares, zones humides                 | Un peu de Cendre pour la partie en cours |
 
 La règle de design : une menace s'annonce toujours dans le journal un peu avant de frapper, pour laisser le temps de réagir.
 

@@ -856,7 +856,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.beetles.max': '−{percent} % au plus en tout',
   'wiki.threat.beetles.mix': 'mélanger les essences',
   'wiki.threat.lightning.effect':
-    '{percent} % de chance par jour : 1 à {max} plantations d’une même sorte brûlent',
+    '{percent} % de chance par jour : 1 à {max} plantations d’une même sorte brûlent, mais au moins {spared} de cette sorte reste toujours debout',
   'wiki.threat.lightning.counter':
     'chaque {pond} réduit le risque de {percent} %, −{max} % au plus',
   'wiki.threat.overgrazing.when': 'Les brouteurs occupent plus de {percent} % des niches {niche}',

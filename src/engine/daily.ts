@@ -20,6 +20,7 @@ import {
   LIGHTNING_MAX_BURNED,
   LIGHTNING_MAX_SHIELD,
   LIGHTNING_POND_SHIELD,
+  LIGHTNING_SPARED,
   STORM_FALL_ADULT_PER_DAY,
   STORM_FALL_OLD_PER_DAY,
 } from '../data/threats';
@@ -330,17 +331,23 @@ export function runDay(state: GameState, day: number): GameState {
         PLANT_IDS.filter((p) => PLANTS[p].biomass > 0).map((p) => [p, plants[p]] as const),
       );
       if (target !== undefined) {
-        const burned = Math.min(plants[target], dice.between(1, LIGHTNING_MAX_BURNED));
-        const burnedOld = Math.min(
-          old[target],
-          Math.round((burned * old[target]) / Math.max(1, plants[target])),
+        // A kind is never wiped out: the same roll, less what must stay standing.
+        const burned = Math.min(
+          plants[target] - LIGHTNING_SPARED,
+          dice.between(1, LIGHTNING_MAX_BURNED),
         );
-        plants[target] -= burned;
-        old[target] -= burnedOld;
-        if (PLANTS[target].crown > 0) {
-          clearings += burned;
+        if (burned > 0) {
+          const burnedOld = Math.min(
+            old[target],
+            Math.round((burned * old[target]) / Math.max(1, plants[target])),
+          );
+          plants[target] -= burned;
+          old[target] -= burnedOld;
+          if (PLANTS[target].crown > 0) {
+            clearings += burned;
+          }
+          events.push({ kind: 'lightning', plant: target, count: burned });
         }
-        events.push({ kind: 'lightning', plant: target, count: burned });
       }
     }
   }
