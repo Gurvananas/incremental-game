@@ -187,7 +187,7 @@ describe('the Fire in the English wiki', () => {
     expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens, and oaks grow old');
     expect(text).toContain('at least as fast as with 250 Ash');
     expect(text).toContain(
-      '10% of the Seeds survive the Fire. As soon as the Oak can be planted, 5 seedlings',
+      'keeps 10% of the Seeds, as many as its storage holds. As soon as the Oak can be planted',
     );
     expect(text).toContain('3 dormant seeds');
   });

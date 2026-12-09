@@ -493,7 +493,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'perk.wingedSeeds.desc': 'Les bouleaux poussent {factor} fois plus vite.',
   'perk.soilBank.name': 'Banque du sol',
   'perk.soilBank.desc':
-    '{percent} % des Graines survivent à l’Incendie. Dès que le {name} peut être planté, {count} semis germent de glands gardés dans le sol (pas en Monoculture).',
+    'La forêt suivante garde {percent} % des Graines, dans la limite de son stockage. Dès que le {name} peut être planté, {count} semis germent de glands gardés dans le sol (pas en Monoculture).',
   'perk.lichenMemory.name': 'Mémoire du lichen',
   'perk.lichenMemory.desc': 'Les {count} premières découvertes sont acquises dès le départ.',
   'perk.pyrophyticPines.name': 'Pins pyrophytes',

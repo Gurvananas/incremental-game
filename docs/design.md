@@ -366,17 +366,17 @@ Par exemple, un premier feu en Ère VI avec B = 3 500 et 22 espèces donne 25 Ce
 
 **Banque de graines : avantages permanents**
 
-| Avantage          | Coût (Graines dormantes) | Effet                                                                                          |
-| ----------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| Sol fertile       | 3                        | 50 Humus et 5 Lichens au départ ; les chênes vieillissent au moins comme avec 250 Cendre       |
-| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                                                                      |
-| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite                                            |
-| Banque du sol     | 3                        | 10 % des Graines survivent au feu ; 5 semis de chêne germent dès la Canopée (sauf Monoculture) |
-| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office                                             |
-| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent (sauf Monoculture)                                      |
-| Chant ancestral   | 5                        | +25 % de Chants                                                                                |
-| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                                                                    |
-| Feux contrôlés    | 10                       | Débloque les Épreuves                                                                          |
+| Avantage          | Coût (Graines dormantes) | Effet                                                                                                             |
+| ----------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Sol fertile       | 3                        | 50 Humus et 5 Lichens au départ ; les chênes vieillissent au moins comme avec 250 Cendre                          |
+| Racines profondes | 3, cumulable             | +10 % à tous les plafonds                                                                                         |
+| Graines ailées    | 3                        | Les bouleaux deviennent adultes deux fois plus vite                                                               |
+| Banque du sol     | 3                        | 10 % des Graines gardées, dans la limite du stockage ; 5 semis de chêne germent dès la Canopée (sauf Monoculture) |
+| Mémoire du lichen | 5                        | Les 3 premières Découvertes sont acquises d'office                                                                |
+| Pins pyrophytes   | 5                        | Après le feu, 20 % des pins repoussent (sauf Monoculture)                                                         |
+| Chant ancestral   | 5                        | +25 % de Chants                                                                                                   |
+| Esprit précoce    | 10                       | Onglet Esprit dès l'Ère III                                                                                       |
+| Feux contrôlés    | 10                       | Débloque les Épreuves                                                                                             |
 
 **Épreuves.** Ce sont des parties avec une contrainte, l'équivalent des défis de Kittens Game. On en réussit une en atteignant l'Ère V. Chacune donne une récompense permanente et 3 Graines dormantes.
 
