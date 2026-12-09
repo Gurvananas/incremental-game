@@ -19,7 +19,8 @@ npm test             # tests seuls (npm run test:watch pour le mode continu)
 npm run sim -- --minutes=480 --seed=1   # simulation sans interface (8 h de jeu)
 npm run sim:long     # une première partie complète (45 h de jeu, quelques minutes) : rythme de fin de partie
 npm run sim:runs -- --seeds=1,2 --runs=5 --rules=rate,early   # parties enchaînées par des Feux (en parallèle)
-npm run sim:perks    # valeur de chaque avantage de la Banque de graines (8 graines, environ 1 h 15)
+npm run sim:perks -- --shifts=0,1 --forests=/tmp/sylve-forests --json=a.json   # valeur de chaque avantage (8 graines, ~40 min par décalage)
+npm run sim:perks -- --merge=a.json,b.json   # réunit plusieurs appels (4 décalages : la mesure de référence)
 npm run sim:trials   # chaque Épreuve, au 1er et au 4e Feu, jusqu'à l'Ère V (--until=pyrophytia : jusqu'au Feu rentable)
 npm run format       # reformate le code
 ```
