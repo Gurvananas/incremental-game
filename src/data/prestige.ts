@@ -22,6 +22,8 @@ export const TRIAL_ASH_SHARE = 0.5;
 
 /** Dormant seeds = living species at the Fire minus this. */
 export const DORMANT_SPECIES_THRESHOLD = 10;
+/** Each dormant seed kept unspent adds this much to all production (spent ones no longer do). */
+export const DORMANT_SEED_BONUS = 0.0025;
 
 export const PERK_IDS = [
   'fertileSoil',

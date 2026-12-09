@@ -478,7 +478,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Toute la forêt va brûler. Tu gardes la Cendre, les graines dormantes et la banque de graines. Laisser brûler ?',
   'fire.legacy': 'Incendies : {fires} · Carnet naturaliste : {seen} espèces',
   'bank.title': 'Banque de graines',
-  'bank.intro': 'Graines dormantes : {count}. Ces avantages sont gardés pour toujours.',
+  'bank.intro':
+    'Graines dormantes : {count} (+{percent} % de production tant qu’elles sont gardées). Ces avantages sont gardés pour toujours.',
   'bank.level': 'niveau {level} sur {max}',
   'bank.cost': '{cost} graines dormantes',
   'perk.fertileSoil.name': 'Sol fertile',
@@ -880,7 +881,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.fire.kept':
     "Ce qui survit à l'Incendie : la Cendre, les graines dormantes, la banque de graines et le carnet naturaliste. Tout le reste brûle : plantations, animaux, découvertes, adaptations et ressources, et le calendrier repart de zéro. Biomasse de chaque plantation vivante :",
   'wiki.fire.bank':
-    "La banque de graines vend des avantages contre des graines dormantes. Ils sont gardés pour toujours. Les coups de pouce de départ (sol fertile, mémoire du lichen) s'appliquent dès l'achat, puis au début de chaque forêt.",
+    "La banque de graines vend des avantages contre des graines dormantes. Ils sont gardés pour toujours. Chaque graine dormante gardée sans la dépenser ajoute {bonus} % à toute la production. Les coups de pouce de départ (sol fertile, mémoire du lichen) s'appliquent dès l'achat, puis au début de chaque forêt.",
 
   'debug.title': 'Debug',
   'debug.speed': 'Vitesse',

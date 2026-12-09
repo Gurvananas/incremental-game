@@ -33,6 +33,7 @@ import {
   ASH_AGEING_PER_POINT,
   ASH_AGEING_PLANTS,
   ASH_PRODUCTION_BONUS,
+  DORMANT_SEED_BONUS,
   TRIAL_ASH_SHARE,
   DORMANT_SPECIES_THRESHOLD,
   FIRE_MIN_ERA,
@@ -1421,7 +1422,10 @@ function fireSection(): Block[] {
         cells: [[[plantLink(id)]], [[num(PLANTS[id].biomass)]]],
       })),
     },
-    { kind: 'paragraph', text: rich('wiki.fire.bank') },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.fire.bank', { bonus: num(DORMANT_SEED_BONUS * 100) }),
+    },
     {
       kind: 'entries',
       entries: PERK_IDS.map((id) => ({

@@ -14,7 +14,12 @@ import {
   PEST_THRESHOLD,
 } from '../data/ecology';
 import { MAX_HUMUS_PENALTY, SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
-import { ANCESTRAL_SONG_BONUS, ASH_PRODUCTION_BONUS, DEEP_ROOTS_STORAGE } from '../data/prestige';
+import {
+  ANCESTRAL_SONG_BONUS,
+  ASH_PRODUCTION_BONUS,
+  DEEP_ROOTS_STORAGE,
+  DORMANT_SEED_BONUS,
+} from '../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantDef, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type Food, type SpeciesId } from '../data/species';
@@ -423,7 +428,9 @@ export function getProduction(state: GameState): Production {
   scale('seeds', seedBonus, true);
   scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty) * (trial?.humus ?? 1), false);
   scale('water', trial?.water ?? 1, false);
-  const ash = 1 + ASH_PRODUCTION_BONUS * activeAsh(state);
+  const ash =
+    (1 + ASH_PRODUCTION_BONUS * activeAsh(state)) *
+    (1 + DORMANT_SEED_BONUS * state.legacy.dormantSeeds);
   for (const id of RESOURCE_IDS) {
     let factor = ash;
     for (const discovery of state.discoveries) {
