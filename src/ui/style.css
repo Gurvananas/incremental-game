@@ -444,3 +444,389 @@ body {
 .ash {
   background: var(--border);
 }
+
+/*
+ * The illustrated band (src/ui/band). Each part of a silhouette has one class `b-<paint>`
+ * whose colour comes from a variable: the season class on the band (spring, autumn,
+ * winter; summer is the default) and the theme only change variables. Rules on the parts
+ * use single classes, so they reach the copies drawn by <use>.
+ */
+.band {
+  display: block;
+  width: 100%;
+  height: 120px; /* BAND_HEIGHT_PX in src/ui/band/band.ts */
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  pointer-events: none;
+
+  /* Dark theme: how far shapes and sky sink into the night. */
+  --b-night: #0d1517;
+  --b-dim: 0%;
+  --b-sky-dim: 0%;
+  --b-haze: 0.3;
+
+  /* All year round. */
+  --b-wood: #6a5040;
+  --b-bark: #efebe0;
+  --b-bark-mark: #3e3a33;
+  --b-bark-grey: #9a978d;
+  --b-rock: #a6a296;
+  --b-stone: #948f84;
+  --b-lichen: #cdca8a;
+  --b-earth: #8a6a4b;
+  --b-hollow: #2e241d;
+  --b-cut: #cfae84;
+  --b-cap: #b4532e;
+  --b-cap-spot: #f3ead9;
+  --b-fungus-stem: #ebe1cb;
+  --b-reed: #7c8b4f;
+  --b-cane: #6f4a45;
+  --b-catkin: #d8bf55;
+  --b-snow: #f8fafb;
+  --b-glow: #e6c25c;
+  --b-flower-heart: #e9c346;
+
+  /* Summer. */
+  --b-sky-top: #b2d2e4;
+  --b-sky-low: #eaf1e2;
+  --b-hill: #a3c493;
+  --b-ground: #789e56;
+  --b-birch: #65a04a;
+  --b-hazel: #558f40;
+  --b-oak: #437d3a;
+  --b-beech: #4f8d41;
+  --b-mother: #386f35;
+  --b-pine: #305f3b;
+  --b-grass: #6ea347;
+  --b-moss: #5b8c3d;
+  --b-clover: #619a47;
+  --b-clover-flower: #e7b9c9;
+  --b-stem: #62924a;
+  --b-flower-a: #9a80c8;
+  --b-flower-b: #e8c24b;
+  --b-berry: #b9433b;
+  --b-bramble: #51803c;
+  --b-water: #6f9fb4;
+  --b-water-light: #bdd7e0;
+  --b-sprout: #82c158;
+  --b-leafy: 1;
+  --b-wintry: 0;
+  --b-blooming: 1;
+}
+
+.band.spring {
+  --b-sky-top: #c9e0ea;
+  --b-sky-low: #f1f4e8;
+  --b-hill: #c3d8ac;
+  --b-ground: #98b872;
+  --b-birch: #a9d36f;
+  --b-hazel: #9ccb68;
+  --b-oak: #93c264;
+  --b-beech: #acd574;
+  --b-mother: #84b65f;
+  --b-pine: #4c7b4a;
+  --b-grass: #8fc466;
+  --b-moss: #78a94f;
+  --b-clover: #86bb5b;
+  --b-clover-flower: #f6f3ea;
+  --b-stem: #80b058;
+  --b-flower-a: #f7f2dc;
+  --b-flower-b: #f3c9d6;
+  --b-berry: #f6f2e8;
+  --b-bramble: #82ac5a;
+  --b-water: #8db8c6;
+  --b-water-light: #d3e6ea;
+  --b-sprout: #a0d46e;
+}
+
+.band.autumn {
+  --b-sky-top: #d3dce0;
+  --b-sky-low: #f3eadb;
+  --b-hill: #cfb98e;
+  --b-ground: #a88d58;
+  --b-birch: #e2b941;
+  --b-hazel: #d4a338;
+  --b-oak: #a95b2d;
+  --b-beech: #c9712f;
+  --b-mother: #94512b;
+  --b-pine: #34603d;
+  --b-grass: #aaa55c;
+  --b-moss: #6f8b43;
+  --b-clover: #8c9b50;
+  --b-clover-flower: #dbc9aa;
+  --b-stem: #9e8c57;
+  --b-flower-a: #cba46e;
+  --b-flower-b: #bb794b;
+  --b-berry: #4b2d46;
+  --b-bramble: #8f5b3b;
+  --b-water: #7f9ca5;
+  --b-water-light: #cad6d8;
+  --b-sprout: #a7b65c;
+}
+
+.band.winter {
+  --b-sky-top: #d9e2ea;
+  --b-sky-low: #f4f6f7;
+  --b-hill: #e3e9ed;
+  --b-ground: #eef2f4;
+  --b-pine: #2e5640;
+  --b-grass: #cbc29b;
+  --b-moss: #7e9768;
+  --b-clover: #9ba88c;
+  --b-water: #cadde6;
+  --b-water-light: #f3f8fa;
+  --b-sprout: #a6b38c;
+  --b-leafy: 0;
+  --b-wintry: 1;
+  --b-blooming: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .band {
+    --b-dim: 30%;
+    --b-sky-dim: 72%;
+    --b-haze: 0.3;
+    --b-glow: #ffe08a;
+  }
+}
+
+@media (max-width: 860px) {
+  .band {
+    height: 80px;
+  }
+}
+
+[class^='b-'] {
+  --c: color-mix(in oklab, var(--p), var(--b-night) var(--b-dim));
+  fill: var(--c);
+}
+
+.b-sky-top {
+  stop-color: color-mix(in oklab, var(--b-sky-top), var(--b-night) var(--b-sky-dim));
+}
+
+.b-sky-low {
+  stop-color: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+}
+
+.b-haze {
+  fill: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+  opacity: var(--b-haze);
+}
+
+.b-hill {
+  --p: var(--b-hill);
+}
+
+.b-ground {
+  --p: var(--b-ground);
+}
+
+.b-ground-near {
+  --p: color-mix(in oklab, var(--b-ground), var(--b-wood) 12%);
+}
+
+.b-wood,
+.b-twig {
+  --p: var(--b-wood);
+}
+
+.b-twig,
+.b-cane,
+.b-glow-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.b-bark {
+  --p: var(--b-bark);
+}
+
+.b-bark-mark {
+  --p: var(--b-bark-mark);
+}
+
+.b-bark-grey {
+  --p: var(--b-bark-grey);
+}
+
+.b-birch {
+  --p: var(--b-birch);
+}
+
+.b-hazel {
+  --p: var(--b-hazel);
+}
+
+.b-oak {
+  --p: var(--b-oak);
+}
+
+.b-beech {
+  --p: var(--b-beech);
+}
+
+.b-mother {
+  --p: var(--b-mother);
+}
+
+.b-pine {
+  --p: var(--b-pine);
+}
+
+.b-snow {
+  --p: var(--b-snow);
+}
+
+.b-catkin {
+  --p: var(--b-catkin);
+}
+
+.b-grass {
+  --p: var(--b-grass);
+}
+
+.b-moss {
+  --p: var(--b-moss);
+}
+
+.b-lichen {
+  --p: var(--b-lichen);
+}
+
+.b-rock {
+  --p: var(--b-rock);
+}
+
+.b-clover {
+  --p: var(--b-clover);
+}
+
+.b-clover-flower {
+  --p: var(--b-clover-flower);
+}
+
+.b-stem {
+  --p: var(--b-stem);
+}
+
+.b-flower-a {
+  --p: var(--b-flower-a);
+}
+
+.b-flower-b {
+  --p: var(--b-flower-b);
+}
+
+.b-flower-heart {
+  --p: var(--b-flower-heart);
+}
+
+.b-water {
+  --p: var(--b-water);
+}
+
+.b-water-light {
+  --p: var(--b-water-light);
+}
+
+.b-reed {
+  --p: var(--b-reed);
+}
+
+.b-cane {
+  --p: var(--b-cane);
+}
+
+.b-bramble {
+  --p: var(--b-bramble);
+}
+
+.b-berry {
+  --p: var(--b-berry);
+}
+
+.b-earth {
+  --p: var(--b-earth);
+}
+
+.b-hollow {
+  --p: var(--b-hollow);
+}
+
+.b-cut {
+  --p: var(--b-cut);
+}
+
+.b-cap {
+  --p: var(--b-cap);
+}
+
+.b-cap-spot {
+  --p: var(--b-cap-spot);
+}
+
+.b-fungus-stem {
+  --p: var(--b-fungus-stem);
+}
+
+.b-stone {
+  --p: var(--b-stone);
+}
+
+.b-sprout {
+  --p: var(--b-sprout);
+}
+
+/* The glow of the network shines brighter at night: it does not sink into it. */
+.b-glow,
+.b-glow-line {
+  --c: var(--b-glow);
+}
+
+.b-glow-line {
+  opacity: 0.7;
+}
+
+.b-birch,
+.b-hazel,
+.b-oak,
+.b-beech,
+.b-mother,
+.b-bramble {
+  opacity: var(--b-leafy);
+}
+
+.b-snow,
+.b-catkin {
+  opacity: var(--b-wintry);
+}
+
+.b-stem,
+.b-flower-a,
+.b-flower-b,
+.b-flower-heart,
+.b-clover-flower,
+.b-berry {
+  opacity: var(--b-blooming);
+}
+
+.band use {
+  animation: band-grow 1.5s ease-out;
+}
+
+@keyframes band-grow {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band use {
+    animation: none;
+  }
+}
