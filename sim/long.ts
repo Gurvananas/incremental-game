@@ -23,7 +23,9 @@ const report = runSimulation({ seed: 1, seconds: HOURS * 3600 });
 const { milestones } = report;
 const targets: Target[] = [
   { label: 'Era V (Canopy)', seconds: milestones.eras[5], fromHours: 6, toHours: 10 },
-  { label: 'Era VI (Memory of rings)', seconds: milestones.eras[6], fromHours: 18, toHours: 24 },
+  // From 17 h: since lightning spares the last plantation of a kind, seed 1 reaches
+  // Era VI at 17 h 49 instead of 18 h 48 (docs/decisions.md, 2026-12-10).
+  { label: 'Era VI (Memory of rings)', seconds: milestones.eras[6], fromHours: 17, toHours: 24 },
   {
     label: 'Pyrophytia (a Fire worth it)',
     seconds: milestones.discoveries.pyrophytia,
