@@ -45,7 +45,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run sim:runs -- --seeds=1,2,3,4 --runs=5 --rules=rate,early --json=campaigns.json
+      - run: npm run sim:runs -- --seeds=1,2,3,4,5,6,7,8 --runs=5 --rules=rate,early --json=campaigns.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,7 +4,7 @@ import { CALL_COST } from '../data/actions';
 import { LAND_SURFACE, SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
 import { PLANTS } from '../data/plants';
 import { RESOURCES } from '../data/resources';
-import { BEETLE_RISK_DAYS, DROUGHT_WATER_SHARE } from '../data/threats';
+import { BEETLE_RISK_DAYS, DROUGHT_WATER_SHARE, LIGHTNING_SPARED } from '../data/threats';
 import { DAYS_PER_SEASON, DAYS_PER_YEAR } from '../data/time';
 import { MAST_SEED_MULTIPLIER, WEATHER } from '../data/weather';
 import { adapt, getCallCost } from './actions';
@@ -173,6 +173,26 @@ describe('threats', () => {
     }
     expect(burned).toBeGreaterThan(0);
     expect(shieldedBurned).toBeLessThan(burned);
+  });
+
+  it('lightning never burns the last plantations of a kind', () => {
+    // Two wildflowers and Seeds short of a third: burning both would leave no way
+    // back to Seeds, and the forest would be stuck for good.
+    let struck = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const storm = {
+        ...makeState({ plants: { flowers: 2 }, weather: 'thunderstorm', days: SUMMER }),
+        rng: seed,
+      };
+      const after = runDay(storm, SUMMER + 1);
+      expect(after.plants.flowers).toBeGreaterThanOrEqual(LIGHTNING_SPARED);
+      struck += 2 - after.plants.flowers;
+      const lone = { ...storm, plants: { ...storm.plants, flowers: LIGHTNING_SPARED } };
+      const spared = runDay(lone, SUMMER + 1);
+      expect(spared.plants.flowers).toBe(LIGHTNING_SPARED);
+      expect(spared.events.some((event) => event.kind === 'lightning')).toBe(false);
+    }
+    expect(struck).toBeGreaterThan(0);
   });
 });
 

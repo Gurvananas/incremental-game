@@ -310,6 +310,8 @@ export const en = {
   'journal.beetles.end': 'The bark beetle outbreak is over.',
   'journal.seedlingsLost': 'Drought: {count} seedlings dried out.',
   'journal.planted': '{species} forgot a cache: {name} seedlings sprout ({count}).',
+  'journal.soilBank':
+    'Acorns kept in the soil since the Fire wake up: {name} seedlings sprout ({count}).',
 
   'resource.glow': 'Glow',
   'resource.rings': 'Tree rings',
@@ -462,13 +464,15 @@ export const en = {
   'bank.level': 'level {level} of {max}',
   'bank.cost': '{cost} dormant seeds',
   'perk.fertileSoil.name': 'Fertile soil',
-  'perk.fertileSoil.desc': 'Every forest starts with {humus} Humus and {lichens} Lichens.',
+  'perk.fertileSoil.desc':
+    'Every forest starts with {humus} Humus and {lichens} Lichens, and oaks grow old at least as fast as with {ash} Ash (half that during a trial).',
   'perk.deepRoots.name': 'Deep roots',
   'perk.deepRoots.desc': '+{percent}% to every storage, per level.',
   'perk.wingedSeeds.name': 'Winged seeds',
   'perk.wingedSeeds.desc': 'Birches grow {factor} times as fast.',
   'perk.soilBank.name': 'Soil bank',
-  'perk.soilBank.desc': '{percent}% of the Seeds survive the Fire.',
+  'perk.soilBank.desc':
+    'The next forest keeps {percent}% of the Seeds, as many as its storage holds. As soon as the {name} can be planted, {count} seedlings sprout from acorns kept in the soil (not under Monoculture).',
   'perk.lichenMemory.name': 'Lichen memory',
   'perk.lichenMemory.desc': 'The first {count} discoveries are known from the start.',
   'perk.pyrophyticPines.name': 'Pyrophytic pines',
@@ -817,7 +821,7 @@ export const en = {
   'wiki.threat.beetles.max': 'at most −{percent}% in all',
   'wiki.threat.beetles.mix': 'mix tree species',
   'wiki.threat.lightning.effect':
-    '{percent}% chance a day: 1 to {max} plantations of one kind burn',
+    '{percent}% chance a day: 1 to {max} plantations of one kind burn, but at least {spared} of that kind always stays standing',
   'wiki.threat.lightning.counter': 'each {pond} cuts the risk by {percent}%, at most −{max}%',
   'wiki.threat.overgrazing.when': 'Grazers fill more than {percent}% of the {niche} niches',
   'wiki.threat.overgrazing.effect':

@@ -6,10 +6,13 @@ import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import {
   DEEP_ROOTS_STORAGE,
+  FERTILE_SOIL_AGEING_ASH,
   FERTILE_SOIL_HUMUS,
   FERTILE_SOIL_LICHENS,
   LICHEN_MEMORY_DISCOVERIES,
   PYROPHYTIC_PINES_SHARE,
+  SOIL_BANK_PLANT,
+  SOIL_BANK_SEEDLINGS,
   SOIL_BANK_SHARE,
   WINGED_SEEDS_GROWTH,
   ANCESTRAL_SONG_BONUS,
@@ -326,13 +329,18 @@ export function describePerk(id: PerkId): string {
       return t('perk.fertileSoil.desc', {
         humus: amount(FERTILE_SOIL_HUMUS),
         lichens: amount(FERTILE_SOIL_LICHENS),
+        ash: amount(FERTILE_SOIL_AGEING_ASH),
       });
     case 'deepRoots':
       return t('perk.deepRoots.desc', { percent: percent(DEEP_ROOTS_STORAGE) });
     case 'wingedSeeds':
       return t('perk.wingedSeeds.desc', { factor: amount(WINGED_SEEDS_GROWTH) });
     case 'soilBank':
-      return t('perk.soilBank.desc', { percent: percent(SOIL_BANK_SHARE) });
+      return t('perk.soilBank.desc', {
+        percent: percent(SOIL_BANK_SHARE),
+        count: amount(SOIL_BANK_SEEDLINGS),
+        name: plantName(SOIL_BANK_PLANT),
+      });
     case 'lichenMemory':
       return t('perk.lichenMemory.desc', { count: amount(LICHEN_MEMORY_DISCOVERIES) });
     case 'pyrophyticPines':

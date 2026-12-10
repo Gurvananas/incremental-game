@@ -21,7 +21,12 @@ export function currentTrial(state: GameState): TrialDef | null {
 
 /** The Ash that works in this run: all of it, or a share during a trial. */
 export function activeAsh(state: GameState): number {
-  return state.trial === null ? state.legacy.ash : state.legacy.ash * TRIAL_ASH_SHARE;
+  return state.legacy.ash * ashShare(state);
+}
+
+/** The share at which Ash works: all of it, except during a trial. */
+export function ashShare(state: GameState): number {
+  return state.trial === null ? 1 : TRIAL_ASH_SHARE;
 }
 
 function rewards(state: GameState): TrialReward[] {

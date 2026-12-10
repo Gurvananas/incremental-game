@@ -321,6 +321,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.beetles.end': "L'épidémie de scolytes est finie.",
   'journal.seedlingsLost': 'Sécheresse : {count} semis ont séché.',
   'journal.planted': '{species} a oublié une réserve : des semis de {name} germent ({count}).',
+  'journal.soilBank':
+    'Des glands gardés dans le sol depuis l’Incendie se réveillent : des semis de {name} germent ({count}).',
 
   'resource.glow': 'Lueur',
   'resource.rings': 'Cernes',
@@ -483,13 +485,15 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'bank.level': 'niveau {level} sur {max}',
   'bank.cost': '{cost} graines dormantes',
   'perk.fertileSoil.name': 'Sol fertile',
-  'perk.fertileSoil.desc': 'Chaque forêt commence avec {humus} Humus et {lichens} Lichens.',
+  'perk.fertileSoil.desc':
+    'Chaque forêt commence avec {humus} Humus et {lichens} Lichens, et les chênes vieillissent au moins aussi vite qu’avec {ash} Cendre (moitié moins pendant une Épreuve).',
   'perk.deepRoots.name': 'Racines profondes',
   'perk.deepRoots.desc': '+{percent} % à tous les stockages, par niveau.',
   'perk.wingedSeeds.name': 'Graines ailées',
   'perk.wingedSeeds.desc': 'Les bouleaux poussent {factor} fois plus vite.',
   'perk.soilBank.name': 'Banque du sol',
-  'perk.soilBank.desc': "{percent} % des Graines survivent à l'Incendie.",
+  'perk.soilBank.desc':
+    'La forêt suivante garde {percent} % des Graines, dans la limite de son stockage. Dès que le {name} peut être planté, {count} semis germent de glands gardés dans le sol (pas en Monoculture).',
   'perk.lichenMemory.name': 'Mémoire du lichen',
   'perk.lichenMemory.desc': 'Les {count} premières découvertes sont acquises dès le départ.',
   'perk.pyrophyticPines.name': 'Pins pyrophytes',
@@ -852,7 +856,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.beetles.max': '−{percent} % au plus en tout',
   'wiki.threat.beetles.mix': 'mélanger les essences',
   'wiki.threat.lightning.effect':
-    '{percent} % de chance par jour : 1 à {max} plantations d’une même sorte brûlent',
+    '{percent} % de chance par jour : 1 à {max} plantations d’une même sorte brûlent, mais au moins {spared} de cette sorte reste toujours debout',
   'wiki.threat.lightning.counter':
     'chaque {pond} réduit le risque de {percent} %, −{max} % au plus',
   'wiki.threat.overgrazing.when': 'Les brouteurs occupent plus de {percent} % des niches {niche}',

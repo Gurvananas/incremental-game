@@ -83,6 +83,7 @@ import {
   LIGHTNING_MAX_BURNED,
   LIGHTNING_MAX_SHIELD,
   LIGHTNING_POND_SHIELD,
+  LIGHTNING_SPARED,
   STORM_FALL_ADULT_PER_DAY,
   STORM_FALL_OLD_PER_DAY,
 } from '../../data/threats';
@@ -102,7 +103,7 @@ import {
   type WeatherKind,
 } from '../../data/weather';
 import { speciesIn } from '../../engine/habitat';
-import { getLocale, t, type MessageKey } from '../../i18n';
+import { elide, getLocale, t, type MessageKey } from '../../i18n';
 import {
   adaptationName,
   describeGift,
@@ -233,6 +234,18 @@ const num = (value: number): string => formatNumber(value, { locale: getLocale()
 const pct = (ratio: number): string => formatPercent(ratio, { locale: getLocale() });
 const realTime = (days: number): string => formatDuration(days * SECONDS_PER_DAY);
 
+/** The text a placeholder's value starts with, for French elision. */
+function firstWord(value: Inline | Rich): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if ('href' in value) {
+    return value.text;
+  }
+  const head = value[0];
+  return head === undefined ? '' : typeof head === 'string' ? head : head.text;
+}
+
 /**
  * Fills a text's {placeholders} with text or links, keeping the word order of
  * each language. Unknown placeholders stay visible, as with t().
@@ -242,8 +255,8 @@ export function rich(key: MessageKey, params: Readonly<Record<string, Inline | R
   const parts: Inline[] = [];
   let last = 0;
   for (const match of template.matchAll(/\{(\w+)\}/g)) {
-    parts.push(template.slice(last, match.index));
     const value = params[match[1] ?? ''] ?? match[0];
+    parts.push(elide(template.slice(last, match.index), firstWord(value)));
     if (typeof value === 'string' || 'href' in value) {
       parts.push(value);
     } else {
@@ -1294,6 +1307,7 @@ function threatFacts(id: ThreatId): Fact[] {
           rich('wiki.threat.lightning.effect', {
             percent: pct(LIGHTNING_CHANCE_PER_DAY),
             max: num(LIGHTNING_MAX_BURNED),
+            spared: num(LIGHTNING_SPARED),
           }),
         ]),
         ...fact('wiki.fact.counter', [

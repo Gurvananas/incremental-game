@@ -154,6 +154,9 @@ describe('the English wiki', () => {
     expect(fact('threat-lightning', 'Counter')).toBe(
       'each Forest pond cuts the risk by 3%, at most −80%',
     );
+    expect(fact('threat-lightning', 'Effect')).toBe(
+      '15% chance a day: 1 to 3 plantations of one kind burn, but at least 1 of that kind always stays standing',
+    );
   });
 });
 
@@ -184,7 +187,11 @@ describe('the Fire in the English wiki', () => {
     expect(text).toContain('each point adds 1% to all production');
     expect(text).toContain('one per living species above 10');
     expect(text).toContain('Pyrophytia ×2');
-    expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens.');
+    expect(text).toContain('Every forest starts with 50 Humus and 5 Lichens, and oaks grow old');
+    expect(text).toContain('at least as fast as with 250 Ash');
+    expect(text).toContain(
+      'keeps 10% of the Seeds, as many as its storage holds. As soon as the Oak can be planted',
+    );
     expect(text).toContain('3 dormant seeds');
   });
 });
@@ -195,6 +202,24 @@ describe('rich', () => {
     expect(rich('wiki.req.discovery', { discovery: link })).toEqual(['With ', link]);
     setLocale('fr');
     expect(rich('wiki.req.discovery', { discovery: link })).toEqual(['Avec ', link]);
+  });
+
+  it('elides « de » before a link that starts with a vowel, in French', () => {
+    setLocale('fr');
+    const water = { text: 'Eau', href: '#resource-water' };
+    const sap = { text: 'Sève', href: '#resource-sap' };
+    expect(rich('effect.storage', { amount: '50', resource: water })).toEqual([
+      '+',
+      '50',
+      ' de stockage d’',
+      water,
+    ]);
+    expect(rich('effect.storage', { amount: '50', resource: sap })).toEqual([
+      '+',
+      '50',
+      ' de stockage de ',
+      sap,
+    ]);
   });
 
   it('accepts a whole line as a placeholder', () => {

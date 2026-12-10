@@ -7,6 +7,7 @@ import { SPECIES, type SpeciesId } from '../data/species';
 import { canAfford, getPlantCost, pay } from './costs';
 import { freeNiches, getCapacity } from './habitat';
 import { getCaps } from './production';
+import { sproutSoilBank } from './prestige';
 import type { GameState } from './state';
 import { afterProgress } from './trials';
 import {
@@ -73,7 +74,7 @@ export function discover(state: GameState, id: DiscoveryId): GameState {
       resources[resource] + (def.grants[resource] ?? 0),
     );
   }
-  return afterProgress({ ...learned, resources });
+  return afterProgress(sproutSoilBank(state, { ...learned, resources }));
 }
 
 /**

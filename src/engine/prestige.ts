@@ -6,6 +6,7 @@ import {
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
   DORMANT_SPECIES_THRESHOLD,
+  FERTILE_SOIL_AGEING_ASH,
   FERTILE_SOIL_HUMUS,
   FERTILE_SOIL_LICHENS,
   FIRE_MIN_ERA,
@@ -13,6 +14,8 @@ import {
   PERK_IDS,
   PERKS,
   PYROPHYTIC_PINES_SHARE,
+  SOIL_BANK_PLANT,
+  SOIL_BANK_SEEDLINGS,
   SOIL_BANK_SHARE,
   type PerkId,
 } from '../data/prestige';
@@ -21,8 +24,8 @@ import { SPECIES_IDS } from '../data/species';
 import { getCaps } from './production';
 import { nextRandom } from './rng';
 import { createInitialState, type GameState, type Legacy, type Seedling } from './state';
-import { activeAsh, afterProgress } from './trials';
-import { getEra } from './unlocks';
+import { afterProgress, ashShare } from './trials';
+import { getEra, isPlantUnlocked } from './unlocks';
 import { TRIALS, type TrialId } from '../data/trials';
 
 /** Biomass: the weight of every living plantation (an herb 0.1, a birch 10, an oak 50...). */
@@ -38,9 +41,17 @@ export function livingSpecies(state: GameState): string[] {
   ];
 }
 
-/** Ash feeds the soil: how much faster a tree of this kind grows old (1 = no change). */
+/**
+ * Ash feeds the soil: how much faster a tree of this kind grows old (1 = no change).
+ * Fertile soil ages these trees at least as fast as some Ash would. Both work at the
+ * trial's share during a trial.
+ */
 export function ashAgeing(state: GameState, plant: PlantId): number {
-  return ASH_AGEING_PLANTS.includes(plant) ? 1 + ASH_AGEING_PER_POINT * activeAsh(state) : 1;
+  if (!ASH_AGEING_PLANTS.includes(plant)) {
+    return 1;
+  }
+  const floor = state.legacy.perks.fertileSoil > 0 ? FERTILE_SOIL_AGEING_ASH : 0;
+  return 1 + ASH_AGEING_PER_POINT * ashShare(state) * Math.max(state.legacy.ash, floor);
 }
 
 export interface FireGains {
@@ -207,4 +218,36 @@ export function buyPerk(state: GameState, id: PerkId): GameState {
     perks: { ...state.legacy.perks, [id]: state.legacy.perks[id] + 1 },
   };
   return applyHeadStart({ ...state, legacy }, id);
+}
+
+/**
+ * Soil bank: the moment a discovery lets the soil bank's tree be planted, its seedlings
+ * sprout from seeds kept in the soil. Not under a single-tree trial, where they would
+ * choose the one tree for the player.
+ */
+export function sproutSoilBank(before: GameState, after: GameState): GameState {
+  const singleTree = after.trial !== null && TRIALS[after.trial].singleTree;
+  if (
+    after.legacy.perks.soilBank === 0 ||
+    singleTree ||
+    isPlantUnlocked(before, SOIL_BANK_PLANT) ||
+    !isPlantUnlocked(after, SOIL_BANK_PLANT)
+  ) {
+    return after;
+  }
+  const plant = SOIL_BANK_PLANT;
+  const sprouts = Array.from({ length: SOIL_BANK_SEEDLINGS }, () => ({
+    plant,
+    daysLeft: PLANTS[plant].growthDays,
+  }));
+  const id = after.eventCount + 1;
+  return {
+    ...after,
+    seedlings: [...after.seedlings, ...sprouts],
+    eventCount: id,
+    events: [
+      ...after.events,
+      { id, day: Math.floor(after.days), kind: 'soilBank', plant, count: SOIL_BANK_SEEDLINGS },
+    ],
+  };
 }
