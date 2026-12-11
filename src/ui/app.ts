@@ -17,6 +17,7 @@ import { ASH_PRODUCTION_BONUS } from '../data/prestige';
 import { canBurn } from '../engine/prestige';
 import { activeAsh } from '../engine/trials';
 import { createAdaptationsTab } from './adaptationsTab';
+import { createBand } from './band/band';
 import { createFireTab } from './fireTab';
 import { createFaunaTab } from './faunaTab';
 import { createForestTab, type Act } from './forestTab';
@@ -66,6 +67,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     balance.title = title;
   });
 
+  const band = createBand();
   const resources = createResourcesPanel();
   const forest = createForestTab(act);
   const mycelium = createMyceliumTab(act);
@@ -142,6 +144,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       h('span', { className: 'version', text: `v${__APP_VERSION__}` }),
       wikiLink,
     ]),
+    band.element,
     h('main', { className: 'layout' }, [
       resources.element,
       h('section', { className: 'panel center' }, [
@@ -213,6 +216,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     }
     applyTabs();
 
+    band.render(state);
     // Both tabs are kept up to date, so switching tabs never shows stale buttons.
     resources.render(state);
     forest.render(state);
