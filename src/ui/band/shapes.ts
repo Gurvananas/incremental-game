@@ -67,6 +67,8 @@ export interface ShapePart {
   readonly paint: Paint;
   readonly tag: 'path' | 'circle' | 'ellipse' | 'rect';
   readonly attributes: Readonly<Record<string, number | string>>;
+  /** Drawn on a share of the silhouettes only (layout.ts), so that a detail does not repeat. */
+  readonly rare?: boolean;
 }
 
 export interface Shape {
@@ -237,8 +239,8 @@ export const SHAPES: Readonly<Record<ShapeId, Shape>> = {
         'M37 40 L28 22 L22 16 M37 40 L37 14 M57 40 L66 18 L72 12 M16 55 L6 47 M80 53 L88 45',
         1.8,
       ),
-      // A dead limb that no longer leafs out.
-      line('twig', 'M57 40 L80 28 L93 21 M84 26 L87 17', 2),
+      // A dead limb that no longer leafs out, on a few of them.
+      { ...line('twig', 'M57 40 L80 28 L93 21 M84 26 L87 17', 2), rare: true },
       ...circles('oak', [
         [30, 28, 14],
         [48, 22, 15],
@@ -260,26 +262,27 @@ export const SHAPES: Readonly<Record<ShapeId, Shape>> = {
     parts: [
       line(
         'twig',
-        'M22 36 L12 14 M22 36 L18 8 M22 36 L26 7 M22 36 L33 13 M22 36 L6 22 M22 36 L39 22',
+        'M22 36 L11 12 M22 36 L17 5 M22 36 L25 9 M22 36 L32 17 M22 36 L5 20 M22 36 L38 25',
         1.2,
       ),
+      // Leaning a little: drawn as a mirror image half the time, they no longer line up.
       ...circles('hazel', [
-        [12, 16, 8],
-        [19, 10, 8],
-        [27, 10, 8],
-        [33, 16, 8],
-        [8, 24, 6.5],
-        [37, 24, 6.5],
-        [22, 20, 10],
+        [11, 14, 8],
+        [17, 7, 7],
+        [25, 11, 7.5],
+        [32, 18, 7],
+        [6, 22, 6],
+        [37, 26, 5.5],
+        [20, 19, 10],
       ]),
       // Catkins hang from the bare twigs at the end of winter.
       ...ellipses('catkin', [
-        [12.4, 16, 0.7, 1.8],
-        [18, 10, 0.7, 1.8],
-        [26, 9.5, 0.7, 1.8],
-        [33, 15.5, 0.7, 1.8],
-        [6.4, 24, 0.7, 1.8],
-        [38.6, 24, 0.7, 1.8],
+        [11.3, 13.6, 0.7, 1.8],
+        [17.2, 6.8, 0.7, 1.8],
+        [25, 10.8, 0.7, 1.8],
+        [32, 18.8, 0.7, 1.8],
+        [5.4, 21.8, 0.7, 1.8],
+        [38, 26.8, 0.7, 1.8],
       ]),
     ],
   },

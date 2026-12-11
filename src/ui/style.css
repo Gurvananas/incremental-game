@@ -513,7 +513,7 @@ body {
   --b-sprout: #82c158;
   --b-leafy: 1;
   --b-wintry: 0;
-  --b-blooming: 1;
+  --b-growing: 1;
 }
 
 .band.spring {
@@ -580,7 +580,7 @@ body {
   --b-sprout: #a6b38c;
   --b-leafy: 0;
   --b-wintry: 1;
-  --b-blooming: 0;
+  --b-growing: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -806,16 +806,30 @@ body {
   opacity: var(--b-wintry);
 }
 
+/* Flowers, berries and mushrooms are gone in winter. */
 .b-stem,
 .b-flower-a,
 .b-flower-b,
 .b-flower-heart,
 .b-clover-flower,
-.b-berry {
-  opacity: var(--b-blooming);
+.b-berry,
+.b-cap,
+.b-cap-spot,
+.b-fungus-stem {
+  opacity: var(--b-growing);
 }
 
-.band use {
+/* A rare detail (a dead limb) only shows on the silhouettes chosen by the layout. */
+.band-rare-part {
+  opacity: var(--b-rare, 0);
+}
+
+.band-rare {
+  --b-rare: 1;
+}
+
+/* Only new plantations fade in: the forest is already there when the game loads. */
+.band-new {
   animation: band-grow 1.5s ease-out;
 }
 
@@ -826,7 +840,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .band use {
+  .band-new {
     animation: none;
   }
 }

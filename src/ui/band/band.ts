@@ -40,23 +40,35 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
-const symbolId = (shape: ShapeId): string => `band-${shape}`;
+const symbolId = (shape: ShapeId, mirrored: boolean): string =>
+  mirrored ? `band-${shape}-mirror` : `band-${shape}`;
 
 /** The CSS class that colours a part (style.css). */
 const paintClass = (paint: Paint | BackdropPaint): string => `b-${paint}`;
 
-function symbol(id: ShapeId): SVGSymbolElement {
+/** A drawing as a symbol, or its mirror image: flipped about its middle. */
+function symbol(id: ShapeId, mirrored: boolean): SVGSymbolElement {
   const shape = SHAPES[id];
+  const parts = shape.parts.map((part) =>
+    svg(part.tag, {
+      ...part.attributes,
+      // Rare parts only show on the silhouettes that carry `band-rare` (style.css).
+      class:
+        part.rare === true ? `${paintClass(part.paint)} band-rare-part` : paintClass(part.paint),
+    }),
+  );
   return svg(
     'symbol',
     {
-      id: symbolId(id),
+      id: symbolId(id, mirrored),
       viewBox: `0 0 ${shape.width} ${shape.height}`,
       preserveAspectRatio: 'xMidYMax meet',
     },
-    shape.parts.map((part) => svg(part.tag, { ...part.attributes, class: paintClass(part.paint) })),
+    mirrored ? [svg('g', { transform: `matrix(-1 0 0 1 ${shape.width} 0)` }, parts)] : parts,
   );
 }
+
+const SHAPE_IDS: readonly ShapeId[] = ['sprout', ...PLANT_IDS];
 
 /** A stretched layer of land: hills and ground keep their place at any width. */
 function land(d: string, paint: BackdropPaint, children: readonly Node[] = []): SVGSVGElement {
@@ -69,13 +81,21 @@ function land(d: string, paint: BackdropPaint, children: readonly Node[] = []): 
 
 const percent = (share: number): string => `${(share * 100).toFixed(3)}%`;
 
-function silhouette(plant: PlantId, slotNumber: number, sprout: boolean): SVGUseElement {
+/** A new silhouette fades in; one already there when the game loads does not. */
+function silhouette(
+  plant: PlantId,
+  slotNumber: number,
+  sprout: boolean,
+  fades: boolean,
+): SVGUseElement {
   const placed = place(plant, slotNumber, sprout);
   const shapeId: ShapeId = sprout ? 'sprout' : plant;
   const shape = SHAPES[shapeId];
   const width = (placed.height * BAND_HEIGHT_PX * shape.width) / shape.height;
+  const classes = [placed.rare ? 'band-rare' : '', fades ? 'band-new' : ''].filter(Boolean);
   return svg('use', {
-    href: `#${symbolId(shapeId)}`,
+    ...(classes.length > 0 ? { class: classes.join(' ') } : {}),
+    href: `#${symbolId(shapeId, placed.mirrored)}`,
     x: percent(placed.x),
     y: percent(placed.ground - placed.height),
     width: width.toFixed(2),
@@ -117,8 +137,7 @@ export function createBand(): Band {
         svg('stop', { offset: 0, class: paintClass('sky-top') }),
         svg('stop', { offset: 1, class: paintClass('sky-low') }),
       ]),
-      symbol('sprout'),
-      ...PLANT_IDS.map(symbol),
+      ...SHAPE_IDS.flatMap((id) => [symbol(id, false), symbol(id, true)]),
     ]),
     land(GROUND, 'ground', [
       svg('rect', { width: 100, height: 100, fill: 'url(#band-sky)' }),
@@ -137,7 +156,7 @@ export function createBand(): Band {
   });
 
   /** Puts adults, then sprouts, in the first slots of the kind; empties the rest. */
-  const redraw = (plant: PlantId, { adults, sprouts }: Shown): void => {
+  const redraw = (plant: PlantId, { adults, sprouts }: Shown, fades: boolean): void => {
     const slots = drawn[plant];
     let next: SVGUseElement | null = null;
     for (let i = capOf(plant) - 1; i >= 0; i--) {
@@ -150,13 +169,14 @@ export function createBand(): Band {
             ? undefined
             : {
                 sprout: wanted,
-                element: kinds[plant].insertBefore(silhouette(plant, i, wanted), next),
+                element: kinds[plant].insertBefore(silhouette(plant, i, wanted, fades), next),
               };
       }
       next = slots[i]?.element ?? next;
     }
   };
 
+  let loaded = false;
   return {
     element,
     render(state) {
@@ -165,10 +185,11 @@ export function createBand(): Band {
       for (const id of PLANT_IDS) {
         const count = counts[id];
         if (count.adults !== shown[id].adults || count.sprouts !== shown[id].sprouts) {
-          redraw(id, count);
+          redraw(id, count, loaded);
           shown[id] = count;
         }
       }
+      loaded = true;
     },
   };
 }

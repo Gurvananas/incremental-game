@@ -17,6 +17,15 @@ describe('band shapes', () => {
     }
   });
 
+  it('keeps the dead limb of the venerable oak for a few of them', () => {
+    const rare = shapes.flatMap(([id, shape]) =>
+      shape.parts.filter((part) => part.rare === true).map(() => id),
+    );
+    expect(rare).toEqual(['venerable']);
+    expect(css).toMatch(/\.band-rare-part\s*\{/);
+    expect(css).toMatch(/\.band-rare\s*\{/);
+  });
+
   it('uses every paint, and gives every open line a width', () => {
     const used = new Set(shapes.flatMap(([, shape]) => shape.parts.map((part) => part.paint)));
     expect([...used].sort()).toEqual([...PAINTS].sort());

@@ -54,14 +54,25 @@ const GROUNDS: Readonly<Record<Layer, readonly [number, number]>> = {
 /** A seedling shows as a sprout this tall, or less for a plant that stays small. */
 const SPROUT_HEIGHT = 0.1;
 const SPROUT_SHARE = 0.7;
-/** Each silhouette is a little smaller or bigger than the others of its kind. */
-const SIZE_RANGE: readonly [number, number] = [0.86, 1.08];
+/**
+ * Each silhouette is a little smaller or bigger than the others of its kind: shrubs and
+ * low plants vary more, so that twenty of them do not look like a hedge.
+ */
+const SIZE_RANGES: Readonly<Record<Layer, readonly [number, number]>> = {
+  back: [0.86, 1.08],
+  middle: [0.72, 1.12],
+  front: [0.8, 1.12],
+};
 /** Nothing grows through the top of the band. */
 const SKY_MARGIN = 0.02;
 /** Centres stay this far from the left and right edges. */
 const SIDE_MARGIN = 0.015;
 /** How far a silhouette strays from its even spot, as a share of the band's width. */
-const JITTER = 0.03;
+const JITTERS: Readonly<Record<Layer, number>> = { back: 0.03, middle: 0.05, front: 0.05 };
+/** Share of the silhouettes drawn as a mirror image. */
+const MIRROR_SHARE = 0.5;
+/** Share of the silhouettes that show the rare details of their drawing (a dead limb). */
+const RARE_SHARE = 1 / 3;
 /** Golden ratio step: the n-th one of a kind always lands in the widest gap left. */
 const GOLDEN_STEP = (Math.sqrt(5) - 1) / 2;
 
@@ -78,6 +89,10 @@ export interface Silhouette {
   readonly ground: number;
   /** Out of the band's height. */
   readonly height: number;
+  /** Drawn as a mirror image. */
+  readonly mirrored: boolean;
+  /** Shows the rare details of its drawing. */
+  readonly rare: boolean;
 }
 
 /** How many silhouettes of a kind are drawn: adults first, then sprouts. */
@@ -122,15 +137,17 @@ function between([low, high]: readonly [number, number], share: number): number 
 export function place(plant: PlantId, slot: number, sprout: boolean): Silhouette {
   const layer = layerOf(plant);
   const key = `${plant}#${slot}`;
-  const even = hash01(plant) + slot * GOLDEN_STEP + (hash01(`${key}:x`) - 0.5) * JITTER;
+  const even = hash01(plant) + slot * GOLDEN_STEP + (hash01(`${key}:x`) - 0.5) * JITTERS[layer];
   const x = SIDE_MARGIN + (even - Math.floor(even)) * (1 - 2 * SIDE_MARGIN);
   const ground = between(GROUNDS[layer], hash01(`${key}:y`));
-  const adult = HEIGHTS[plant] * between(SIZE_RANGE, hash01(`${key}:size`));
+  const adult = HEIGHTS[plant] * between(SIZE_RANGES[layer], hash01(`${key}:size`));
   const height = Math.min(
     sprout ? Math.min(SPROUT_HEIGHT, HEIGHTS[plant] * SPROUT_SHARE) : adult,
     ground - SKY_MARGIN,
   );
-  return { plant, slot, sprout, layer, x, ground, height };
+  const mirrored = hash01(`${key}:mirror`) < MIRROR_SHARE;
+  const rare = hash01(`${key}:rare`) < RARE_SHARE;
+  return { plant, slot, sprout, layer, x, ground, height, mirrored, rare };
 }
 
 /**

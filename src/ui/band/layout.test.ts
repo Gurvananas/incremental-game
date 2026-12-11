@@ -148,6 +148,18 @@ describe('band layout', () => {
     }
   });
 
+  it('mirrors about half of the silhouettes and gives a third the rare details', () => {
+    for (const plant of ['venerable', 'hazel', 'grass'] as const) {
+      const all = Array.from({ length: 300 }, (_, slot) => place(plant, slot, false));
+      const mirrored = all.filter((s) => s.mirrored).length / all.length;
+      const rare = all.filter((s) => s.rare).length / all.length;
+      expect(mirrored).toBeGreaterThan(0.4);
+      expect(mirrored).toBeLessThan(0.6);
+      expect(rare).toBeGreaterThan(0.25);
+      expect(rare).toBeLessThan(0.42);
+    }
+  });
+
   it('hashes texts to fixed numbers in [0, 1)', () => {
     expect(hash01('oak#3')).toBe(hash01('oak#3'));
     expect(hash01('oak#3')).not.toBe(hash01('oak#4'));
