@@ -166,7 +166,6 @@ export const en = {
   'journal.loadError': 'The save could not be read. It was kept aside, and a new forest begins.',
   'journal.tooNew': 'This save comes from a newer version of the game. A new forest begins.',
   'journal.imported': 'Save imported.',
-  'journal.importFailed': 'This save code could not be read.',
   'journal.season.spring': 'Spring returns. Everything starts again.',
   'journal.season.summer': 'Summer. The rain grows scarce.',
   'journal.season.autumn': 'Autumn. The rain comes back.',
@@ -559,6 +558,21 @@ export const en = {
   'settings.notation.short': 'Short ({example})',
   'settings.notation.scientific': 'Scientific ({example})',
   'settings.note': 'Settings are kept in this browser, separately from the forest.',
+  'settings.save': 'Save',
+  'settings.save.note':
+    'The forest saves itself in this browser. Export it to keep a copy, or to carry it to another browser.',
+  'settings.save.code': 'Save code',
+  'settings.save.placeholder': 'Export to get a code, or paste one here and import it.',
+  'settings.save.export': 'Export',
+  'settings.save.import': 'Import',
+  'settings.save.reset': 'Start over',
+  'settings.save.exported': 'Copy this code and keep it somewhere safe.',
+  'settings.save.copied': 'Code copied. Keep it somewhere safe.',
+  'settings.save.empty': 'Paste a save code first.',
+  'settings.save.unreadable': 'This code could not be read. Nothing has changed.',
+  'settings.save.tooNew': 'This code comes from a newer version of the game. Nothing has changed.',
+  'settings.save.resetConfirm':
+    'Erase this forest and start over? Export it first if you want to keep a copy.',
 
   'wiki.section.start': 'Getting started',
   'wiki.section.eras': 'Eras',
@@ -873,12 +887,6 @@ export const en = {
   'debug.speed': 'Speed',
   'debug.skipSeason': 'Skip a season',
   'debug.fill': 'Fill resources',
-  'debug.export': 'Export save',
-  'debug.import': 'Import save',
-  'debug.importPrompt': 'Paste a save code:',
-  'debug.exportPrompt': 'Copy this save code:',
-  'debug.reset': 'Reset',
-  'debug.resetConfirm': 'Erase this forest and start over?',
 } as const;
 
 export type MessageKey = keyof typeof en;

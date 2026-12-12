@@ -169,7 +169,6 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.tooNew':
     "Cette sauvegarde vient d'une version plus récente du jeu. Une nouvelle forêt commence.",
   'journal.imported': 'Sauvegarde importée.',
-  'journal.importFailed': 'Ce code de sauvegarde est illisible.',
   'journal.season.spring': 'Le printemps revient. Tout recommence.',
   'journal.season.summer': "L'été. La pluie se fait rare.",
   'journal.season.autumn': "L'automne. La pluie revient.",
@@ -582,6 +581,21 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'settings.notation.short': 'Abrégés ({example})',
   'settings.notation.scientific': 'Scientifiques ({example})',
   'settings.note': 'Les réglages sont gardés dans ce navigateur, séparément de la forêt.',
+  'settings.save': 'Sauvegarde',
+  'settings.save.note':
+    'La forêt se sauvegarde seule dans ce navigateur. Exporte-la pour en garder une copie, ou pour l’emporter dans un autre navigateur.',
+  'settings.save.code': 'Code de sauvegarde',
+  'settings.save.placeholder': 'Exporte pour obtenir un code, ou colles-en un ici puis importe-le.',
+  'settings.save.export': 'Exporter',
+  'settings.save.import': 'Importer',
+  'settings.save.reset': 'Recommencer',
+  'settings.save.exported': 'Copie ce code et garde-le en lieu sûr.',
+  'settings.save.copied': 'Code copié. Garde-le en lieu sûr.',
+  'settings.save.empty': 'Colle d’abord un code de sauvegarde.',
+  'settings.save.unreadable': 'Ce code est illisible. Rien n’a changé.',
+  'settings.save.tooNew': 'Ce code vient d’une version plus récente du jeu. Rien n’a changé.',
+  'settings.save.resetConfirm':
+    'Effacer cette forêt et recommencer ? Exporte-la d’abord si tu veux en garder une copie.',
 
   'wiki.section.start': 'Premiers pas',
   'wiki.section.eras': 'Ères',
@@ -909,10 +923,4 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'debug.speed': 'Vitesse',
   'debug.skipSeason': 'Sauter une saison',
   'debug.fill': 'Remplir les ressources',
-  'debug.export': 'Exporter',
-  'debug.import': 'Importer',
-  'debug.importPrompt': 'Colle un code de sauvegarde :',
-  'debug.exportPrompt': 'Copie ce code de sauvegarde :',
-  'debug.reset': 'Recommencer',
-  'debug.resetConfirm': 'Effacer cette forêt et recommencer ?',
 };

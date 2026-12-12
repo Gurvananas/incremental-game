@@ -1,5 +1,5 @@
 :root {
-  /* The theme: the system's until settings.ts sets data-theme on <html>. */
+  /* The theme: the system's until appearance.ts sets data-theme on <html>. */
   color-scheme: light dark;
   --bg: light-dark(#f6f4ee, #161a14);
   --surface: light-dark(#fffdf8, #1e231b);
@@ -168,6 +168,52 @@ body {
 .settings-note {
   margin: 12px 0 0;
   color: var(--muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.settings-save {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-save h3 {
+  margin: 0;
+  font-size: calc(15px * var(--text-scale));
+}
+
+.settings-save .settings-note {
+  margin: 4px 0 8px;
+}
+
+.save-code {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    calc(12px * var(--text-scale)) / 1.4 ui-monospace,
+    monospace;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.choice.danger {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+.choice.danger:hover {
+  border-color: var(--danger);
+}
+
+.settings-status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
   font-size: calc(13px * var(--text-scale));
 }
 

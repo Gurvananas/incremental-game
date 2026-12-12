@@ -70,7 +70,8 @@ Flux : `data` → `engine` (calcule un nouvel état) → `ui` (affiche). Jamais 
 - Une fonctionnalité à la fois, en petites étapes. Proposer un plan court avant un changement important.
 - `npm run check` avant chaque commit. Un commit par étape cohérente.
 - Vérifier dans le jeu (`npm run dev`, ou le build avec `?debug`) : le panneau de debug permet
-  d'accélérer le temps (×10, ×100), sauter une saison, remplir les ressources, exporter/importer, recommencer.
+  d'accélérer le temps (×10, ×100), sauter une saison, remplir les ressources ; exporter, importer
+  et recommencer sont dans les réglages, pour tous les joueurs.
 - Langue du jeu dans l'URL : `?lang=fr` (ou dans les réglages, gardée ensuite). Panneau de debug en production : `?debug`.
 - Si une décision de design change, mettre à jour `docs/design.md` et `docs/decisions.md` dans le même commit.
 - **Version** : le numéro affiché dans le jeu vient de `package.json`. Le monter à chaque version livrée

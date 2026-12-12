@@ -1,13 +1,22 @@
+import type { SaveErrorReason } from '../engine/save';
 import { LOCALES, getLocale, t } from '../i18n';
-import { button, h } from './dom';
+import { button, h, textSlot } from './dom';
 import { NOTATIONS, formatNumber } from './format';
 import { withLocale } from './pages';
 import { TEXT_SIZES, THEMES, type Settings } from './settings';
+
+export type ImportResult = 'imported' | SaveErrorReason;
 
 export interface SettingsControls {
   get(): Settings;
   /** Stores the new settings and applies them to the page. */
   set(next: Settings): void;
+  /** The forest as it is now, as a text code. */
+  exportSave(): string;
+  /** Replaces the forest with the one in the code, if it can be read. */
+  importSave(code: string): ImportResult;
+  /** Erases the forest for a new one. The settings stay. */
+  startOver(): void;
 }
 
 export interface SettingsPanel {
@@ -83,6 +92,77 @@ export function takeReopenRequest(): boolean {
   return true;
 }
 
+/**
+ * Export, import and start over. The code goes through a text box: the clipboard is only
+ * a shortcut, as it can be refused.
+ */
+function saveSection(
+  controls: SettingsControls,
+  closePanel: () => void,
+): {
+  readonly element: HTMLElement;
+  clear(): void;
+} {
+  const code = h('textarea', { className: 'save-code' });
+  code.rows = 3;
+  code.spellcheck = false;
+  code.placeholder = t('settings.save.placeholder');
+  code.setAttribute('aria-label', t('settings.save.code'));
+  const status = h('p', { className: 'settings-status' });
+  status.setAttribute('role', 'status');
+  const setStatus = textSlot(status);
+
+  const exportButton = button({ className: 'choice', text: t('settings.save.export') }, [], () => {
+    code.value = controls.exportSave();
+    code.select();
+    setStatus(t('settings.save.exported'));
+    navigator.clipboard?.writeText(code.value).then(
+      () => setStatus(t('settings.save.copied')),
+      () => undefined, // refused: the code is selected in the box, ready to copy by hand
+    );
+  });
+  const importButton = button({ className: 'choice', text: t('settings.save.import') }, [], () => {
+    if (code.value.trim() === '') {
+      setStatus(t('settings.save.empty'));
+      code.focus();
+      return;
+    }
+    const result = controls.importSave(code.value);
+    if (result === 'imported') {
+      code.value = '';
+      setStatus('');
+      closePanel();
+    } else {
+      setStatus(t(result === 'too-new' ? 'settings.save.tooNew' : 'settings.save.unreadable'));
+    }
+  });
+  const resetButton = button(
+    { className: 'choice danger', text: t('settings.save.reset') },
+    [],
+    () => {
+      if (window.confirm(t('settings.save.resetConfirm'))) {
+        code.value = '';
+        setStatus('');
+        controls.startOver();
+        closePanel();
+      }
+    },
+  );
+
+  return {
+    element: h('section', { className: 'settings-save' }, [
+      h('h3', { text: t('settings.save') }),
+      h('p', { className: 'settings-note', text: t('settings.save.note') }),
+      code,
+      h('div', { className: 'choices' }, [exportButton, importButton, resetButton]),
+      status,
+    ]),
+    clear() {
+      setStatus('');
+    },
+  };
+}
+
 /** The settings dialog, built once. Theme and text size apply at once, without reloading. */
 export function createSettingsPanel(controls: SettingsControls): SettingsPanel {
   const locale = getLocale();
@@ -133,14 +213,15 @@ export function createSettingsPanel(controls: SettingsControls): SettingsPanel {
   ];
 
   const dialog = h('dialog', { className: 'settings' });
-  const close = button({ className: 'choice', text: t('settings.close') }, [], () =>
-    dialog.close(),
-  );
+  const closePanel = (): void => dialog.close();
+  const close = button({ className: 'choice', text: t('settings.close') }, [], closePanel);
+  const save = saveSection(controls, closePanel);
   dialog.append(
     h('div', { className: 'settings-body' }, [
       h('div', { className: 'settings-head' }, [h('h2', { text: t('settings.title') }), close]),
       ...groups.map((group) => group.element),
       h('p', { className: 'settings-note', text: t('settings.note') }),
+      save.element,
     ]),
   );
   // A click on the backdrop lands on the dialog itself, outside its body: close.
@@ -152,6 +233,7 @@ export function createSettingsPanel(controls: SettingsControls): SettingsPanel {
 
   const open = (): void => {
     groups.forEach((group) => group.refresh());
+    save.clear();
     if (!dialog.open) {
       dialog.showModal();
     }

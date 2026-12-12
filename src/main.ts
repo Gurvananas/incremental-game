@@ -74,6 +74,28 @@ const app = mountApp(
       writeSettings(settings);
       applyAppearance(settings);
     },
+    exportSave: () => encodeSave(serialize(state, Date.now())),
+    importSave: (code) => {
+      try {
+        state = deserialize(decodeSave(code)).state;
+      } catch (error) {
+        if (!(error instanceof SaveError)) {
+          throw error;
+        }
+        return error.reason; // the panel says why; the forest is untouched
+      }
+      save();
+      journal.add(t('journal.imported'));
+      app.replace(state);
+      return 'imported';
+    },
+    startOver: () => {
+      clearSave();
+      state = createInitialState(newSeed());
+      save();
+      journal.add(t('journal.newGame'));
+      app.replace(state);
+    },
   },
 );
 const render = (current: GameState): void => app.render(current);
@@ -89,27 +111,6 @@ if (import.meta.env.DEV || params.has('debug')) {
     getSpeed: () => speed,
     setSpeed: (next) => {
       speed = next;
-    },
-    exportCode: () => encodeSave(serialize(state, Date.now())),
-    importCode: (code) => {
-      try {
-        state = deserialize(decodeSave(code)).state;
-        save();
-        journal.add(t('journal.imported'));
-      } catch (error) {
-        if (!(error instanceof SaveError)) {
-          throw error;
-        }
-        journal.add(t('journal.importFailed'));
-      }
-      app.replace(state);
-    },
-    reset: () => {
-      clearSave();
-      state = createInitialState(newSeed());
-      save();
-      journal.add(t('journal.newGame'));
-      app.replace(state);
     },
   });
 }
