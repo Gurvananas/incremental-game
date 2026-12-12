@@ -54,7 +54,7 @@ describe('meanSeconds', () => {
 
 describe('checkMeans', () => {
   it('passes means within their hours, even when one seed strays', () => {
-    // Run 2: 34 h alone is out of 20 to 32 h, the mean (27 h) is not.
+    // Run 2: 34 h alone is out of 16 to 28 h, the mean (27 h) is not.
     const campaigns = [rate(1, [40, 34, 18, 15, 12]), rate(2, [44, 20, 18, 14, 11])];
     expect(checkMeans(campaigns).every((c) => c.ok)).toBe(true);
   });
@@ -88,7 +88,7 @@ describe('checkMeans', () => {
 
 describe('checkSeedRuns', () => {
   it('only fails a seed well beyond the hours of its run, or a run that did not burn', () => {
-    const wide = rate(1, [40, 39, 30, 21, 16]);
+    const wide = rate(1, [40, 34, 30, 21, 16]);
     expect(checkSeedRuns(wide).every((c) => c.ok)).toBe(true);
     const broken = rate(1, [40, 41, 11, 15, 12]);
     expect(

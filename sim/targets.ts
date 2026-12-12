@@ -14,7 +14,8 @@ export const TARGET_SEEDS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /** Hours from the start of a run to its Fire, by run number: the mean over the seeds. */
 export const RUN_HOURS: Readonly<Record<number, readonly [number, number]>> = {
-  2: [20, 32],
+  // 16 to 28 h since the simulated player buys water first (docs/decisions.md, 2026-12-12).
+  2: [16, 28],
   3: [15, 25],
   4: [13, 17],
   5: [10, 13],
