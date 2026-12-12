@@ -12,7 +12,7 @@ import { runDay } from './daily';
 import { getCanopy } from './forest';
 import { getNiches } from './habitat';
 import { getCaps, getProduction } from './production';
-import { createInitialState } from './state';
+import { createInitialState, type GameState } from './state';
 import { makeState } from './testing';
 
 const SUMMER = DAYS_PER_SEASON;
@@ -139,6 +139,33 @@ describe('threats', () => {
     });
     expect(getProduction(dry).modifiers.drought).toBe(true);
     expect(sapOf(dry)).toBeCloseTo(sapOf(wet) / 2);
+  });
+
+  it('summer drought dries seedlings, but never the last ones of a kind with no adult', () => {
+    // Two wildflower seedlings bought with the Seeds of Flowering: losing both would
+    // leave no way back to Seeds, and the forest would be stuck for good.
+    const dry = { water: RESOURCES.water.baseCap * DROUGHT_WATER_SHARE * 0.5 };
+    let dried = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      let state: GameState = {
+        ...makeState({ plants: { grass: 1 }, days: SUMMER, resources: dry }),
+        seedlings: [
+          { plant: 'flowers', daysLeft: 100 },
+          { plant: 'flowers', daysLeft: 100 },
+          { plant: 'grass', daysLeft: 100 },
+          { plant: 'grass', daysLeft: 100 },
+        ],
+        rng: seed,
+      };
+      for (let day = 1; day < DAYS_PER_SEASON; day++) {
+        state = runDay(state, SUMMER + day);
+      }
+      const left = (plant: string): number =>
+        state.seedlings.filter((s) => s.plant === plant).length;
+      expect(left('flowers')).toBeGreaterThanOrEqual(1);
+      dried += 4 - state.seedlings.length;
+    }
+    expect(dried).toBeGreaterThan(0);
   });
 
   it('bark beetles break out after a few risky days in a pine monoculture', () => {

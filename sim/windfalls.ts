@@ -11,7 +11,7 @@ import { ACTIVE_PLAYER, ATTENTIVE_PLAYER } from './strategy';
  * soon as it appears. Target (docs/design.md): the attentive player's Pyrophytia comes at
  * most 10% sooner, on the mean of the seeds where both players get there. Both runs stop
  * at Pyrophytia.
- * Usage: npm run sim:windfalls -- --seeds=1,2,3,4,5,6,7,8 --hours=48 --json=windfalls.json
+ * Usage: npm run sim:windfalls -- --seeds=1,2,3,4,5,6,7,8 --hours=54 --json=windfalls.json
  */
 
 /** The attentive player may be this much faster, no more: a bonus, not a need. */
@@ -66,7 +66,8 @@ if (job !== undefined) {
   reply(work(job));
 } else {
   const seeds = numbers(arg('seeds') ?? '1,2,3,4,5,6,7,8');
-  const seconds = (numbers(arg('hours') ?? '48')[0] ?? 48) * 3600;
+  // The slowest first runs reach Pyrophytia near 48 h 30 (seeds 12 and 14).
+  const seconds = (numbers(arg('hours') ?? '54')[0] ?? 54) * 3600;
   console.log(`Sylve rare events: seeds ${seeds.join(', ')}, first run, up to Pyrophytia`);
   const jobs: Job[] = seeds.flatMap((seed) => [
     { seed, attentive: false, seconds },

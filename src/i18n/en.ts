@@ -872,7 +872,7 @@ export const en = {
   'wiki.threat.predator': '{name} hunts the grazers',
   'wiki.threat.drought.when': 'In summer, when {water} falls below {percent}% of its storage',
   'wiki.threat.drought.effect':
-    'thirsty plants produce ×{factor}, and {percent}% of seedlings dry out each day',
+    'thirsty plants produce ×{factor}, and {percent}% of seedlings dry out each day, but a kind with no adult yet always keeps its last seedling',
   'wiki.threat.storm.effect':
     'each storm day, an old tree falls with {old}% chance, an adult tree with {adult}%',
   'wiki.threat.storm.counter': 'trees of mixed ages',

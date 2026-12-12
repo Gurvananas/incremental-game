@@ -283,7 +283,17 @@ export function runDay(state: GameState, day: number): GameState {
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
   if (drought && seedlings.length > 0) {
     const before = seedlings.length;
-    seedlings = seedlings.filter(() => dice.next() >= DROUGHT_SEEDLING_DEATH_PER_DAY);
+    const dried = seedlings.filter(() => dice.next() < DROUGHT_SEEDLING_DEATH_PER_DAY);
+    // Like lightning, a drought never wipes out a kind: the last seedling of a kind
+    // that has no adult yet holds on (the first flowers are the only source of Seeds).
+    const spared = PLANT_IDS.flatMap((plant) => {
+      const lost = dried.filter((s) => s.plant === plant);
+      const all = seedlings.filter((s) => s.plant === plant);
+      return plants[plant] === 0 && lost.length > 0 && lost.length === all.length
+        ? lost.slice(0, 1)
+        : [];
+    });
+    seedlings = seedlings.filter((s) => !dried.includes(s) || spared.includes(s));
     if (seedlings.length < before) {
       events.push({ kind: 'seedlingsLost', count: before - seedlings.length });
     }

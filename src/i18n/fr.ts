@@ -905,7 +905,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.predator': '{name} chasse les brouteurs',
   'wiki.threat.drought.when': 'En été, quand l’{water} passe sous {percent} % de son stockage',
   'wiki.threat.drought.effect':
-    'les plantes assoiffées produisent ×{factor}, et {percent} % des semis sèchent chaque jour',
+    'les plantes assoiffées produisent ×{factor}, et {percent} % des semis sèchent chaque jour, mais une sorte qui n’a encore aucun adulte garde toujours son dernier semis',
   'wiki.threat.storm.effect':
     'chaque jour de tempête, un vieil arbre tombe avec {old} % de chance, un arbre adulte avec {adult} %',
   'wiki.threat.storm.counter': 'des arbres d’âges variés',
