@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { burn, canBurn } from '../src/engine/prestige';
 import { runCampaign } from './campaign';
 import { runSimulation } from './simulate';
+import { ATTENTIVE_PLAYER } from './strategy';
 
 /** One long run shared by the pacing checks: a first game, played for 8 hours. */
 const report = runSimulation({ seed: 1, seconds: 480 * 60 });
@@ -27,6 +28,21 @@ describe('runSimulation', () => {
       'winter',
       'spring',
     ]);
+  });
+});
+
+describe('rare events in the simulation', () => {
+  it('lets the reference player miss every one: the game must not need them', () => {
+    expect(report.final.windfallCount).toBeGreaterThan(0);
+    expect(report.windfallsCaught).toBe(0);
+  });
+
+  it('lets the attentive player catch each one as soon as it appears', () => {
+    const attentive = runSimulation({ seed: 1, seconds: 120 * 60, profile: ATTENTIVE_PLAYER });
+    const pending = attentive.final.windfall === null ? 0 : 1;
+    expect(attentive.windfallsCaught).toBeGreaterThan(0);
+    expect(attentive.windfallsCaught).toBe(attentive.final.windfallCount - pending);
+    expect(attentive.violations).toEqual([]);
   });
 });
 

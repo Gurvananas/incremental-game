@@ -22,6 +22,7 @@ npm run sim:runs -- --seeds=1,2 --runs=5 --rules=rate,early   # parties enchaîn
 npm run sim:perks -- --shifts=0,1 --forests=/tmp/sylve-forests --json=a.json   # valeur de chaque avantage (8 graines, ~40 min par décalage)
 npm run sim:perks -- --merge=a.json,b.json   # réunit plusieurs appels (4 décalages : la mesure de référence)
 npm run sim:trials   # chaque Épreuve, au 1er et au 4e Feu, jusqu'à l'Ère V (--until=pyrophytia : jusqu'au Feu rentable)
+npm run sim:windfalls -- --seeds=1,2,3,4,5,6,7,8   # événements à cliquer : joueur attentif contre joueur de référence, jusqu'à Pyrophytia (~20 min)
 npm run format       # reformate le code
 ```
 

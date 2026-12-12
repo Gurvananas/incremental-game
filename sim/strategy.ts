@@ -57,6 +57,11 @@ export interface BotProfile {
    * and Pyrophytia) this many seconds, then settles for another tree to win the trial.
    */
   readonly waitForOakSeconds: number;
+  /**
+   * Catches every rare event as soon as it appears. The reference player never does: the
+   * game must not need it (docs/design.md, "Événements à cliquer").
+   */
+  readonly catchesWindfalls: boolean;
 }
 
 /** A reasonable first-time player: clicks for two minutes, then lets the game run. */
@@ -67,7 +72,11 @@ export const ACTIVE_PLAYER: BotProfile = {
   patienceGrowth: 0.03,
   rabbitShare: 0.5,
   waitForOakSeconds: 3 * 3600,
+  catchesWindfalls: false,
 };
+
+/** The same player, who also watches the journal and catches every rare event. */
+export const ATTENTIVE_PLAYER: BotProfile = { ...ACTIVE_PLAYER, catchesWindfalls: true };
 
 /** Resources whose storage is too small for something the player wants now. */
 function blockedStorage(state: GameState): Set<ResourceId> {

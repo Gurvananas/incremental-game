@@ -8,6 +8,7 @@ import { getCaps } from '../src/engine/production';
 import { createInitialState, type GameState } from '../src/engine/state';
 import { advance } from '../src/engine/tick';
 import { getEra, ownedCount } from '../src/engine/unlocks';
+import { catchWindfall } from '../src/engine/windfalls';
 import { ACTIVE_PLAYER, botTurn, type BotProfile } from './strategy';
 
 /** Seconds between two decisions of the simulated player after the first hour. */
@@ -52,6 +53,8 @@ export interface SimulationReport {
   readonly samples: readonly Sample[];
   /** Broken invariants: a non-empty list fails the run. */
   readonly violations: readonly string[];
+  /** Rare events the player caught (only an attentive profile catches them). */
+  readonly windfallsCaught: number;
 }
 
 function checkInvariants(state: GameState, second: number, violations: string[]): void {
@@ -99,6 +102,7 @@ export function runSimulation({
   let lastSeason = getDate(state).season;
 
   let played = 0;
+  let windfallsCaught = 0;
   for (let second = 0; second < seconds; second++) {
     if (stopWhen?.(state, second) === true) {
       break;
@@ -107,6 +111,11 @@ export function runSimulation({
     const decides = second < 3600 || second % LATE_DECISION_EVERY === 0;
     const turn = decides ? botTurn(state, second, profile) : { state, bought: false };
     state = turn.state;
+    // Watching the journal costs nothing: an attentive player catches each one at once.
+    if (profile.catchesWindfalls && state.windfall !== null) {
+      state = catchWindfall(state, state.windfall.id);
+      windfallsCaught += 1;
+    }
     if (turn.bought) {
       if (second - lastPurchase > longestWait) {
         longestWait = second - lastPurchase;
@@ -139,5 +148,5 @@ export function runSimulation({
 
   const rest = { discoveries, eras, species, longestWait, longestWaitFrom };
   const milestones: Milestones = firstPlant === undefined ? rest : { firstPlant, ...rest };
-  return { final: state, seconds: played, milestones, samples, violations };
+  return { final: state, seconds: played, milestones, samples, violations, windfallsCaught };
 }
