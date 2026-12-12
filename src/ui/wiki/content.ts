@@ -1226,6 +1226,22 @@ function windfallsSection(): Block[] {
       }),
     },
     { kind: 'paragraph', text: rich('wiki.windfalls.p2') },
+    ...WINDFALL_KINDS.flatMap((id): Block[] => {
+      const weather = WINDFALLS[id].weather;
+      return weather === undefined
+        ? []
+        : [
+            {
+              kind: 'paragraph',
+              text: rich('wiki.windfalls.weather', {
+                weather: weatherLink(weather.kind),
+                chance: t('wiki.percent', { percent: pct(weather.chancePerDay) }),
+                name: t(`windfall.${id}.name`),
+                missed: pct(WINDFALLS[id].missedShare),
+              }),
+            },
+          ];
+    }),
     {
       kind: 'table',
       head: [t('wiki.head.windfall'), t('wiki.head.gives')],
@@ -1238,6 +1254,9 @@ function windfallsSection(): Block[] {
               percent: pct(WINDFALLS[id].storageShare),
               resource: resourceLink(WINDFALLS[id].resource),
             }),
+            ...(WINDFALLS[id].missedShare > 0
+              ? [rich('wiki.windfalls.missed', { percent: pct(WINDFALLS[id].missedShare) })]
+              : []),
           ],
         ],
       })),
@@ -1245,7 +1264,6 @@ function windfallsSection(): Block[] {
   ];
 }
 
-/** Links separated by commas, for a placeholder that names several things. */
 /** Links in a list: "a, b, c", or "a, b or c" when `last` is the word before the last one. */
 function joined(items: readonly Link[], last?: MessageKey): Rich {
   return items.flatMap((item, i) =>
@@ -1312,6 +1330,7 @@ function nitrogenSection(): Block[] {
     {
       kind: 'paragraph',
       text: rich('wiki.nitrogen.droppings', {
+        storm: to(t('windfall.fertileStorm.name'), anchor('windfall', 'fertileStorm')),
         amount: num(DROPPINGS_NITROGEN * DAYS_PER_YEAR * SECONDS_PER_DAY),
         river: to(t('neighbor.river.name'), anchor('neighbor', 'river')),
       }),

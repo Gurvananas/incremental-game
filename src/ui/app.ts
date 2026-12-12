@@ -97,7 +97,8 @@ export function mountApp(
   const territory = createTerritoryTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
-  const windfalls = createWindfallView(journal, act);
+  const windfalls = createWindfallView(journal, act, (state) => state.windfall);
+  const weatherWindfalls = createWindfallView(journal, act, (state) => state.weatherWindfall);
   // The wiki opens beside the game, which keeps growing meanwhile.
   const wikiLink = link(
     { className: 'wiki-link', text: t('wiki.link') },
@@ -252,6 +253,7 @@ export function mountApp(
     fire.render(state);
     narrate.observe(state);
     windfalls.render(state);
+    weatherWindfalls.render(state);
   };
 
   const runShortcut = (shortcut: Shortcut): boolean => {

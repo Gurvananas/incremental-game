@@ -12,6 +12,7 @@ import {
   WHITE_STAG,
   faunaCounts,
   placeAnimal,
+  showsFertileBolt,
   showsWhiteStag,
   type FaunaId,
   type FaunaZone,
@@ -217,6 +218,12 @@ export function createBand(): Band {
     ]),
   ]);
 
+  // The bolt of a fertile storm, high in the sky (style.css).
+  const bolt = svg('svg', { x: '64%', y: 4, width: 26, height: 66, viewBox: '0 0 26 66' }, [
+    svg('path', { class: 'band-bolt', d: 'M16 0 L3 31 H11 L6 66 L23 23 H14 L21 0 Z' }),
+  ]);
+  const sky = svg('g');
+
   const element = svg('svg', { class: 'band', 'aria-hidden': 'true', focusable: 'false' }, [
     svg('defs', {}, [
       svg('linearGradient', { id: 'band-sky', x1: 0, y1: 0, x2: 0, y2: 1 }, [
@@ -281,6 +288,7 @@ export function createBand(): Band {
         fill: 'url(#band-rain-drops)',
       }),
     ]),
+    sky,
     svg('rect', { class: 'band-flash', width: '100%', height: '100%' }),
   ]);
 
@@ -321,6 +329,15 @@ export function createBand(): Band {
     }
   };
 
+  /** The bolt shows while a fertile storm waits, and leaves with it. */
+  const setBolt = slot((shown: boolean) => {
+    if (shown) {
+      sky.append(bolt);
+    } else {
+      bolt.remove();
+    }
+  });
+
   /** The white stag walks in, in front of the other animals, and leaves with its event. */
   const setWhiteStag = slot((shown: boolean) => {
     if (shown) {
@@ -343,6 +360,7 @@ export function createBand(): Band {
         }
       }
       setWhiteStag(showsWhiteStag(state));
+      setBolt(showsFertileBolt(state));
       const counts = shownCounts(state);
       for (const id of PLANT_IDS) {
         const count = counts[id];

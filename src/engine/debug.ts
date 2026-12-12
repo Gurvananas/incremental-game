@@ -1,6 +1,6 @@
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { WEATHER_KINDS } from '../data/weather';
-import { WINDFALL_DAYS, WINDFALL_KINDS } from '../data/windfalls';
+import { WINDFALLS, WINDFALL_DAYS, WINDFALL_KINDS } from '../data/windfalls';
 import { getCaps } from './production';
 import type { GameState } from './state';
 
@@ -18,9 +18,10 @@ export function fillResources(state: GameState): GameState {
 export function summonWindfall(state: GameState): GameState {
   const kind = WINDFALL_KINDS[state.windfallCount % WINDFALL_KINDS.length] ?? 'windSeed';
   const id = state.windfallCount + 1;
+  const slot = WINDFALLS[kind].weather === undefined ? 'windfall' : 'weatherWindfall';
   return {
     ...state,
-    windfall: { id, kind, until: state.days + WINDFALL_DAYS },
+    [slot]: { id, kind, until: state.days + WINDFALL_DAYS },
     windfallCount: id,
   };
 }

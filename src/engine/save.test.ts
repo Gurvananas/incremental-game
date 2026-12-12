@@ -161,6 +161,23 @@ describe('rare events in a save', () => {
       kind: 'windSeed',
       until: 110,
     });
+    // A weather event never waits in the place of the random ones.
+    expect(load({ id: 1, kind: 'fertileStorm', until: 110 })).toBeNull();
+  });
+
+  it('keeps a waiting fertile storm in its own place, and only there', () => {
+    const load = (weatherWindfall: unknown): GameState['weatherWindfall'] =>
+      deserialize(
+        JSON.stringify({
+          version: SAVE_VERSION,
+          savedAt: 0,
+          state: { ...createInitialState(5), days: 100, windfallCount: 3, weatherWindfall },
+        }),
+      ).state.weatherWindfall;
+    const storm = { id: 3, kind: 'fertileStorm', until: 110 };
+    expect(load(storm)).toEqual(storm);
+    expect(load({ id: 3, kind: 'windSeed', until: 110 })).toBeNull();
+    expect(load(undefined)).toBeNull();
   });
 });
 

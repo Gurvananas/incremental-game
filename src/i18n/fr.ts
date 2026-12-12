@@ -583,6 +583,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'windfall.whiteStag.action': 'Le suivre',
   'windfall.whiteStag.caught': 'Le cerf regarde la forêt, puis s’en va : {gain}.',
   'windfall.whiteStag.missed': 'Le cerf blanc a disparu.',
+  'windfall.fertileStorm.name': 'Orage fertile',
+  'windfall.fertileStorm.appears': 'Un éclair déchire le ciel : il a fixé l’azote de l’air.',
+  'windfall.fertileStorm.action': 'Le recueillir',
+  'windfall.fertileStorm.caught': 'Le sol boit ce que l’éclair a donné : {gain}.',
+  'windfall.fertileStorm.missed': 'La pluie en a lessivé l’essentiel ; un peu a gagné le sol.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -886,12 +891,15 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.nitrogen.leaching':
     'La pluie lessive l’azote du sol : chaque jour de {weathers}, {percent} % du stock part avec l’eau.',
   'wiki.nitrogen.droppings':
-    'Chaque autre animal en rend {amount} par an dans ses déjections. La {river} en échange aussi : les saumons qui remontent les rivières apportent l’azote de la mer.',
+    'Chaque autre animal en rend {amount} par an dans ses déjections. La {river} en échange aussi : les saumons qui remontent les rivières apportent l’azote de la mer. Et un {storm} en apporte parfois : l’éclair le fixe dans l’air.',
   'wiki.windfalls.p1':
     'De temps en temps, quelque chose de rare se produit dans la forêt et attend {wait} dans le journal : clique dessus pour l’attraper. Chaque jour de jeu, il y a {chance} de chances qu’il en vienne un quand aucun n’attend, soit environ un toutes les {every}. En manquer un ne coûte rien, et pendant que le jeu est fermé, ils passent sans qu’on les voie.',
   'wiki.windfalls.p2':
     'Chacun ne peut venir qu’une fois apparue la ressource qu’il donne, et tant que son stockage a de la place. Il donne une part de ce stockage, sans dépasser ce que le stockage peut encore contenir.',
   'wiki.windfalls.gives': '{percent} % du stockage de {resource}',
+  'wiki.windfalls.missed': 'manqué, {percent} % en arrive quand même',
+  'wiki.windfalls.weather':
+    'Certains ne viennent qu’avec leur météo, à une place à eux : ils n’attendent pas les autres et ne les empêchent pas de venir. Chaque jour de {weather}, {chance} de chances d’un {name}. Manqué, il donne quand même {missed} % de ce qu’il aurait donné.',
   'wiki.weather.days': '{min} à {max} jours',
   'wiki.weather.rain': 'pluie ×{factor}',
   'wiki.weather.drinking': 'les plantes boivent ×{factor}',

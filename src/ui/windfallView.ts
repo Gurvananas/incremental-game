@@ -1,5 +1,5 @@
 import { WINDFALLS, WINDFALL_DAYS, type WindfallKind } from '../data/windfalls';
-import type { GameState } from '../engine/state';
+import type { GameState, Windfall } from '../engine/state';
 import { catchWindfall, windfallReward } from '../engine/windfalls';
 import { getLocale, t } from '../i18n';
 import { resourceName } from './describe';
@@ -33,8 +33,13 @@ function gain(kind: WindfallKind, amount: number): string {
 /**
  * A rare event is an entry of the journal with a button and a bar that empties while it
  * waits. Caught, it tells what it gave; missed, it fades without costing anything.
+ * `select` reads its place in the state: the random events, or the weather ones.
  */
-export function createWindfallView(journal: Journal, act: Act): WindfallView {
+export function createWindfallView(
+  journal: Journal,
+  act: Act,
+  select: (state: GameState) => Windfall | null,
+): WindfallView {
   let shown: Shown | null = null;
 
   const close = (current: Shown): void => {
@@ -65,7 +70,7 @@ export function createWindfallView(journal: Journal, act: Act): WindfallView {
       [h('span', { className: 'windfall-action', text: t(`windfall.${kind}.action`) }), reward],
       () =>
         act((state) => {
-          if (state.windfall?.id !== id) {
+          if (select(state)?.id !== id) {
             return state;
           }
           current.caught = windfallReward(state, kind);
@@ -83,7 +88,7 @@ export function createWindfallView(journal: Journal, act: Act): WindfallView {
 
   return {
     render(state) {
-      const waiting = state.windfall;
+      const waiting = select(state);
       if (shown !== null && shown.id !== waiting?.id) {
         close(shown);
         shown = null;

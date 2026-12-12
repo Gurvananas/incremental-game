@@ -559,6 +559,11 @@ export const en = {
   'windfall.whiteStag.action': 'Follow it',
   'windfall.whiteStag.caught': 'The stag looks at the forest, then goes: {gain}.',
   'windfall.whiteStag.missed': 'The white stag is gone.',
+  'windfall.fertileStorm.name': 'Fertile storm',
+  'windfall.fertileStorm.appears': 'Lightning splits the sky: it has fixed nitrogen from the air.',
+  'windfall.fertileStorm.action': 'Gather it',
+  'windfall.fertileStorm.caught': 'The soil takes in what the lightning gave: {gain}.',
+  'windfall.fertileStorm.missed': 'The rain washed most of it away; a little reached the soil.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Sylve wiki',
   'wiki.intro':
@@ -852,12 +857,15 @@ export const en = {
   'wiki.nitrogen.leaching':
     'Rain washes nitrogen out of the soil: each day of {weathers}, {percent}% of the stock leaves with the water.',
   'wiki.nitrogen.droppings':
-    'Every other animal gives back {amount} a year in its droppings. The {river} trades it too: salmon going up the rivers bring the sea’s nitrogen to the forest.',
+    'Every other animal gives back {amount} a year in its droppings. The {river} trades it too: salmon going up the rivers bring the sea’s nitrogen to the forest. And a {storm} sometimes brings some: lightning fixes it from the air.',
   'wiki.windfalls.p1':
     'Now and then, something rare happens in the forest and waits {wait} in the journal: click it to catch it. Each game day, there is a {chance} chance that one comes when none is waiting, about one every {every}. Missing one costs nothing, and while the game is closed they come and go unseen.',
   'wiki.windfalls.p2':
     'Each one can only come once the resource it gives has appeared, and while its storage still has room. It gives a share of that storage, no more than the storage can still hold.',
   'wiki.windfalls.gives': '{percent}% of {resource} storage',
+  'wiki.windfalls.missed': 'missed, {percent}% of that arrives anyway',
+  'wiki.windfalls.weather':
+    'Some come only with their weather, in a place of their own: they neither wait for the others nor keep them away. Each day of {weather}, there is a {chance} chance of a {name}. Missed, it still gives {missed}% of what it would have.',
   'wiki.weather.days': '{min} to {max} days',
   'wiki.weather.rain': 'rain ×{factor}',
   'wiki.weather.drinking': 'plants drink ×{factor}',

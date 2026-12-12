@@ -204,6 +204,8 @@ export interface GameState {
   readonly legacy: Legacy;
   /** The rare event waiting for a click, if any. */
   readonly windfall: Windfall | null;
+  /** The weather event waiting for a click, if any (a fertile storm), in its own place. */
+  readonly weatherWindfall: Windfall | null;
   /** Rare events so far in this run. */
   readonly windfallCount: number;
   /** Internal state of the seeded RNG (see engine/rng.ts). */
@@ -275,6 +277,7 @@ export function createInitialState(seed: number): GameState {
     eventCount: 0,
     legacy: NO_LEGACY,
     windfall: null,
+    weatherWindfall: null,
     windfallCount: 0,
     rng: seed >>> 0,
     windfallRng: (seed ^ WINDFALL_SEED_MASK) >>> 0,

@@ -919,6 +919,26 @@ kbd {
   animation-duration: 0.35s;
 }
 
+/* The bolt of a fertile storm flickers while its event waits. */
+.band-bolt {
+  fill: #fffbe0;
+  stroke: #f4e27a;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 4px #fff3a8);
+  animation: band-bolt 2.4s ease-in-out infinite;
+}
+
+@keyframes band-bolt {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}
+
 .w-thunderstorm .band-flash {
   display: inline;
   fill: #fff;
@@ -1372,5 +1392,9 @@ kbd {
 
   .w-thunderstorm .band-flash {
     display: none;
+  }
+
+  .band-bolt {
+    animation: none;
   }
 }

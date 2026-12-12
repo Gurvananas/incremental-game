@@ -10,7 +10,7 @@ import { RITUAL_IDS } from '../data/spirit';
 import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
 import { BIOME_IDS, type BiomeId } from '../data/territory';
 import { TRIAL_IDS, type TrialId } from '../data/trials';
-import { WINDFALL_DAYS, WINDFALL_KINDS, type WindfallKind } from '../data/windfalls';
+import { WINDFALLS, WINDFALL_DAYS, WINDFALL_KINDS, type WindfallKind } from '../data/windfalls';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
@@ -290,10 +290,17 @@ function hydrateWeather(raw: unknown): Weather {
 }
 
 /** The rare event waiting when the game was saved: it keeps the time it had left. */
-function hydrateWindfall(raw: unknown, days: number, count: number): Windfall | null {
+/** A waiting rare event; `weather` tells which place it is read from (engine/windfalls.ts). */
+function hydrateWindfall(
+  raw: unknown,
+  days: number,
+  count: number,
+  weather: boolean,
+): Windfall | null {
   if (
     isRecord(raw) &&
     (WINDFALL_KINDS as readonly unknown[]).includes(raw.kind) &&
+    (WINDFALLS[raw.kind as WindfallKind].weather !== undefined) === weather &&
     typeof raw.id === 'number' &&
     Number.isInteger(raw.id) &&
     raw.id >= 1 &&
@@ -411,7 +418,8 @@ function hydrate(raw: unknown): GameState {
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,
     legacy: hydrateLegacy(raw.legacy),
-    windfall: hydrateWindfall(raw.windfall, raw.days, windfallCount),
+    windfall: hydrateWindfall(raw.windfall, raw.days, windfallCount, false),
+    weatherWindfall: hydrateWindfall(raw.weatherWindfall, raw.days, windfallCount, true),
     windfallCount,
     rng: raw.rng >>> 0,
     // Saves from before rare events start their stream from the main one.

@@ -144,3 +144,8 @@ export function placeAnimal(species: FaunaId, slot: number): Animal {
 export function showsWhiteStag(state: Pick<GameState, 'windfall'>): boolean {
   return state.windfall?.kind === 'whiteStag';
 }
+
+/** The bolt of a fertile storm stays in the sky while its event waits. */
+export function showsFertileBolt(state: Pick<GameState, 'weatherWindfall'>): boolean {
+  return state.weatherWindfall?.kind === 'fertileStorm';
+}

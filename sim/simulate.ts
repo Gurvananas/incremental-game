@@ -8,7 +8,7 @@ import { getCaps } from '../src/engine/production';
 import { createInitialState, type GameState } from '../src/engine/state';
 import { advance } from '../src/engine/tick';
 import { getEra, ownedCount } from '../src/engine/unlocks';
-import { catchWindfall } from '../src/engine/windfalls';
+import { catchWindfall, waitingWindfalls } from '../src/engine/windfalls';
 import { ACTIVE_PLAYER, botTurn, type BotProfile } from './strategy';
 
 /** Seconds between two decisions of the simulated player after the first hour. */
@@ -112,9 +112,11 @@ export function runSimulation({
     const turn = decides ? botTurn(state, second, profile) : { state, bought: false };
     state = turn.state;
     // Watching the journal costs nothing: an attentive player catches each one at once.
-    if (profile.catchesWindfalls && state.windfall !== null) {
-      state = catchWindfall(state, state.windfall.id);
-      windfallsCaught += 1;
+    if (profile.catchesWindfalls) {
+      for (const waiting of waitingWindfalls(state)) {
+        state = catchWindfall(state, waiting.id);
+        windfallsCaught += 1;
+      }
     }
     if (turn.bought) {
       if (second - lastPurchase > longestWait) {

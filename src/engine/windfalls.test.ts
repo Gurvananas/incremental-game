@@ -134,3 +134,82 @@ describe('summonWindfall (debug)', () => {
     expect(summonWindfall(first).windfall?.kind).toBe('rareMushroom');
   });
 });
+
+describe('fertile storm', () => {
+  const storm = WINDFALLS.fertileStorm;
+  const chance = storm.weather?.chancePerDay ?? 0;
+  /** A random stream whose next draw brings a fertile storm, but no random event. */
+  const stormStream = (): number => {
+    for (let seed = 1; ; seed++) {
+      if (nextRandom(seed)[0] < chance) {
+        return seed;
+      }
+    }
+  };
+  const stormy = (weather: 'thunderstorm' | 'rain' = 'thunderstorm'): GameState => ({
+    ...makeState({ discoveries: ['symbiosis'], resources: { nitrogen: 10 }, weather }),
+    windfallRng: stormStream(),
+  });
+
+  it('comes only on thunderstorm days, once Nitrogen has appeared, in a place of its own', () => {
+    expect(storm.weather?.kind).toBe('thunderstorm');
+    const next = passWindfallDay(stormy(), 10);
+    expect(next.weatherWindfall).toEqual({
+      id: 1,
+      kind: 'fertileStorm',
+      until: 10 + WINDFALL_DAYS,
+    });
+    expect(next.windfall).toBeNull();
+    expect(passWindfallDay(stormy('rain'), 10).weatherWindfall).toBeNull();
+    const early = { ...stormy(), discoveries: [] };
+    expect(passWindfallDay(early, 10).weatherWindfall).toBeNull();
+    expect(availableWindfalls(stormy())).not.toContain('fertileStorm');
+  });
+
+  it('neither waits for a random event nor keeps one away', () => {
+    const waiting = {
+      ...stormy(),
+      windfall: { id: 1, kind: 'windSeed', until: 25 },
+      windfallCount: 1,
+    } as const;
+    const next = passWindfallDay(waiting, 10);
+    expect(next.windfall).toEqual(waiting.windfall);
+    expect(next.weatherWindfall?.id).toBe(2);
+    const caught = catchWindfall(next, 2);
+    expect(caught.weatherWindfall).toBeNull();
+    expect(caught.windfall).toEqual(waiting.windfall);
+  });
+
+  it('gives 30% of Nitrogen storage when caught', () => {
+    const next = passWindfallDay(stormy(), 10);
+    const cap = getCaps(next).nitrogen;
+    expect(storm.storageShare).toBe(0.3);
+    expect(catchWindfall(next, 1).resources.nitrogen).toBeCloseTo(10 + cap * 0.3);
+  });
+
+  it('missed, lets a quarter of it reach the soil on its own', () => {
+    const next = passWindfallDay(stormy(), 10);
+    const reward = windfallReward(next, 'fertileStorm');
+    expect(storm.missedShare).toBe(0.25);
+    const gone = passWindfallDay(next, 10 + WINDFALL_DAYS);
+    expect(gone.weatherWindfall).toBeNull();
+    expect(gone.resources.nitrogen).toBeCloseTo(10 + reward * 0.25);
+  });
+
+  it('missed random events still give nothing', () => {
+    const waiting = { ...withSeeds(), windfall: { id: 1, kind: 'windSeed', until: 25 } } as const;
+    expect(passWindfallDay(waiting, 25).resources).toEqual(waiting.resources);
+  });
+
+  it('comes about once every three thunderstorm days', () => {
+    let state: GameState = stormy();
+    let storms = 0;
+    const days = 3000;
+    for (let day = 1; day <= days; day++) {
+      state = passWindfallDay({ ...state, weatherWindfall: null }, day);
+      storms += state.weatherWindfall === null ? 0 : 1;
+    }
+    expect(storms / days).toBeGreaterThan(chance * 0.9);
+    expect(storms / days).toBeLessThan(chance * 1.1);
+  });
+});

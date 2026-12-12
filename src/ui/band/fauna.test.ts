@@ -10,6 +10,7 @@ import {
   faunaCounts,
   isAbout,
   placeAnimal,
+  showsFertileBolt,
   showsWhiteStag,
 } from './fauna';
 
@@ -102,5 +103,14 @@ describe('showsWhiteStag', () => {
     expect(showsWhiteStag(state)).toBe(false);
     expect(showsWhiteStag({ windfall: { id: 1, kind: 'whiteStag', until: 10 } })).toBe(true);
     expect(showsWhiteStag({ windfall: { id: 1, kind: 'windSeed', until: 10 } })).toBe(false);
+  });
+});
+
+describe('showsFertileBolt', () => {
+  it('shows the bolt only while a fertile storm waits', () => {
+    expect(showsFertileBolt(makeState())).toBe(false);
+    expect(showsFertileBolt({ weatherWindfall: { id: 1, kind: 'fertileStorm', until: 10 } })).toBe(
+      true,
+    );
   });
 });
