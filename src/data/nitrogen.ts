@@ -28,20 +28,20 @@ export const DROPPINGS_NITROGEN = 0.0002;
  * when seedlings do not grow). Plants not listed need none.
  */
 export const NITROGEN_TO_GROW: Readonly<Partial<Record<PlantId, number>>> = {
-  flowers: 2,
-  brambles: 5,
-  hazel: 10,
-  pine: 10,
-  birch: 20,
-  beech: 80,
-  oak: 120,
+  flowers: 6,
+  brambles: 15,
+  hazel: 30,
+  pine: 30,
+  birch: 60,
+  beech: 240,
+  oak: 360,
 };
 
 /**
  * With the stock empty, seedlings share what comes in and grow at this speed, plus
- * the rest in proportion to the share they get: 0.5 + 0.5 × share.
+ * the rest in proportion to the share they get: 0.25 + 0.75 × share.
  */
-export const NITROGEN_STARVED_GROWTH = 0.5;
+export const NITROGEN_STARVED_GROWTH = 0.25;
 
 /** Share of the Nitrogen stock that rain washes away on each day of these weathers. */
 export const NITROGEN_LEACHING = 0.01;

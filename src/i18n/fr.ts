@@ -891,7 +891,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.nitrogen.reveal':
     'Il apparaît avec {discovery} : avant, rien n’en produit ni n’en consomme.',
   'wiki.nitrogen.growth':
-    'Les semis consomment de l’azote en poussant, réparti sur toute leur croissance : un arbre en demande bien plus qu’une fleur (voir chaque plante). Ils n’en prennent pas l’hiver, quand ils ne poussent pas. Tant qu’il y a du stock, chacun reçoit tout ce qu’il lui faut ; stock vide, ils se partagent ce qui arrive et poussent à {starved} % de leur vitesse, plus {rest} % selon leur part, comme les plantes privées d’Eau.',
+    'Les semis consomment de l’azote en poussant, réparti sur toute leur croissance : un arbre en demande bien plus qu’une fleur (voir chaque plante). Ils n’en prennent pas l’hiver, quand ils ne poussent pas. Tant qu’il y a du stock, chacun reçoit tout ce qu’il lui faut ; stock vide, ils se partagent ce qui arrive et poussent à {starved} % de leur vitesse, plus {rest} % selon leur part.',
   'wiki.nitrogen.mycorrhizae':
     'Avec {discovery}, les champignons apportent l’azote aux jeunes arbres qu’ils relient : les semis d’arbres en demandent {percent} % de moins.',
   'wiki.nitrogen.leaching':

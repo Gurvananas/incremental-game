@@ -857,7 +857,7 @@ export const en = {
   'wiki.list.and': ' and ',
   'wiki.nitrogen.reveal': 'It appears with {discovery}: before it, nothing makes or takes any.',
   'wiki.nitrogen.growth':
-    'Seedlings take nitrogen as they grow, spread evenly over their growth: a tree needs much more than a flower (see each plant). They take none in winter, when they do not grow. While there is stock, each gets all it needs; with the stock empty, they share what comes in and grow at {starved}% of their speed, plus {rest}% in proportion to their share, as plants short of Water do.',
+    'Seedlings take nitrogen as they grow, spread evenly over their growth: a tree needs much more than a flower (see each plant). They take none in winter, when they do not grow. While there is stock, each gets all it needs; with the stock empty, they share what comes in and grow at {starved}% of their speed, plus {rest}% in proportion to their share.',
   'wiki.nitrogen.mycorrhizae':
     'With {discovery}, the fungi bring nitrogen to the young trees they link: tree seedlings need {percent}% less.',
   'wiki.nitrogen.leaching':
