@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_RAIN_PER_SECOND, SEASON_RAIN_MULTIPLIER } from '../data/climate';
+import { NITROGEN_STARVED_GROWTH } from '../data/nitrogen';
+import { PLANTS } from '../data/plants';
 import { RESOURCES } from '../data/resources';
 import { DAYS_PER_SEASON, SECONDS_PER_DAY } from '../data/time';
 import { createInitialState, type GameState } from './state';
+import { makeState } from './testing';
 import { advance, step, STEP_SECONDS } from './tick';
 
 function withWater(water: number, days = 0): GameState {
@@ -61,6 +64,17 @@ describe('growth', () => {
     const later = advance(winter, 20 * SECONDS_PER_DAY);
     expect(later.plants.grass).toBe(0);
     expect(later.seedlings).toEqual([seedling]);
+  });
+
+  it('slows the seedlings that lack nitrogen, and only them', () => {
+    const base = makeState({ discoveries: ['symbiosis'], resources: { nitrogen: 0 } });
+    const oak = { plant: 'oak' as const, daysLeft: PLANTS.oak.growthDays };
+    const state = { ...base, seedlings: [oak, seedling] };
+    const next = step(state, SECONDS_PER_DAY / 2);
+    expect(next.seedlings[0]?.daysLeft).toBeCloseTo(oak.daysLeft - 0.5 * NITROGEN_STARVED_GROWTH);
+    expect(next.seedlings[1]?.daysLeft).toBeCloseTo(seedling.daysLeft - 0.5);
+    const fed = { ...state, resources: { ...state.resources, nitrogen: 50 } };
+    expect(step(fed, SECONDS_PER_DAY / 2).seedlings[0]?.daysLeft).toBeCloseTo(oak.daysLeft - 0.5);
   });
 });
 

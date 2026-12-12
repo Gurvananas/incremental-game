@@ -1,9 +1,10 @@
 import { MURMUR_SAP } from '../data/actions';
 import { PLANTS, PLANT_IDS } from '../data/plants';
+import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { hasOldTreeFor, murmur, plant } from '../engine/actions';
 import { getPlantCost } from '../engine/costs';
 import type { GameState } from '../engine/state';
-import { isPlantUnlocked } from '../engine/unlocks';
+import { isPlantUnlocked, isResourceRevealed } from '../engine/unlocks';
 import { getLocale, t } from '../i18n';
 import { costResources, createCostView } from './costView';
 import { describePlantEffects, plantName, resourceName } from './describe';
@@ -39,6 +40,18 @@ export function createForestTab(act: Act): {
       text: from === null ? '' : t('plant.needsOld', { name: plantName(from) }),
     });
     const cost = createCostView(costResources(PLANTS[id].cost));
+    // Effects on resources not revealed yet stay hidden; one text per set of hidden ones.
+    const effectTexts = new Map<string, string>();
+    const effectText = (hidden: readonly ResourceId[]): string => {
+      const key = hidden.join(',');
+      let text = effectTexts.get(key);
+      if (text === undefined) {
+        text = describePlantEffects(id, hidden).join(' · ');
+        effectTexts.set(key, text);
+      }
+      return text;
+    };
+    const effect = h('span', { className: 'card-effect' });
     const element = button(
       { className: 'card', title: t(`plant.${id}.desc`) },
       [
@@ -48,7 +61,7 @@ export function createForestTab(act: Act): {
         ]),
         cost.element,
         needsOld,
-        h('span', { className: 'card-effect', text: describePlantEffects(id).join(' · ') }),
+        effect,
       ],
       () => act((state) => plant(state, id)),
     );
@@ -56,6 +69,8 @@ export function createForestTab(act: Act): {
       id,
       element,
       cost,
+      effectText,
+      setEffect: textSlot(effect),
       setNeedsOldHidden: hiddenSlot(needsOld),
       setCount: textSlot(count),
       setHidden: hiddenSlot(element),
@@ -73,6 +88,7 @@ export function createForestTab(act: Act): {
   return {
     element,
     render(state) {
+      const hidden = RESOURCE_IDS.filter((resource) => !isResourceRevealed(state, resource));
       for (const card of cards) {
         const unlocked = isPlantUnlocked(state, card.id);
         card.setHidden(!unlocked);
@@ -88,6 +104,7 @@ export function createForestTab(act: Act): {
           parts.push(`· ${t('plant.old', { count: state.old[card.id] })}`);
         }
         card.setCount(parts.join(' '));
+        card.setEffect(card.effectText(hidden));
         const oldTree = hasOldTreeFor(state, card.id);
         card.setNeedsOldHidden(oldTree);
         card.setDisabled(!card.cost.update(state, getPlantCost(state, card.id)) || !oldTree);

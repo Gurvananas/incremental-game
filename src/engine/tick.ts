@@ -1,14 +1,18 @@
 import { GROWTH_PAUSED_SEASONS } from '../data/climate';
 import { LEAVING_PER_DAY, STARVATION_PER_DAY } from '../data/ecology';
-import { WINGED_SEEDS_GROWTH } from '../data/prestige';
 import type { PlantId } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import { SECONDS_PER_DAY } from '../data/time';
 import { getDate } from './calendar';
 import { runDay } from './daily';
-import { getCaps, getProduction, type Production } from './production';
-import { ritualGrowth } from './spirit';
+import {
+  getCaps,
+  getProduction,
+  nitrogenToGrow,
+  seedlingSpeed,
+  type Production,
+} from './production';
 import type { GameState, Seedling } from './state';
 
 /** Fixed simulation step, in real seconds (5 ticks per second). */
@@ -18,18 +22,21 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Seedlings grow (slower when overgrazed), except in winter; grown ones join the adults. */
-function grow(state: GameState, days: number, grazing: number): GameState {
+/**
+ * Seedlings grow (slower when overgrazed or short of nitrogen), except in winter;
+ * grown ones join the adults.
+ */
+function grow(state: GameState, days: number, production: Production): GameState {
   if (state.seedlings.length === 0 || GROWTH_PAUSED_SEASONS.includes(getDate(state).season)) {
     return state;
   }
   const plants = { ...state.plants } as Record<PlantId, number>;
   const seedlings: Seedling[] = [];
-  const wingedSeeds = state.legacy.perks.wingedSeeds > 0 ? WINGED_SEEDS_GROWTH : 1;
-  const blessed = ritualGrowth(state);
+  const { grazing, nitrogenGrowth } = production.modifiers;
   for (const seedling of state.seedlings) {
-    const speed = seedling.plant === 'birch' ? wingedSeeds : 1;
-    const daysLeft = seedling.daysLeft - days * grazing * speed * blessed;
+    const nitrogen = nitrogenToGrow(state, seedling.plant) > 0 ? nitrogenGrowth : 1;
+    const speed = seedlingSpeed(state, seedling.plant) * nitrogen;
+    const daysLeft = seedling.daysLeft - days * grazing * speed;
     if (daysLeft <= 1e-9) {
       plants[seedling.plant] += 1;
     } else {
@@ -77,7 +84,7 @@ export function step(state: GameState, dt: number): GameState {
     resources[id] = clamp(resources[id] + production.rates[id] * dt, 0, caps[id]);
   }
   const days = dt / SECONDS_PER_DAY;
-  const grown = grow(state, days, production.modifiers.grazing);
+  const grown = grow(state, days, production);
   let next: GameState = {
     ...grown,
     days: state.days + days,

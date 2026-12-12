@@ -5,6 +5,7 @@ import {
   EVENT_LOG_SIZE,
   LIFESPAN_SPREAD,
 } from '../data/forest';
+import { LEACHING_WEATHER, NITROGEN_LEACHING } from '../data/nitrogen';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -393,9 +394,12 @@ export function runDay(state: GameState, day: number): GameState {
     }
   }
 
+  // Rain washes some nitrogen out of the soil.
+  const leaching = LEACHING_WEATHER.includes(weather.kind) ? NITROGEN_LEACHING : 0;
   const resources = {
     ...state.resources,
     deadwood: Math.min(caps.deadwood, state.resources.deadwood + deadwood),
+    nitrogen: state.resources.nitrogen * (1 - leaching),
   };
   let eventCount = state.eventCount;
   const logged = events.map((event) => ({ ...event, id: ++eventCount, day }));

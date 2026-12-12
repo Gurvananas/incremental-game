@@ -136,6 +136,9 @@ export const en = {
   'effect.storage': '+{amount} {resource} storage',
   'effect.sapBonus': '+{percent}% Sap from every plant',
   'effect.growth': 'adult in {days} days',
+  'effect.nitrogenToGrow': 'takes {amount} Nitrogen to grow',
+  'effect.treeSeedlingNitrogen': 'tree seedlings need {percent}% less Nitrogen',
+  'effect.reveals': 'reveals {resource}',
   'effect.storageMultiplier': '{resource} storage ×{factor}',
   'effect.unlocks': 'unlocks {name}',
   'effect.era': 'opens Era {numeral}',
@@ -160,6 +163,8 @@ export const en = {
   'breakdown.maturing': 'Maturing',
   'breakdown.rotting': 'Rotting dead wood',
   'breakdown.droppings': 'Droppings ×{count}',
+  'breakdown.seedlings': 'Growing seedlings ×{count}',
+  'breakdown.nitrogenShortage': 'Nitrogen shortage: seedlings grow at {percent}%',
   'breakdown.fixation': 'Rich soil: clover fixes ×{factor}',
   'breakdown.noDecomposition': 'Drought: decomposers release nothing',
   'breakdown.acidLitter': 'Acid pine litter: decomposers ×{factor}',
@@ -750,6 +755,7 @@ export const en = {
   'wiki.plants.p1':
     'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
   'wiki.plant.costGrowth': '×{factor} for each one owned',
+  'wiki.plant.nitrogen': 'takes {amount} {nitrogen} as it grows',
   'wiki.plant.instant': 'Adult at once',
   'wiki.plant.growth': '{days} days ({duration}) to adulthood',
   'wiki.plant.ageing': 'grows old between {min} and {max} years (about {duration})',
@@ -762,6 +768,8 @@ export const en = {
   'wiki.discoveries.p1':
     'Discoveries are paid in {spores}, in the Mycelium tab, once the discoveries they need are made.',
   'wiki.discovery.era': 'opens {era}',
+  'wiki.discovery.treeSeedlingNitrogen': 'tree seedlings need {percent}% less {nitrogen}',
+  'wiki.discovery.reveals': 'reveals {resource}',
   'wiki.discovery.balance': 'turns on the {balance}',
 
   'wiki.fauna.p1':
@@ -835,6 +843,14 @@ export const en = {
     'Clover lives with bacteria in its roots that fix nitrogen from the air. Like every sun plant, it fixes less under the canopy, and it fixes less as the soil fills up: its rate is multiplied by the share of the storage still empty, so it never fills it alone.',
   'wiki.nitrogen.decomposers':
     'Decomposers ({decomposers}) release the nitrogen of dead matter, and each unit of {deadwood} that rots away gives {amount}. Nothing comes from them during a {drought}, since a dry soil no longer decomposes, and acid pine litter slows them down as it does Humus.',
+  'wiki.list.or': ' or ',
+  'wiki.nitrogen.reveal': 'It appears with {discovery}: before it, nothing makes or takes any.',
+  'wiki.nitrogen.growth':
+    'Seedlings take nitrogen as they grow, spread evenly over their growth: a tree needs much more than a flower (see each plant). They take none in winter, when they do not grow. While there is stock, each gets all it needs; with the stock empty, they share what comes in and grow at {starved}% of their speed, plus {rest}% in proportion to their share, as plants short of Water do.',
+  'wiki.nitrogen.mycorrhizae':
+    'With {discovery}, the fungi bring nitrogen to the young trees they link: tree seedlings need {percent}% less.',
+  'wiki.nitrogen.leaching':
+    'Rain washes nitrogen out of the soil: each day of {weathers}, {percent}% of the stock leaves with the water.',
   'wiki.nitrogen.droppings':
     'Every other animal gives back {amount} a year in its droppings. The {river} trades it too: salmon going up the rivers bring the sea’s nitrogen to the forest.',
   'wiki.windfalls.p1':

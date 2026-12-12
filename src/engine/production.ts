@@ -1,6 +1,7 @@
 import { ADAPTATIONS } from '../data/adaptations';
 import {
   BASE_RAIN_PER_SECOND,
+  GROWTH_PAUSED_SEASONS,
   SEASON_PRODUCTION_MULTIPLIER,
   SEASON_RAIN_MULTIPLIER,
 } from '../data/climate';
@@ -20,12 +21,15 @@ import {
   DECOMPOSER_SPECIES,
   DROPPINGS_NITROGEN,
   NITROGEN_FIXERS,
+  NITROGEN_STARVED_GROWTH,
+  NITROGEN_TO_GROW,
 } from '../data/nitrogen';
 import {
   ANCESTRAL_SONG_BONUS,
   ASH_PRODUCTION_BONUS,
   DEEP_ROOTS_STORAGE,
   DORMANT_SEED_BONUS,
+  WINGED_SEEDS_GROWTH,
 } from '../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantDef, type PlantId } from '../data/plants';
 import { RESOURCE_IDS, RESOURCES, type ResourceId } from '../data/resources';
@@ -38,8 +42,9 @@ import { getDate } from './calendar';
 import { adultTrees, getCanopy, isTree, youngCounts } from './forest';
 import { siltStorage } from './exchanges';
 import { capacityFrom, getNiches } from './habitat';
+import { ritualGrowth } from './spirit';
 import type { GameState } from './state';
-import { hasDiscovery, isBalanceActive } from './unlocks';
+import { hasDiscovery, isBalanceActive, isResourceRevealed } from './unlocks';
 import {
   activeAsh,
   currentTrial,
@@ -53,7 +58,7 @@ export type PerSpecies<T> = Record<SpeciesId, T>;
 
 /** Who produces or consumes a resource, for the breakdown shown to the player. */
 export type RateSource =
-  'rain' | 'decay' | 'maturing' | 'rotting' | 'droppings' | PlantId | SpeciesId;
+  'rain' | 'decay' | 'maturing' | 'rotting' | 'droppings' | 'seedlings' | PlantId | SpeciesId;
 
 /** One line of a resource's breakdown. */
 export interface RateLine {
@@ -88,6 +93,10 @@ export interface Modifiers {
   readonly fixation: number;
   /** Multiplier on the nitrogen decomposers release: 0 in a drought, less under pines. */
   readonly decomposition: number;
+  /** Share of their nitrogen seedlings get (1 while there is stock). */
+  readonly nitrogenSupply: number;
+  /** Growth speed of seedlings that need nitrogen, from that share. */
+  readonly nitrogenGrowth: number;
   /** Summer drought: thirsty plants produce half. */
   readonly drought: boolean;
   /** Mast year: seeds ×3. */
@@ -189,6 +198,24 @@ function satisfaction(stock: number, income: number, demand: number): number {
     return 1;
   }
   return Math.min(1, Math.max(0, income) / demand);
+}
+
+/** How fast a seedling grows, before overgrazing and nitrogen: winged seeds and rituals. */
+export function seedlingSpeed(state: GameState, plant: PlantId): number {
+  const winged = plant === 'birch' && state.legacy.perks.wingedSeeds > 0 ? WINGED_SEEDS_GROWTH : 1;
+  return winged * ritualGrowth(state);
+}
+
+/** Nitrogen a seedling of this plant takes to grow up (less for trees with Mycorrhizae). */
+export function nitrogenToGrow(state: GameState, plant: PlantId): number {
+  const base = NITROGEN_TO_GROW[plant] ?? 0;
+  if (base === 0 || !isTree(plant)) {
+    return base;
+  }
+  return state.discoveries.reduce(
+    (need, id) => need * (DISCOVERIES[id].treeSeedlingNitrogen ?? 1),
+    base,
+  );
 }
 
 /** Sun plants suffer under the canopy; shade plants need it. */
@@ -514,6 +541,37 @@ export function getProduction(state: GameState): Production {
     lines.amber.push({ source: 'maturing', count: 0, amount });
   }
 
+  // A resource not yet revealed takes no part in the game.
+  for (const id of RESOURCE_IDS) {
+    if (!isResourceRevealed(state, id)) {
+      lines[id] = [];
+    }
+  }
+
+  // Seedlings take nitrogen as they grow; with the stock empty, they share what comes in.
+  let nitrogenDemand = 0;
+  let hungrySeedlings = 0;
+  if (isResourceRevealed(state, 'nitrogen') && !GROWTH_PAUSED_SEASONS.includes(season)) {
+    for (const seedling of state.seedlings) {
+      const need = nitrogenToGrow(state, seedling.plant);
+      if (need > 0) {
+        const perDay = (need / PLANTS[seedling.plant].growthDays) * grazing;
+        nitrogenDemand += (perDay * seedlingSpeed(state, seedling.plant)) / SECONDS_PER_DAY;
+        hungrySeedlings += 1;
+      }
+    }
+  }
+  const nitrogenIncome = lines.nitrogen.reduce((sum, line) => sum + Math.max(0, line.amount), 0);
+  const nitrogenSupply = satisfaction(state.resources.nitrogen, nitrogenIncome, nitrogenDemand);
+  const nitrogenGrowth = NITROGEN_STARVED_GROWTH + (1 - NITROGEN_STARVED_GROWTH) * nitrogenSupply;
+  if (nitrogenDemand > 0) {
+    lines.nitrogen.push({
+      source: 'seedlings',
+      count: hungrySeedlings,
+      amount: -nitrogenDemand * nitrogenSupply,
+    });
+  }
+
   const rates = perResource(0);
   for (const id of RESOURCE_IDS) {
     rates[id] = lines[id].reduce((sum, line) => sum + line.amount, 0);
@@ -533,6 +591,8 @@ export function getProduction(state: GameState): Production {
       canopy,
       fixation,
       decomposition,
+      nitrogenSupply,
+      nitrogenGrowth,
       drought,
       mast,
       ash,

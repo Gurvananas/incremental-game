@@ -32,7 +32,11 @@ import {
   DECOMPOSER_PLANTS,
   DECOMPOSER_SPECIES,
   DROPPINGS_NITROGEN,
+  LEACHING_WEATHER,
   NITROGEN_FIXERS,
+  NITROGEN_LEACHING,
+  NITROGEN_STARVED_GROWTH,
+  NITROGEN_TO_GROW,
 } from '../../data/nitrogen';
 import {
   ASH_BIOMASS_PER_POINT,
@@ -48,7 +52,13 @@ import {
   PERK_IDS,
 } from '../../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
-import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
+import {
+  RESOURCE_DEFS,
+  RESOURCES,
+  RESOURCE_IDS,
+  type Amounts,
+  type ResourceId,
+} from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
 import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
@@ -657,6 +667,14 @@ function plantEntry(id: PlantId): Entry {
               duration: realTime(def.growthDays),
             })
           : rich('wiki.plant.instant'),
+        ...((NITROGEN_TO_GROW[id] ?? 0) > 0
+          ? [
+              rich('wiki.plant.nitrogen', {
+                amount: num(NITROGEN_TO_GROW[id] ?? 0),
+                nitrogen: resourceLink('nitrogen'),
+              }),
+            ]
+          : []),
       ]),
       ...fact('wiki.fact.produces', produces),
       ...fact(
@@ -703,6 +721,19 @@ function discoveryEntry(id: DiscoveryId): Entry {
     const gift = def.grants[resource];
     if (gift !== undefined) {
       effects.push(rich('effect.grants', { amount: num(gift), resource: resourceLink(resource) }));
+    }
+  }
+  if (def.treeSeedlingNitrogen !== undefined) {
+    effects.push(
+      rich('wiki.discovery.treeSeedlingNitrogen', {
+        percent: pct(1 - def.treeSeedlingNitrogen),
+        nitrogen: resourceLink('nitrogen'),
+      }),
+    );
+  }
+  for (const resource of RESOURCE_IDS) {
+    if (RESOURCE_DEFS[resource].revealedBy === id) {
+      effects.push(rich('wiki.discovery.reveals', { resource: resourceLink(resource) }));
     }
   }
   return {
@@ -1215,8 +1246,11 @@ function windfallsSection(): Block[] {
 }
 
 /** Links separated by commas, for a placeholder that names several things. */
-function joined(items: readonly Link[]): Rich {
-  return items.flatMap((item, i) => (i === 0 ? [item] : [', ', item]));
+/** Links in a list: "a, b, c", or "a, b or c" when `last` is the word before the last one. */
+function joined(items: readonly Link[], last?: MessageKey): Rich {
+  return items.flatMap((item, i) =>
+    i === 0 ? [item] : [i === items.length - 1 && last !== undefined ? t(last) : ', ', item],
+  );
 }
 
 function nitrogenSection(): Block[] {
@@ -1232,6 +1266,16 @@ function nitrogenSection(): Block[] {
         fixers: joined(NITROGEN_FIXERS.map(plantLink)),
       }),
     },
+    ...(RESOURCE_DEFS.nitrogen.revealedBy === undefined
+      ? []
+      : [
+          {
+            kind: 'paragraph',
+            text: rich('wiki.nitrogen.reveal', {
+              discovery: discoveryLink(RESOURCE_DEFS.nitrogen.revealedBy),
+            }),
+          } satisfies Block,
+        ]),
     { kind: 'paragraph', text: rich('wiki.nitrogen.fixers') },
     {
       kind: 'paragraph',
@@ -1240,6 +1284,29 @@ function nitrogenSection(): Block[] {
         deadwood: resourceLink('deadwood'),
         amount: num(DEADWOOD_NITROGEN),
         drought: threatLink('drought'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.growth', {
+        starved: pct(NITROGEN_STARVED_GROWTH),
+        rest: pct(1 - NITROGEN_STARVED_GROWTH),
+      }),
+    },
+    ...DISCOVERY_IDS.filter((id) => DISCOVERIES[id].treeSeedlingNitrogen !== undefined).map(
+      (id): Block => ({
+        kind: 'paragraph',
+        text: rich('wiki.nitrogen.mycorrhizae', {
+          discovery: discoveryLink(id),
+          percent: pct(1 - (DISCOVERIES[id].treeSeedlingNitrogen ?? 1)),
+        }),
+      }),
+    ),
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.leaching', {
+        weathers: joined(LEACHING_WEATHER.map(weatherLink), 'wiki.list.or'),
+        percent: pct(NITROGEN_LEACHING),
       }),
     },
     {

@@ -132,7 +132,9 @@ describe('the English wiki', () => {
     expect(fact('plant-moss', 'Available')).toBe('After Wild grass ×1');
     expect(fact('plant-birch', 'Available')).toBe('With Lignification');
     // 200 game days of 2 seconds each.
-    expect(fact('plant-hazel', 'Growth')).toBe('200 days (6 min) to adulthood');
+    expect(fact('plant-hazel', 'Growth')).toBe(
+      '200 days (6 min) to adulthood · takes 10 Nitrogen as it grows',
+    );
   });
 
   it('describes old age, in game years and real time', () => {

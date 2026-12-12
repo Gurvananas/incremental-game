@@ -137,6 +137,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'effect.storage': '+{amount} de stockage de {resource}',
   'effect.sapBonus': '+{percent} % de Sève pour chaque plante',
   'effect.growth': 'adulte en {days} jours',
+  'effect.nitrogenToGrow': 'demande {amount} Azote pour pousser',
+  'effect.treeSeedlingNitrogen': "les semis d'arbres demandent {percent} % d'Azote en moins",
+  'effect.reveals': 'fait apparaître : {resource}',
   'effect.storageMultiplier': 'stockage de {resource} ×{factor}',
   'effect.unlocks': 'débloque {name}',
   'effect.era': 'ouvre l’Ère {numeral}',
@@ -161,6 +164,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.maturing': 'Maturation',
   'breakdown.rotting': 'Bois mort qui pourrit',
   'breakdown.droppings': 'Déjections ×{count}',
+  'breakdown.seedlings': 'Semis en croissance ×{count}',
+  'breakdown.nitrogenShortage': "Manque d'azote : les semis poussent à {percent} %",
   'breakdown.fixation': 'Sol riche : le trèfle fixe ×{factor}',
   'breakdown.noDecomposition': 'Sécheresse : les décomposeurs ne libèrent rien',
   'breakdown.acidLitter': 'Litière acide des pins : décomposeurs ×{factor}',
@@ -776,6 +781,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',
   'wiki.plant.costGrowth': '×{factor} par exemplaire possédé',
+  'wiki.plant.nitrogen': 'consomme {amount} {nitrogen} en poussant',
   'wiki.plant.instant': 'Adulte tout de suite',
   'wiki.plant.growth': '{days} jours ({duration}) jusqu’à l’âge adulte',
   'wiki.plant.ageing': 'vieillit entre {min} et {max} ans (environ {duration})',
@@ -789,6 +795,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.discoveries.p1':
     'Les découvertes se paient en {spores}, dans l’onglet Mycélium, une fois faites celles qu’elles demandent.',
   'wiki.discovery.era': 'ouvre l’{era}',
+  'wiki.discovery.treeSeedlingNitrogen':
+    'les semis d’arbres demandent {percent} % de {nitrogen} en moins',
+  'wiki.discovery.reveals': 'fait apparaître : {resource}',
   'wiki.discovery.balance': 'active l’{balance}',
 
   'wiki.fauna.p1':
@@ -867,6 +876,15 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Le trèfle vit avec des bactéries dans ses racines, qui fixent l’azote de l’air. Comme toute plante de soleil, il en fixe moins sous la canopée, et d’autant moins que le sol est riche : son débit est multiplié par la part du stockage encore vide, si bien qu’il ne le remplit jamais seul.',
   'wiki.nitrogen.decomposers':
     'Les décomposeurs ({decomposers}) libèrent l’azote de la matière morte, et chaque unité de {deadwood} qui pourrit en rend {amount}. Rien ne vient d’eux pendant une {drought}, car un sol sec ne décompose plus, et la litière acide des pins les freine comme l’Humus.',
+  'wiki.list.or': ' ou ',
+  'wiki.nitrogen.reveal':
+    'Il apparaît avec {discovery} : avant, rien n’en produit ni n’en consomme.',
+  'wiki.nitrogen.growth':
+    'Les semis consomment de l’azote en poussant, réparti sur toute leur croissance : un arbre en demande bien plus qu’une fleur (voir chaque plante). Ils n’en prennent pas l’hiver, quand ils ne poussent pas. Tant qu’il y a du stock, chacun reçoit tout ce qu’il lui faut ; stock vide, ils se partagent ce qui arrive et poussent à {starved} % de leur vitesse, plus {rest} % selon leur part, comme les plantes privées d’Eau.',
+  'wiki.nitrogen.mycorrhizae':
+    'Avec {discovery}, les champignons apportent l’azote aux jeunes arbres qu’ils relient : les semis d’arbres en demandent {percent} % de moins.',
+  'wiki.nitrogen.leaching':
+    'La pluie lessive l’azote du sol : chaque jour de {weathers}, {percent} % du stock part avec l’eau.',
   'wiki.nitrogen.droppings':
     'Chaque autre animal en rend {amount} par an dans ses déjections. La {river} en échange aussi : les saumons qui remontent les rivières apportent l’azote de la mer.',
   'wiki.windfalls.p1':

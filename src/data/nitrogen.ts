@@ -1,5 +1,6 @@
 import type { PlantId } from './plants';
 import type { SpeciesId } from './species';
+import type { WeatherKind } from './weather';
 
 /**
  * Nitrogen (docs/design.md, "Azote"): clover fixes it from the air in open ground;
@@ -21,3 +22,27 @@ export const DEADWOOD_NITROGEN = 0.2;
 
 /** Droppings: nitrogen each animal returns per real second, unless its data says otherwise. */
 export const DROPPINGS_NITROGEN = 0.0002;
+
+/**
+ * Nitrogen a seedling takes to grow up, spread evenly over its growth (none in winter,
+ * when seedlings do not grow). Plants not listed need none.
+ */
+export const NITROGEN_TO_GROW: Readonly<Partial<Record<PlantId, number>>> = {
+  flowers: 2,
+  brambles: 5,
+  hazel: 10,
+  pine: 10,
+  birch: 20,
+  beech: 80,
+  oak: 120,
+};
+
+/**
+ * With the stock empty, seedlings share what comes in and grow at this speed, plus
+ * the rest in proportion to the share they get: 0.5 + 0.5 × share.
+ */
+export const NITROGEN_STARVED_GROWTH = 0.5;
+
+/** Share of the Nitrogen stock that rain washes away on each day of these weathers. */
+export const NITROGEN_LEACHING = 0.01;
+export const LEACHING_WEATHER: readonly WeatherKind[] = ['rain', 'thunderstorm'];

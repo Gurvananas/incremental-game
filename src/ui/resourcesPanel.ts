@@ -1,3 +1,4 @@
+import { DECOMPOSER_PLANTS, DECOMPOSER_SPECIES } from '../data/nitrogen';
 import { PLANTS } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { MAST_SEED_MULTIPLIER } from '../data/weather';
@@ -24,6 +25,10 @@ function breakdown(id: ResourceId, production: Production): string {
       source = t('breakdown.rotting');
     } else if (line.source === 'droppings') {
       source = t('breakdown.droppings', {
+        count: formatNumber(Math.floor(line.count), { locale }),
+      });
+    } else if (line.source === 'seedlings') {
+      source = t('breakdown.seedlings', {
         count: formatNumber(Math.floor(line.count), { locale }),
       });
     } else {
@@ -78,10 +83,22 @@ function breakdown(id: ResourceId, production: Production): string {
     if (production.lines.nitrogen.some((line) => line.source === 'clover') && fixation < 1) {
       lines.push(t('breakdown.fixation', { factor: factor(fixation) }));
     }
-    if (drought) {
+    const decomposers = production.lines.nitrogen.some(
+      (line) =>
+        line.source === 'rotting' ||
+        (DECOMPOSER_PLANTS as readonly string[]).includes(line.source) ||
+        (DECOMPOSER_SPECIES as readonly string[]).includes(line.source),
+    );
+    if (drought && decomposers) {
       lines.push(t('breakdown.noDecomposition'));
-    } else if (decomposition < 1) {
+    } else if (decomposers && decomposition < 1) {
       lines.push(t('breakdown.acidLitter', { factor: factor(decomposition) }));
+    }
+    const { nitrogenSupply, nitrogenGrowth } = production.modifiers;
+    if (nitrogenSupply < 1) {
+      lines.push(
+        t('breakdown.nitrogenShortage', { percent: formatPercent(nitrogenGrowth, { locale }) }),
+      );
     }
   }
   if (id === 'water' && waterSupply < 1) {

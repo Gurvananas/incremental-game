@@ -28,7 +28,7 @@ import {
 import { canAfford, getAffordability, getPlantCost } from '../src/engine/costs';
 import { freeNiches, getNiches, speciesIn } from '../src/engine/habitat';
 import { buyPerk } from '../src/engine/prestige';
-import { getCaps, getProduction } from '../src/engine/production';
+import { getCaps, getProduction, type Production } from '../src/engine/production';
 import type { GameState } from '../src/engine/state';
 import {
   hasDiscovery,
@@ -118,6 +118,16 @@ function isUseful(state: GameState, id: PlantId, blocked: Set<ResourceId>): bool
   }
 }
 
+/**
+ * Nitrogen one more plantation of this kind would bring now: what each one already
+ * brings (canopy, rich soil and drought included), or its base rate for a first one.
+ */
+function nitrogenYield(production: Production, id: PlantId): number {
+  const base = PLANTS[id].produces.nitrogen ?? 0;
+  const line = production.lines.nitrogen.find((l) => l.source === id);
+  return base > 0 && line !== undefined && line.count > 0 ? line.amount / line.count : base;
+}
+
 /** Picks the plantation to save for: the one owned the least, among those useful and reachable soon. */
 function target(state: GameState, patience: number, oakOnly: boolean): PlantId | undefined {
   const blocked = blockedStorage(state);
@@ -143,6 +153,16 @@ function target(state: GameState, patience: number, oakOnly: boolean): PlantId |
     production.modifiers.waterSupply < 1
       ? candidates.filter((id) => (PLANTS[id].produces.water ?? 0) > 0)
       : [];
+  // Then nitrogen, when seedlings go short of it: whatever brings the most of it now
+  // (clover while the canopy is open, fungi under it).
+  if (watering.length === 0 && production.modifiers.nitrogenSupply < 1) {
+    const feeding = candidates
+      .filter((id) => nitrogenYield(production, id) > 0)
+      .sort((a, b) => nitrogenYield(production, b) - nitrogenYield(production, a));
+    if (feeding[0] !== undefined) {
+      return feeding[0];
+    }
+  }
   const homeless = NICHE_IDS.filter(
     (niche) =>
       getNiches(state)[niche] === 0 && speciesIn(niche).some((id) => isSpeciesUnlocked(state, id)),
@@ -258,9 +278,10 @@ function wantsExchange(state: GameState, id: NeighborId): boolean {
   const caps = getCaps(state);
   const share = (resource: ResourceId): number => state.resources[resource] / caps[resource];
   switch (id) {
-    // Only what overflows: the rest is saved for plantations.
+    // What overflows, or nitrogen when seedlings go short of it: the rest of the dead
+    // wood is saved for plantations.
     case 'river':
-      return share('deadwood') >= 0.99;
+      return share('deadwood') >= 0.99 || getProduction(state).modifiers.nitrogenSupply < 1;
     // Insects over half the storage are pests.
     case 'marsh':
       return share('insects') >= 0.5 && state.exchanges.silt < SILT_MAX;
