@@ -336,6 +336,66 @@ kbd {
   font-weight: 600;
 }
 
+/* A rare event waiting for a click (src/ui/windfallView.ts). */
+.journal-list li.windfall {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.windfall-catch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.windfall-catch:hover {
+  background: var(--bar);
+}
+
+.windfall-reward {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.windfall-bar {
+  align-self: stretch;
+  height: 3px;
+  background: var(--bar);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.windfall-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+}
+
+.journal-list li.caught {
+  font-weight: 600;
+}
+
+.journal-list li.missed {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .debug {
   margin-top: 16px;
   padding: 8px 16px;

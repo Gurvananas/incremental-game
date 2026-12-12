@@ -31,6 +31,7 @@ import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
 import { createSettingsPanel, type SettingsControls } from './settingsPanel';
 import { readShortcut, type Shortcut } from './shortcuts';
+import { createWindfallView } from './windfallView';
 import { createExchangesTab, isExchangesOpen } from './exchangesTab';
 import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
@@ -96,6 +97,7 @@ export function mountApp(
   const territory = createTerritoryTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
+  const windfalls = createWindfallView(journal, act);
   // The wiki opens beside the game, which keeps growing meanwhile.
   const wikiLink = link(
     { className: 'wiki-link', text: t('wiki.link') },
@@ -249,6 +251,7 @@ export function mountApp(
     territory.render(state);
     fire.render(state);
     narrate.observe(state);
+    windfalls.render(state);
   };
 
   const runShortcut = (shortcut: Shortcut): boolean => {

@@ -556,6 +556,23 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.migrants.leave': 'Les derniers migrateurs sont partis. Les voisins se taisent.',
   'journal.villageCut':
     'Des haches résonnent à la lisière : le village prend {count} {name}. Il n’a plus confiance en la forêt.',
+  'windfall.gain': '+{amount} {resource}',
+  'windfall.full': 'stockage de {resource} plein',
+  'windfall.windSeed.name': 'Graine au vent',
+  'windfall.windSeed.appears': 'Une graine ailée passe au-dessus de la forêt.',
+  'windfall.windSeed.action': 'L’attraper',
+  'windfall.windSeed.caught': 'La graine se pose parmi les autres : {gain}.',
+  'windfall.windSeed.missed': 'La graine s’éloigne avec le vent.',
+  'windfall.rareMushroom.name': 'Champignon rare',
+  'windfall.rareMushroom.appears': 'Un champignon rare perce la mousse. Il ne durera pas.',
+  'windfall.rareMushroom.action': 'Recueillir ses spores',
+  'windfall.rareMushroom.caught': 'Ses spores se dispersent dans le sol : {gain}.',
+  'windfall.rareMushroom.missed': 'Le champignon s’est flétri.',
+  'windfall.whiteStag.name': 'Cerf blanc',
+  'windfall.whiteStag.appears': 'Un cerf blanc sort d’entre les arbres.',
+  'windfall.whiteStag.action': 'Le suivre',
+  'windfall.whiteStag.caught': 'Le cerf regarde la forêt, puis s’en va : {gain}.',
+  'windfall.whiteStag.missed': 'Le cerf blanc a disparu.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -618,6 +635,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
+  'wiki.section.windfalls': 'Événements rares',
   'wiki.section.growth': 'Croissance, eau et lumière',
   'wiki.section.balance': 'Équilibre',
   'wiki.section.threats': 'Menaces',
@@ -636,6 +654,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.head.weather': 'Météo',
   'wiki.head.lasts': 'Durée',
   'wiki.head.effects': 'Effets',
+  'wiki.head.windfall': 'Événement',
+  'wiki.head.gives': 'Donne',
   'wiki.head.light': 'Lumière',
   'wiki.head.production': 'Production',
   'wiki.head.plants': 'Plantes',
@@ -831,6 +851,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'wiki.weather.p1':
     'Chaque jour a sa météo, tirée au hasard pour quelques jours. Le journal annonce la veille les météos menaçantes. Les chances sont celles de chaque nouvelle météo tirée dans la saison.',
+  'wiki.windfalls.p1':
+    'De temps en temps, quelque chose de rare se produit dans la forêt et attend {wait} dans le journal : clique dessus pour l’attraper. Chaque jour de jeu, il y a {chance} de chances qu’il en vienne un quand aucun n’attend, soit environ un toutes les {every}. En manquer un ne coûte rien, et pendant que le jeu est fermé, ils passent sans qu’on les voie.',
+  'wiki.windfalls.p2':
+    'Chacun ne peut venir qu’une fois apparue la ressource qu’il donne. Il donne une part du stockage de cette ressource, sans dépasser ce que le stockage peut encore contenir.',
+  'wiki.windfalls.gives': '{percent} % du stockage de {resource}',
   'wiki.weather.days': '{min} à {max} jours',
   'wiki.weather.rain': 'pluie ×{factor}',
   'wiki.weather.drinking': 'les plantes boivent ×{factor}',
@@ -930,4 +955,5 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'debug.speed': 'Vitesse',
   'debug.skipSeason': 'Sauter une saison',
   'debug.fill': 'Remplir les ressources',
+  'debug.windfall': 'Événement rare',
 };

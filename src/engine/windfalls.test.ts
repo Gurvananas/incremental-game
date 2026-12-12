@@ -5,6 +5,7 @@ import { nextRandom } from './rng';
 import type { GameState } from './state';
 import { makeState } from './testing';
 import { advance } from './tick';
+import { summonWindfall } from './debug';
 import { availableWindfalls, catchWindfall, passWindfallDay, windfallReward } from './windfalls';
 import { SECONDS_PER_DAY } from '../data/time';
 
@@ -107,5 +108,13 @@ describe('catchWindfall', () => {
     expect(catchWindfall(waiting, 3)).toBe(waiting);
     const gone = { ...waiting, windfall: null };
     expect(catchWindfall(gone, 4)).toBe(gone);
+  });
+});
+
+describe('summonWindfall (debug)', () => {
+  it('brings each kind in turn, for the usual time', () => {
+    const first = summonWindfall(makeState({ days: 7.5 }));
+    expect(first.windfall).toEqual({ id: 1, kind: 'windSeed', until: 7.5 + WINDFALL_DAYS });
+    expect(summonWindfall(first).windfall?.kind).toBe('rareMushroom');
   });
 });

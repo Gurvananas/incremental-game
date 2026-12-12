@@ -102,6 +102,12 @@ import {
   WEATHER_KINDS,
   type WeatherKind,
 } from '../../data/weather';
+import {
+  WINDFALLS,
+  WINDFALL_CHANCE_PER_DAY,
+  WINDFALL_DAYS,
+  WINDFALL_KINDS,
+} from '../../data/windfalls';
 import { speciesIn } from '../../engine/habitat';
 import { elide, getLocale, t, type MessageKey } from '../../i18n';
 import {
@@ -178,6 +184,7 @@ export const SECTION_IDS = [
   'territory',
   'seasons',
   'weather',
+  'windfalls',
   'growth',
   'balance',
   'threats',
@@ -210,6 +217,7 @@ type AnchorKind =
   | 'biome'
   | 'trial'
   | 'weather'
+  | 'windfall'
   | 'threat'
   | 'perk';
 
@@ -1163,6 +1171,36 @@ function weatherSection(): Block[] {
   ];
 }
 
+function windfallsSection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.windfalls.p1', {
+        wait: realTime(WINDFALL_DAYS),
+        chance: t('wiki.percent', { percent: pct(WINDFALL_CHANCE_PER_DAY) }),
+        every: realTime(1 / WINDFALL_CHANCE_PER_DAY),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.windfalls.p2') },
+    {
+      kind: 'table',
+      head: [t('wiki.head.windfall'), t('wiki.head.gives')],
+      rows: WINDFALL_KINDS.map((id) => ({
+        id: anchor('windfall', id),
+        cells: [
+          [[t(`windfall.${id}.name`)]],
+          [
+            rich('wiki.windfalls.gives', {
+              percent: pct(WINDFALLS[id].storageShare),
+              resource: resourceLink(WINDFALLS[id].resource),
+            }),
+          ],
+        ],
+      })),
+    },
+  ];
+}
+
 function growthSection(): Block[] {
   return [
     { kind: 'paragraph', text: rich('wiki.growth.stages', { percent: pct(YOUNG_PRODUCTION) }) },
@@ -1490,6 +1528,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   territory: territorySection,
   seasons: seasonsSection,
   weather: weatherSection,
+  windfalls: windfallsSection,
   growth: growthSection,
   balance: balanceSection,
   threats: threatsSection,

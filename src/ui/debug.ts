@@ -1,5 +1,5 @@
 import { DAYS_PER_SEASON, OFFLINE_STEP_SECONDS, SECONDS_PER_DAY } from '../data/time';
-import { fillResources } from '../engine/debug';
+import { fillResources, summonWindfall } from '../engine/debug';
 import type { GameState } from '../engine/state';
 import { advance } from '../engine/tick';
 import { t } from '../i18n';
@@ -52,6 +52,7 @@ export function mountDebugPanel(root: HTMLElement, controls: DebugControls): voi
           controls.setState(advance(controls.getState(), seconds, OFFLINE_STEP_SECONDS));
         }),
         button(t('debug.fill'), () => controls.setState(fillResources(controls.getState()))),
+        button(t('debug.windfall'), () => controls.setState(summonWindfall(controls.getState()))),
       ]),
     ]),
   );

@@ -531,6 +531,23 @@ export const en = {
   'journal.migrants.leave': 'The last migrants are gone. The neighbours fall silent.',
   'journal.villageCut':
     'Axes ring at the edge of the wood: the village takes {count} {name}. It no longer trusts the forest.',
+  'windfall.gain': '+{amount} {resource}',
+  'windfall.full': '{resource} storage is full',
+  'windfall.windSeed.name': 'Seed on the wind',
+  'windfall.windSeed.appears': 'A winged seed drifts over the forest.',
+  'windfall.windSeed.action': 'Catch it',
+  'windfall.windSeed.caught': 'The seed comes down among the others: {gain}.',
+  'windfall.windSeed.missed': 'The seed drifts away on the wind.',
+  'windfall.rareMushroom.name': 'Rare mushroom',
+  'windfall.rareMushroom.appears': 'A rare mushroom pushes through the moss. It will not last.',
+  'windfall.rareMushroom.action': 'Gather its spores',
+  'windfall.rareMushroom.caught': 'Its spores spread through the soil: {gain}.',
+  'windfall.rareMushroom.missed': 'The mushroom has withered.',
+  'windfall.whiteStag.name': 'White stag',
+  'windfall.whiteStag.appears': 'A white stag steps out from the trees.',
+  'windfall.whiteStag.action': 'Follow it',
+  'windfall.whiteStag.caught': 'The stag looks at the forest, then goes: {gain}.',
+  'windfall.whiteStag.missed': 'The white stag is gone.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Sylve wiki',
   'wiki.intro':
@@ -596,6 +613,7 @@ export const en = {
   'wiki.section.memory': 'Memory',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
+  'wiki.section.windfalls': 'Rare events',
   'wiki.section.growth': 'Growth, water and light',
   'wiki.section.balance': 'Balance',
   'wiki.section.threats': 'Threats',
@@ -614,6 +632,8 @@ export const en = {
   'wiki.head.weather': 'Weather',
   'wiki.head.lasts': 'Lasts',
   'wiki.head.effects': 'Effects',
+  'wiki.head.windfall': 'Event',
+  'wiki.head.gives': 'Gives',
   'wiki.head.light': 'Light',
   'wiki.head.production': 'Production',
   'wiki.head.plants': 'Plants',
@@ -798,6 +818,11 @@ export const en = {
 
   'wiki.weather.p1':
     'Each day has a weather, drawn at random for a few days. The journal announces threatening weather the day before. The chances are those of each new weather drawn in that season.',
+  'wiki.windfalls.p1':
+    'Now and then, something rare happens in the forest and waits {wait} in the journal: click it to catch it. Each game day, there is a {chance} chance that one comes when none is waiting, about one every {every}. Missing one costs nothing, and while the game is closed they come and go unseen.',
+  'wiki.windfalls.p2':
+    'Each one can only come once the resource it gives has appeared. It gives a share of that resource’s storage, no more than the storage can still hold.',
+  'wiki.windfalls.gives': '{percent}% of {resource} storage',
   'wiki.weather.days': '{min} to {max} days',
   'wiki.weather.rain': 'rain ×{factor}',
   'wiki.weather.drinking': 'plants drink ×{factor}',
@@ -895,6 +920,7 @@ export const en = {
   'debug.speed': 'Speed',
   'debug.skipSeason': 'Skip a season',
   'debug.fill': 'Fill resources',
+  'debug.windfall': 'Rare event',
 } as const;
 
 export type MessageKey = keyof typeof en;
