@@ -18,6 +18,7 @@ export const RESOURCES = {
   water: { initial: 50, baseCap: 100, startsVisible: true, decayPerDay: 0 },
   sap: { initial: 0, baseCap: 50, startsVisible: true, decayPerDay: 0 },
   humus: { initial: 0, baseCap: 150, startsVisible: false, decayPerDay: 0 },
+  nitrogen: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0 },
   litter: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0 },
   spores: { initial: 0, baseCap: 100, startsVisible: false, decayPerDay: 0 },
   nectar: { initial: 0, baseCap: 50, startsVisible: false, decayPerDay: 0 },

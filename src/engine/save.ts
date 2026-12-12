@@ -40,7 +40,7 @@ import {
  * Adding a new resource, plant or discovery, or a new field with a safe
  * default, does NOT need a migration: hydrate() fills the gaps.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveFile {
   readonly version: number;
@@ -66,8 +66,36 @@ type RawSave = Record<string, unknown>;
 /** Upgrades a raw save object from version n to version n + 1. */
 export type Migration = (save: RawSave) => RawSave;
 
+/**
+ * Version 1 gave river nitrogen as days of faster tree growth: one trade gave
+ * 30 days. Version 2 gives it as the Nitrogen resource: one trade gives 100.
+ * The days left are turned into Nitrogen at that rate.
+ */
+const V1_NITROGEN_PER_DAY = 100 / 30;
+
+function v1NitrogenToResource(save: RawSave): RawSave {
+  const state = save.state;
+  if (!isRecord(state) || !isRecord(state.exchanges)) {
+    return save;
+  }
+  const { nitrogenDays, ...exchanges } = state.exchanges;
+  const days = isNonNegativeNumber(nitrogenDays) ? nitrogenDays : 0;
+  const resources = isRecord(state.resources) ? state.resources : {};
+  const nitrogen = isNonNegativeNumber(resources.nitrogen) ? resources.nitrogen : 0;
+  return {
+    ...save,
+    state: {
+      ...state,
+      exchanges,
+      resources: { ...resources, nitrogen: nitrogen + days * V1_NITROGEN_PER_DAY },
+    },
+  };
+}
+
 /** MIGRATIONS[n] upgrades a save from version n to version n + 1. Each one needs a test. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: v1NitrogenToResource,
+};
 
 function isRecord(value: unknown): value is RawSave {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -227,7 +255,7 @@ function hydrateRituals(raw: unknown): Rituals {
 function hydrateExchanges(raw: unknown): Exchanges {
   const trust = startingTrust();
   if (!isRecord(raw)) {
-    return { trust, corridors: [], nitrogenDays: 0, silt: 0, nestBoxes: 0 };
+    return { trust, corridors: [], silt: 0, nestBoxes: 0 };
   }
   if (isRecord(raw.trust)) {
     for (const id of NEIGHBOR_IDS) {
@@ -243,7 +271,6 @@ function hydrateExchanges(raw: unknown): Exchanges {
   return {
     trust,
     corridors: Array.isArray(raw.corridors) ? [...new Set(raw.corridors.filter(isNeighbor))] : [],
-    nitrogenDays: amount(raw.nitrogenDays),
     silt: amount(raw.silt),
     nestBoxes: amount(raw.nestBoxes),
   };

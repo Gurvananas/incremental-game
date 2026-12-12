@@ -24,7 +24,6 @@ import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
 import {
   NEIGHBORS,
   NEST_BOXES_MAX,
-  NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
   type NeighborId,
@@ -367,6 +366,9 @@ export function describeTrialConstraint(id: TrialId): string {
   if (def.humus !== 1) {
     parts.push(t('trial.humus', { factor: amount(def.humus) }));
   }
+  if (def.nitrogen !== 1) {
+    parts.push(t('trial.nitrogen', { factor: amount(def.nitrogen) }));
+  }
   if (def.banned.length > 0) {
     parts.push(t('trial.banned', { names: def.banned.map(speciesName).join(', ') }));
   }
@@ -403,13 +405,9 @@ export function describeTrialReward(id: TrialId): string {
 
 /** What one exchange with this neighbour gives, numbers from the data. */
 export function describeGift(id: NeighborId, gift: number): string {
-  const days = amount(gift);
   switch (NEIGHBORS[id].gives) {
     case 'nitrogen':
-      return t('exchange.gift.nitrogen', {
-        days,
-        percent: percent(NITROGEN_GROWTH - 1),
-      });
+      return t('exchange.gift.nitrogen', { amount: amount(gift) });
     case 'silt':
       return t('exchange.gift.silt', {
         amount: amount(gift),

@@ -20,6 +20,12 @@ function breakdown(id: ResourceId, production: Production): string {
       source = t('breakdown.decay');
     } else if (line.source === 'maturing') {
       source = t('breakdown.maturing');
+    } else if (line.source === 'rotting') {
+      source = t('breakdown.rotting');
+    } else if (line.source === 'droppings') {
+      source = t('breakdown.droppings', {
+        count: formatNumber(Math.floor(line.count), { locale }),
+      });
     } else {
       const name = isPlantSource(line.source) ? plantName(line.source) : speciesName(line.source);
       source = t('breakdown.plant', {
@@ -66,6 +72,17 @@ function breakdown(id: ResourceId, production: Production): string {
   }
   if (id === 'seeds' && production.modifiers.mast) {
     lines.push(t('breakdown.mast', { factor: factor(MAST_SEED_MULTIPLIER) }));
+  }
+  if (id === 'nitrogen') {
+    const { fixation, decomposition, drought } = production.modifiers;
+    if (production.lines.nitrogen.some((line) => line.source === 'clover') && fixation < 1) {
+      lines.push(t('breakdown.fixation', { factor: factor(fixation) }));
+    }
+    if (drought) {
+      lines.push(t('breakdown.noDecomposition'));
+    } else if (decomposition < 1) {
+      lines.push(t('breakdown.acidLitter', { factor: factor(decomposition) }));
+    }
   }
   if (id === 'water' && waterSupply < 1) {
     lines.push(t('breakdown.waterShortage', { percent: formatPercent(waterSupply, { locale }) }));

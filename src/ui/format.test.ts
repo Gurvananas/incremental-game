@@ -20,6 +20,7 @@ describe('formatNumber', () => {
   it('shows float leftovers as zero', () => {
     expect(formatNumber(2e-18, en)).toBe('0');
     expect(formatNumber(-1e-9, en)).toBe('0');
+    expect(formatNumber(0.0002, en)).toBe('0.0002');
   });
 
   it('uses the decimal comma in French', () => {

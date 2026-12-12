@@ -15,6 +15,13 @@ import {
 } from '../data/ecology';
 import { MAX_HUMUS_PENALTY, SHADE_BASE, YOUNG_PRODUCTION } from '../data/forest';
 import {
+  DEADWOOD_NITROGEN,
+  DECOMPOSER_PLANTS,
+  DECOMPOSER_SPECIES,
+  DROPPINGS_NITROGEN,
+  NITROGEN_FIXERS,
+} from '../data/nitrogen';
+import {
   ANCESTRAL_SONG_BONUS,
   ASH_PRODUCTION_BONUS,
   DEEP_ROOTS_STORAGE,
@@ -45,7 +52,8 @@ export type PerResource = Record<ResourceId, number>;
 export type PerSpecies<T> = Record<SpeciesId, T>;
 
 /** Who produces or consumes a resource, for the breakdown shown to the player. */
-export type RateSource = 'rain' | 'decay' | 'maturing' | PlantId | SpeciesId;
+export type RateSource =
+  'rain' | 'decay' | 'maturing' | 'rotting' | 'droppings' | PlantId | SpeciesId;
 
 /** One line of a resource's breakdown. */
 export interface RateLine {
@@ -76,6 +84,10 @@ export interface Modifiers {
   readonly grazing: number;
   /** Share of the land under tree crowns. */
   readonly canopy: number;
+  /** What nitrogen fixers manage in a soil this rich (1 = an empty soil, 0 = a full one). */
+  readonly fixation: number;
+  /** Multiplier on the nitrogen decomposers release: 0 in a drought, less under pines. */
+  readonly decomposition: number;
   /** Summer drought: thirsty plants produce half. */
   readonly drought: boolean;
   /** Mast year: seeds ×3. */
@@ -257,6 +269,14 @@ export function getProduction(state: GameState): Production {
   const grazing = 1 - slowdown * rewardFactor(state, 'overgrazing') * (1 - Math.min(1, shield));
   const trial = currentTrial(state);
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
+  // Acid pine litter slows down decay: less Humus, and less nitrogen from decomposers.
+  const acid = Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty);
+  const fixation =
+    caps.nitrogen > 0 ? 1 - Math.min(1, Math.max(0, state.resources.nitrogen / caps.nitrogen)) : 0;
+  const decomposition = drought ? 0 : acid;
+  const plantNitrogen = (plant: PlantId): number =>
+    (NITROGEN_FIXERS.includes(plant) ? fixation : 1) *
+    (DECOMPOSER_PLANTS.includes(plant) ? decomposition : 1);
   const mast = year === state.mastYear;
   const frostProof = adopted.some((a) => a.frostProof);
   const drinking =
@@ -304,6 +324,9 @@ export function getProduction(state: GameState): Production {
           producers * base * thirst * light * seasonFactor(id, season) * (weatherFactor[id] ?? 1);
         if (id === 'sap') {
           amount *= sapBonus * pests;
+        }
+        if (id === 'nitrogen') {
+          amount *= plantNitrogen(plant);
         }
         amount *= plantRewardFactor(state, plant, id);
         amount =
@@ -375,6 +398,9 @@ export function getProduction(state: GameState): Production {
   const fed = perSpecies(1);
   const eaten = perSpecies(0);
   let seedBonus = 1;
+  // Droppings: one line for every animal without a nitrogen rate of its own.
+  let droppings = 0;
+  let droppingAnimals = 0;
   for (const id of active) {
     const def = SPECIES[id];
     const n = state.animals[id];
@@ -401,14 +427,32 @@ export function getProduction(state: GameState): Production {
     }
 
     const inSeason = def.activeSeason === null || def.activeSeason === season;
+    const output = n * fed[id] * balanceMultiplier * speciesRewardFactor(state, id);
     for (const resource of RESOURCE_IDS) {
       const base = def.produces[resource];
       if (base !== undefined && inSeason) {
-        const amount = n * base * fed[id] * balanceMultiplier * speciesRewardFactor(state, id);
+        const decomposer = resource === 'nitrogen' && DECOMPOSER_SPECIES.includes(id);
+        const amount = output * base * (decomposer ? decomposition : 1);
         lines[resource].push({ source: id, count: n, amount });
       }
     }
+    if (def.produces.nitrogen === undefined && inSeason) {
+      droppings += output * DROPPINGS_NITROGEN;
+      droppingAnimals += n;
+    }
     seedBonus += n * def.seedBonus * fed[id];
+  }
+  if (droppings > 0) {
+    lines.nitrogen.push({ source: 'droppings', count: droppingAnimals, amount: droppings });
+  }
+
+  // Dead wood that rots away gives its nitrogen back, like other dead matter.
+  const rotting =
+    ((state.resources.deadwood * RESOURCES.deadwood.decayPerDay) / SECONDS_PER_DAY) *
+    DEADWOOD_NITROGEN *
+    decomposition;
+  if (rotting > 0) {
+    lines.nitrogen.push({ source: 'rotting', count: 0, amount: rotting });
   }
 
   // Multipliers on whole resources: pollinators on seeds, acid pine litter on humus,
@@ -426,7 +470,8 @@ export function getProduction(state: GameState): Production {
     );
   };
   scale('seeds', seedBonus, true);
-  scale('humus', Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty) * (trial?.humus ?? 1), false);
+  scale('humus', acid * (trial?.humus ?? 1), false);
+  scale('nitrogen', trial?.nitrogen ?? 1, false);
   scale('water', trial?.water ?? 1, false);
   const ash =
     (1 + ASH_PRODUCTION_BONUS * activeAsh(state)) *
@@ -486,6 +531,8 @@ export function getProduction(state: GameState): Production {
       seedBonus,
       grazing,
       canopy,
+      fixation,
+      decomposition,
       drought,
       mast,
       ash,

@@ -4,7 +4,6 @@ import {
   MIGRATION_DAYS,
   NEIGHBORS,
   NEST_BOXES_MAX,
-  NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
   TRUST_BONUS,
@@ -14,7 +13,6 @@ import {
   VILLAGE_CUTS_BELOW,
   VILLAGE_TRUST_LOSS_PER_YEAR,
 } from '../data/exchanges';
-import { PLANTS } from '../data/plants';
 import { RESOURCES } from '../data/resources';
 import { DAYS_PER_SEASON, DAYS_PER_YEAR, SECONDS_PER_DAY } from '../data/time';
 import {
@@ -25,7 +23,6 @@ import {
   migrationDaysLeft,
   giftAmount,
   isMigrationOpen,
-  nitrogenGrowth,
 } from './exchanges';
 import { getNiches } from './habitat';
 import { getCaps } from './production';
@@ -94,19 +91,10 @@ describe('migrants and exchanges', () => {
     expect(buildCorridor(built, 'river')).toBe(built);
   });
 
-  it('river nitrogen makes tree seedlings grow faster for a while', () => {
-    const traded = exchange(met(), 'river');
-    expect(traded.exchanges.nitrogenDays).toBe(NEIGHBORS.river.amount);
-    expect(nitrogenGrowth(traded)).toBe(NITROGEN_GROWTH);
-    const withSeedling: GameState = {
-      ...traded,
-      seedlings: [{ plant: 'oak', daysLeft: PLANTS.oak.growthDays }],
-    };
-    const plain: GameState = { ...withSeedling, exchanges: met().exchanges };
-    const grown = (s: GameState) => PLANTS.oak.growthDays - (s.seedlings[0]?.daysLeft ?? 0);
-    const fast = advance(withSeedling, 5 * SECONDS_PER_DAY);
-    expect(grown(fast)).toBeCloseTo(grown(advance(plain, 5 * SECONDS_PER_DAY)) * NITROGEN_GROWTH);
-    expect(fast.exchanges.nitrogenDays).toBe(NEIGHBORS.river.amount - 5);
+  it('the river trades Nitrogen', () => {
+    const state = met();
+    const traded = exchange(state, 'river');
+    expect(traded.resources.nitrogen).toBe(state.resources.nitrogen + NEIGHBORS.river.amount);
   });
 
   it('marsh silt adds Water and Humus storage, up to a limit', () => {

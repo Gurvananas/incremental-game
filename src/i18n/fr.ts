@@ -21,6 +21,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'resource.water': 'Eau',
   'resource.sap': 'Sève',
   'resource.humus': 'Humus',
+  'resource.nitrogen': 'Azote',
   'resource.spores': 'Spores',
   'resource.litter': 'Litière',
   'resource.nectar': 'Nectar',
@@ -158,6 +159,11 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.waterShortage': "Manque d'eau : plantes à {percent} %",
   'breakdown.decay': 'Pourriture',
   'breakdown.maturing': 'Maturation',
+  'breakdown.rotting': 'Bois mort qui pourrit',
+  'breakdown.droppings': 'Déjections ×{count}',
+  'breakdown.fixation': 'Sol riche : le trèfle fixe ×{factor}',
+  'breakdown.noDecomposition': 'Sécheresse : les décomposeurs ne libèrent rien',
+  'breakdown.acidLitter': 'Litière acide des pins : décomposeurs ×{factor}',
   'breakdown.balance': 'Équilibre : ×{factor}',
   'breakdown.pests': 'Ravageurs : ×{factor}',
   'breakdown.seedBonus': 'Pollinisateurs : ×{factor}',
@@ -409,12 +415,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Deux fois par an, les migrateurs relient la forêt à ses voisins. Chaque échange construit la confiance ; à partir de {from}, un voisin donne {percent} % de plus.',
   'exchanges.here': 'Les migrateurs sont là : encore {days} jours pour échanger.',
   'exchanges.away': 'Les migrateurs reviennent dans {days} jours.',
-  'exchanges.nitrogen': 'Azote : encore {days} jours',
   'exchanges.silt': 'Limon : {amount} sur {max}',
   'exchanges.nestBoxes': 'Nichoirs : {amount} sur {max}',
   'exchange.trust': 'confiance {value}/{max}',
-  'exchange.gift.nitrogen':
-    'les semis d’arbres poussent {percent} % plus vite pendant {days} jours',
+  'exchange.gift.nitrogen': '+{amount} Azote',
   'exchange.gift.silt':
     '{amount} limon : +{percent} % de stockage d’Eau et d’Humus chacun, {max} au plus',
   'exchange.gift.minerals': '+{amount} Minéraux',
@@ -517,6 +521,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'trials.running': 'en cours',
   'trial.water': 'Eau ×{factor}',
   'trial.humus': 'Humus ×{factor}',
+  'trial.nitrogen': 'Azote ×{factor}',
   'trial.banned': 'sans : {names}',
   'trial.singleTree': 'une seule essence d’arbre',
   'trial.wildGrazers': 'les brouteurs prennent toutes les niches d’Herbe libres',
@@ -636,6 +641,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
   'wiki.section.windfalls': 'Événements rares',
+  'wiki.section.nitrogen': 'Azote',
   'wiki.section.growth': 'Croissance, eau et lumière',
   'wiki.section.balance': 'Équilibre',
   'wiki.section.threats': 'Menaces',
@@ -730,6 +736,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.resource.rain': 'Pluie',
   'wiki.resource.fallen': 'Arbres tombés',
   'wiki.resource.maturing': 'Maturation',
+  'wiki.resource.rotting': 'Bois mort qui pourrit',
+  'wiki.resource.droppings': 'Déjections des animaux',
   'wiki.resource.calls': 'Appels',
   'wiki.resource.rots': '{percent} % du stock se perd chaque jour',
   'wiki.season.factor': '{season} ×{factor}',
@@ -738,6 +746,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'La lumière et l’eau changées en sucre : la première monnaie de la forêt.',
   'wiki.resource.humus.desc':
     'Une terre riche, faite par le lichen et les vers de terre. Les grandes plantes en ont besoin.',
+  'wiki.resource.nitrogen.desc':
+    'Ce qui manque le plus aux forêts tempérées. En terrain ouvert, le trèfle le fixe dans l’air ; sous une forêt fermée, il revient de la matière morte et des animaux.',
   'wiki.resource.litter.desc':
     'Feuilles mortes et tiges sèches, surtout en automne. Les vers de terre s’en nourrissent.',
   'wiki.resource.spores.desc':
@@ -851,6 +861,14 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'wiki.weather.p1':
     'Chaque jour a sa météo, tirée au hasard pour quelques jours. Le journal annonce la veille les météos menaçantes. Les chances sont celles de chaque nouvelle météo tirée dans la saison.',
+  'wiki.nitrogen.p1':
+    'L’{nitrogen} est ce qui manque le plus aux forêts tempérées. Il suit la succession : en terrain ouvert, les fixateurs d’azote ({fixers}) le prennent dans l’air ; sous une forêt fermée, il revient surtout de la matière morte et des animaux, comme dans une vraie vieille forêt.',
+  'wiki.nitrogen.fixers':
+    'Le trèfle vit avec des bactéries dans ses racines, qui fixent l’azote de l’air. Comme toute plante de soleil, il en fixe moins sous la canopée, et d’autant moins que le sol est riche : son débit est multiplié par la part du stockage encore vide, si bien qu’il ne le remplit jamais seul.',
+  'wiki.nitrogen.decomposers':
+    'Les décomposeurs ({decomposers}) libèrent l’azote de la matière morte, et chaque unité de {deadwood} qui pourrit en rend {amount}. Rien ne vient d’eux pendant une {drought}, car un sol sec ne décompose plus, et la litière acide des pins les freine comme l’Humus.',
+  'wiki.nitrogen.droppings':
+    'Chaque autre animal en rend {amount} par an dans ses déjections. La {river} en échange aussi : les saumons qui remontent les rivières apportent l’azote de la mer.',
   'wiki.windfalls.p1':
     'De temps en temps, quelque chose de rare se produit dans la forêt et attend {wait} dans le journal : clique dessus pour l’attraper. Chaque jour de jeu, il y a {chance} de chances qu’il en vienne un quand aucun n’attend, soit environ un toutes les {every}. En manquer un ne coûte rien, et pendant que le jeu est fermé, ils passent sans qu’on les voie.',
   'wiki.windfalls.p2':

@@ -109,11 +109,8 @@ export function createExchangesTab(act: Act): {
           ? t('exchanges.here', { days: num(here) })
           : t('exchanges.away', { days: num(daysUntilMigration(state)) }),
       );
-      const { nitrogenDays, silt, nestBoxes } = state.exchanges;
+      const { silt, nestBoxes } = state.exchanges;
       const parts: string[] = [];
-      if (nitrogenDays > 0) {
-        parts.push(t('exchanges.nitrogen', { days: num(Math.ceil(nitrogenDays)) }));
-      }
       if (silt > 0) {
         parts.push(
           t('exchanges.silt', { amount: num(Math.min(SILT_MAX, silt)), max: num(SILT_MAX) }),

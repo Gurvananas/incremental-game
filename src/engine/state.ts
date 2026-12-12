@@ -103,8 +103,6 @@ export const NO_RITUALS: Rituals = {
 export interface Exchanges {
   readonly trust: Readonly<Record<NeighborId, number>>;
   readonly corridors: readonly NeighborId[];
-  /** Game days of river nitrogen left. */
-  readonly nitrogenDays: number;
   /** Measures of marsh silt (fractional with the trust bonus). */
   readonly silt: number;
   /** Village nest boxes (whole ones are cavities). */
@@ -122,7 +120,6 @@ export function startingTrust(): Record<NeighborId, number> {
 export const NO_EXCHANGES: Exchanges = {
   trust: startingTrust(),
   corridors: [],
-  nitrogenDays: 0,
   silt: 0,
   nestBoxes: 0,
 };

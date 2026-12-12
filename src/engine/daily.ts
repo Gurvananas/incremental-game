@@ -274,10 +274,6 @@ export function runDay(state: GameState, day: number): GameState {
       }
     }
   }
-  if (exchanges.nitrogenDays > 0) {
-    exchanges = { ...exchanges, nitrogenDays: Math.max(0, exchanges.nitrogenDays - 1) };
-  }
-
   // Summer drought: some seedlings dry out.
   const caps = getCaps(state);
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;

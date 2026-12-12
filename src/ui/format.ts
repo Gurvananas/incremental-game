@@ -58,8 +58,9 @@ export function formatNumber(
     return value > 0 ? '∞' : '-∞';
   }
   const abs = Math.abs(value);
-  // Float leftovers such as 2e-18 are zero to the player.
-  if (abs < 0.001) {
+  // Float leftovers such as 2e-18 are zero to the player; one animal's droppings
+  // (0.0002/s) are not.
+  if (abs < 0.0001) {
     return '0';
   }
   const sign = value < 0 ? '-' : '';

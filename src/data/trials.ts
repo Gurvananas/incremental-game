@@ -31,6 +31,8 @@ export interface TrialDef {
   readonly water: number;
   /** Multiplier on all Humus produced during the trial. */
   readonly humus: number;
+  /** Multiplier on all Nitrogen gained during the trial. */
+  readonly nitrogen: number;
   /** Species that never come during the trial. */
   readonly banned: readonly SpeciesId[];
   /** Only one kind of tree may be planted during the trial. */
@@ -40,7 +42,14 @@ export interface TrialDef {
   readonly reward: TrialReward;
 }
 
-const FREE = { water: 1, humus: 1, banned: [], singleTree: false, wildGrazers: false } as const;
+const FREE = {
+  water: 1,
+  humus: 1,
+  nitrogen: 1,
+  banned: [],
+  singleTree: false,
+  wildGrazers: false,
+} as const;
 
 export const TRIALS: Readonly<Record<TrialId, TrialDef>> = {
   eternalDrought: {
@@ -56,6 +65,7 @@ export const TRIALS: Readonly<Record<TrialId, TrialDef>> = {
   poorSoil: {
     ...FREE,
     humus: 0.5,
+    nitrogen: 0.5,
     reward: { kind: 'species', species: 'earthworm', factor: 1.25 },
   },
   monoculture: { ...FREE, singleTree: true, reward: { kind: 'beetles', factor: 0.5 } },

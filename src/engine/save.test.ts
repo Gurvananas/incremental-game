@@ -5,6 +5,7 @@ import {
   deserialize,
   encodeSave,
   migrate,
+  MIGRATIONS,
   SAVE_VERSION,
   SaveError,
   serialize,
@@ -160,6 +161,32 @@ describe('rare events in a save', () => {
       kind: 'windSeed',
       until: 110,
     });
+  });
+});
+
+describe('version 1 saves', () => {
+  it('turn the days of river nitrogen left into Nitrogen', () => {
+    const text = JSON.stringify({
+      version: 1,
+      savedAt: 0,
+      state: {
+        days: 40,
+        rng: 3,
+        resources: { water: 80, nitrogen: 5 },
+        exchanges: { corridors: ['river'], nitrogenDays: 12, silt: 2, nestBoxes: 0 },
+      },
+    });
+    const { state, version } = deserialize(text);
+    expect(version).toBe(SAVE_VERSION);
+    expect(state.resources.nitrogen).toBeCloseTo(5 + (12 * 100) / 30);
+    expect(state.exchanges).not.toHaveProperty('nitrogenDays');
+    expect(state.exchanges.corridors).toEqual(['river']);
+    expect(state.exchanges.silt).toBe(2);
+  });
+
+  it('load without exchanges or nitrogen', () => {
+    const migrated = MIGRATIONS[1]?.({ version: 1, state: { days: 0, rng: 1 } });
+    expect(migrated).toEqual({ version: 1, state: { days: 0, rng: 1 } });
   });
 });
 

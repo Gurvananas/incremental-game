@@ -28,6 +28,13 @@ import {
 } from '../../data/forest';
 import { NICHE_IDS, type NicheAmounts, type NicheId } from '../../data/niches';
 import {
+  DEADWOOD_NITROGEN,
+  DECOMPOSER_PLANTS,
+  DECOMPOSER_SPECIES,
+  DROPPINGS_NITROGEN,
+  NITROGEN_FIXERS,
+} from '../../data/nitrogen';
+import {
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
   ASH_AGEING_PER_POINT,
@@ -186,6 +193,7 @@ export const SECTION_IDS = [
   'weather',
   'windfalls',
   'growth',
+  'nitrogen',
   'balance',
   'threats',
   'fire',
@@ -514,6 +522,11 @@ function resourceEntry(id: ResourceId): Entry {
   }
   if (id === 'minerals') {
     madeBy.push([to(t('neighbor.mountain.name'), anchor('neighbor', 'mountain'))]);
+  }
+  if (id === 'nitrogen') {
+    madeBy.push([to(t('wiki.resource.rotting'), 'nitrogen'), ' (', resourceLink('deadwood'), ')']);
+    madeBy.push([to(t('wiki.resource.droppings'), 'nitrogen')]);
+    madeBy.push([to(t('neighbor.river.name'), anchor('neighbor', 'river'))]);
   }
   if (id === 'amber') {
     madeBy.push([to(t('wiki.resource.maturing'), 'memory'), ' (', resourceLink('resin'), ')']);
@@ -1201,6 +1214,44 @@ function windfallsSection(): Block[] {
   ];
 }
 
+/** Links separated by commas, for a placeholder that names several things. */
+function joined(items: readonly Link[]): Rich {
+  return items.flatMap((item, i) => (i === 0 ? [item] : [', ', item]));
+}
+
+function nitrogenSection(): Block[] {
+  const decomposers = joined([
+    ...DECOMPOSER_PLANTS.map(plantLink),
+    ...DECOMPOSER_SPECIES.map(speciesLink),
+  ]);
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.p1', {
+        nitrogen: resourceLink('nitrogen'),
+        fixers: joined(NITROGEN_FIXERS.map(plantLink)),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.nitrogen.fixers') },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.decomposers', {
+        decomposers,
+        deadwood: resourceLink('deadwood'),
+        amount: num(DEADWOOD_NITROGEN),
+        drought: threatLink('drought'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.droppings', {
+        amount: num(DROPPINGS_NITROGEN * DAYS_PER_YEAR * SECONDS_PER_DAY),
+        river: to(t('neighbor.river.name'), anchor('neighbor', 'river')),
+      }),
+    },
+  ];
+}
+
 function growthSection(): Block[] {
   return [
     { kind: 'paragraph', text: rich('wiki.growth.stages', { percent: pct(YOUNG_PRODUCTION) }) },
@@ -1530,6 +1581,7 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   weather: weatherSection,
   windfalls: windfallsSection,
   growth: growthSection,
+  nitrogen: nitrogenSection,
   balance: balanceSection,
   threats: threatsSection,
   fire: fireSection,

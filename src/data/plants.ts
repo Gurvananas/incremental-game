@@ -132,7 +132,8 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
   lichen: {
     ...BASE,
     cost: { sap: 25 },
-    produces: { humus: 0.01, spores: 0.012 },
+    // Some lichens host cyanobacteria, which fix a little nitrogen.
+    produces: { humus: 0.01, spores: 0.012, nitrogen: 0.001 },
     storage: { sap: 5, spores: 20 },
     biomass: 0.02,
     requires: { plants: { grass: 2 } },
@@ -141,7 +142,9 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     ...BASE,
     cost: { sap: 40, humus: 5 },
     growthDays: 20,
-    storage: { sap: 5, humus: 10 },
+    // Its root nodules fix nitrogen from the air (less in shade, less in a rich soil).
+    produces: { nitrogen: 0.01 },
+    storage: { sap: 5, humus: 10, nitrogen: 5 },
     niches: { soil: 1 },
     sapBonus: 0.05,
     biomass: 0.1,
@@ -210,7 +213,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     // Birch and pine roots live with fungi too (fly agaric under birch, boletes under pine).
     produces: { sap: 0.3, litter: 0.05, deadwood: 0.005, spores: 0.01 },
     drinks: 0.08,
-    storage: { sap: 10, spores: 40 },
+    storage: { sap: 10, spores: 40, nitrogen: 10 },
     niches: { branch: 1, soil: 1 },
     biomass: 10,
     crown: 1,
@@ -228,7 +231,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     growthDays: 300,
     produces: { resin: 0.05, litter: 0.03, deadwood: 0.003, spores: 0.01 },
     drinks: 0.05,
-    storage: { sap: 5, resin: 20, spores: 60 },
+    storage: { sap: 5, resin: 20, spores: 60, nitrogen: 10 },
     niches: { branch: 1, soil: 1 },
     biomass: 15,
     crown: 1.5,
@@ -244,7 +247,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
   fungi: {
     ...BASE,
     cost: { deadwood: 15, humus: 50 },
-    produces: { spores: 0.1 },
+    produces: { spores: 0.1, nitrogen: 0.005 },
     storage: { spores: 50 },
     biomass: 0.05,
     light: 'shade',
@@ -272,7 +275,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     growthDays: 1200,
     produces: { sap: 1, litter: 0.2, deadwood: 0.01, spores: 0.02 },
     drinks: 0.1,
-    storage: { sap: 20, spores: 100 },
+    storage: { sap: 20, spores: 100, nitrogen: 10 },
     niches: { branch: 2, soil: 1 },
     biomass: 50,
     crown: 4,
@@ -291,7 +294,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     produces: { sap: 0.5, litter: 0.15, deadwood: 0.005, spores: 0.03 },
     boosts: { spores: 0.02 },
     drinks: 0.08,
-    storage: { sap: 10, spores: 150 },
+    storage: { sap: 10, spores: 150, nitrogen: 10 },
     niches: { branch: 1, soil: 1 },
     biomass: 40,
     crown: 5,
@@ -309,7 +312,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     fromOld: 'oak',
     produces: { glow: 0.01, spores: 0.05 },
     // The network's hub: its stores carry the forest towards the Memory of rings.
-    storage: { spores: 1000 },
+    storage: { spores: 1000, nitrogen: 10 },
     niches: { branch: 2, cavity: 2, soil: 1 },
     treeBonus: 0.02,
     biomass: 80,
@@ -324,6 +327,7 @@ export const PLANTS: Readonly<Record<PlantId, PlantDef>> = {
     fromOld: 'oak',
     // One ring a year: a game year is 800 real seconds.
     produces: { rings: 0.00125, glow: 0.01, deadwood: 0.02 },
+    storage: { nitrogen: 10 },
     niches: { branch: 2, cavity: 3 },
     biomass: 200,
     crown: 4,
