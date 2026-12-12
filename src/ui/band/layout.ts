@@ -74,7 +74,7 @@ const MIRROR_SHARE = 0.5;
 /** Share of the silhouettes that show the rare details of their drawing (a dead limb). */
 const RARE_SHARE = 1 / 3;
 /** Golden ratio step: the n-th one of a kind always lands in the widest gap left. */
-const GOLDEN_STEP = (Math.sqrt(5) - 1) / 2;
+export const GOLDEN_STEP = (Math.sqrt(5) - 1) / 2;
 
 export interface Silhouette {
   readonly plant: PlantId;

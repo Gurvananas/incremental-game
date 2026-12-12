@@ -4,13 +4,26 @@ import type { WeatherKind } from '../../data/weather';
 import { getDate } from '../../engine/calendar';
 import type { GameState } from '../../engine/state';
 import { slot } from '../dom';
+import { ANIMAL_SHAPES, type AnimalShapeId } from './animals';
+import {
+  FAUNA,
+  FAUNA_IDS,
+  FAUNA_ZONES,
+  WHITE_STAG,
+  faunaCounts,
+  placeAnimal,
+  showsWhiteStag,
+  type FaunaId,
+  type FaunaZone,
+} from './fauna';
 import { LAYERS, LAYER_KINDS, capOf, place, shownCounts, type Layer, type Shown } from './layout';
-import { SHAPES, type BackdropPaint, type Paint, type ShapeId } from './shapes';
+import { SHAPES, type BackdropPaint, type Shape, type ShapeId } from './shapes';
 
 /**
  * The illustrated band above the columns: one silhouette per plantation, coloured by
- * the season. Decorative only (hidden from screen readers, no text). The SVG is built
- * once; a render only adds or removes the silhouettes whose count changed.
+ * the season, the animals of the forest, and the day's weather. Decorative only (hidden
+ * from screen readers, no text). The SVG is built once; a render only adds or removes
+ * the silhouettes whose count changed.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,15 +54,17 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
-const symbolId = (shape: ShapeId, mirrored: boolean): string =>
-  mirrored ? `band-${shape}-mirror` : `band-${shape}`;
+/** Plantations are `band-<plant>`, animals `band-animal-<species>`. */
+const symbolId = (name: string, mirrored: boolean): string =>
+  mirrored ? `band-${name}-mirror` : `band-${name}`;
+
+const animalName = (id: AnimalShapeId): string => `animal-${id}`;
 
 /** The CSS class that colours a part (style.css). */
-const paintClass = (paint: Paint | BackdropPaint): string => `b-${paint}`;
+const paintClass = (paint: string): string => `b-${paint}`;
 
 /** A drawing as a symbol, or its mirror image: flipped about its middle. */
-function symbol(id: ShapeId, mirrored: boolean): SVGSymbolElement {
-  const shape = SHAPES[id];
+function symbol(name: string, shape: Shape<string>, mirrored: boolean): SVGSymbolElement {
   const parts = shape.parts.map((part) =>
     svg(part.tag, {
       ...part.attributes,
@@ -61,7 +76,7 @@ function symbol(id: ShapeId, mirrored: boolean): SVGSymbolElement {
   return svg(
     'symbol',
     {
-      id: symbolId(id, mirrored),
+      id: symbolId(name, mirrored),
       viewBox: `0 0 ${shape.width} ${shape.height}`,
       preserveAspectRatio: 'xMidYMax meet',
     },
@@ -70,6 +85,7 @@ function symbol(id: ShapeId, mirrored: boolean): SVGSymbolElement {
 }
 
 const SHAPE_IDS: readonly ShapeId[] = ['sprout', ...PLANT_IDS];
+const ANIMAL_SHAPE_IDS: readonly AnimalShapeId[] = [...FAUNA_IDS, 'whiteStag'];
 
 /** A stretched layer of land: hills and ground keep their place at any width. */
 function land(d: string, paint: BackdropPaint, children: readonly Node[] = []): SVGSVGElement {
@@ -99,18 +115,56 @@ function silhouette(
 ): SVGUseElement {
   const placed = place(plant, slotNumber, sprout);
   const shapeId: ShapeId = sprout ? 'sprout' : plant;
-  const shape = SHAPES[shapeId];
-  const width = (placed.height * BAND_HEIGHT_PX * shape.width) / shape.height;
-  const classes = [placed.rare ? 'band-rare' : '', fades ? 'band-new' : ''].filter(Boolean);
+  return figure(shapeId, SHAPES[shapeId], placed, [
+    placed.rare ? 'band-rare' : '',
+    fades ? 'band-new' : '',
+  ]);
+}
+
+/** A drawing standing on its foot at (x, ground), as shares of the band. */
+function figure(
+  name: string,
+  shape: Shape<string>,
+  at: { x: number; ground: number; height: number; mirrored: boolean },
+  classes: readonly string[],
+): SVGUseElement {
+  const width = (at.height * BAND_HEIGHT_PX * shape.width) / shape.height;
+  const list = classes.filter(Boolean);
   return svg('use', {
-    ...(classes.length > 0 ? { class: classes.join(' ') } : {}),
-    href: `#${symbolId(shapeId, placed.mirrored)}`,
-    x: percent(placed.x),
-    y: percent(placed.ground - placed.height),
+    ...(list.length > 0 ? { class: list.join(' ') } : {}),
+    href: `#${symbolId(name, at.mirrored)}`,
+    x: percent(at.x),
+    y: percent(at.ground - at.height),
     width: width.toFixed(2),
-    height: percent(placed.height),
+    height: percent(at.height),
     transform: `translate(${(-width / 2).toFixed(2)} 0)`,
   });
+}
+
+/** Longest motion of an animal, in seconds (style.css): phases spread over it. */
+const MOTION_SECONDS = 6;
+
+/**
+ * One animal, in a group that carries its motion: CSS moves the group, so the motion
+ * does not replace the `transform` that centres the drawing on its foot.
+ */
+function animal(species: FaunaId, slotNumber: number, fades: boolean): SVGGElement {
+  const placed = placeAnimal(species, slotNumber);
+  const { motion } = FAUNA[species];
+  const drawing = figure(animalName(species), ANIMAL_SHAPES[species], placed, [
+    placed.rare ? 'band-rare' : '',
+    fades ? 'band-new' : '',
+  ]);
+  return motion === 'still'
+    ? svg('g', {}, [drawing])
+    : svg(
+        'g',
+        {
+          class: `band-${motion}`,
+          style: `animation-delay: ${(-placed.phase * MOTION_SECONDS).toFixed(2)}s`,
+        },
+        [drawing],
+      );
 }
 
 interface Drawn {
@@ -140,6 +194,29 @@ export function createBand(): Band {
     );
   const [back, middle, front] = LAYERS.map(layer) as [SVGGElement, SVGGElement, SVGGElement];
 
+  // Animals: one group per species, in the group of its zone.
+  const herds = {} as Record<FaunaId, SVGGElement>;
+  const animals = {} as Record<FaunaId, SVGGElement[]>;
+  for (const id of FAUNA_IDS) {
+    herds[id] = svg('g');
+    animals[id] = [];
+  }
+  const zones = Object.fromEntries(
+    FAUNA_ZONES.map((zone) => [
+      zone,
+      svg(
+        'g',
+        { class: `band-fauna-${zone}` },
+        FAUNA_IDS.filter((id) => FAUNA[id].zone === zone).map((id) => herds[id]),
+      ),
+    ]),
+  ) as Record<FaunaZone, SVGGElement>;
+  const whiteStag = svg('g', {}, [
+    figure(animalName('whiteStag'), ANIMAL_SHAPES.whiteStag, { ...WHITE_STAG, mirrored: false }, [
+      'band-new',
+    ]),
+  ]);
+
   const element = svg('svg', { class: 'band', 'aria-hidden': 'true', focusable: 'false' }, [
     svg('defs', {}, [
       svg('linearGradient', { id: 'band-sky', x1: 0, y1: 0, x2: 0, y2: 1 }, [
@@ -150,6 +227,11 @@ export function createBand(): Band {
       svg('linearGradient', { id: 'band-mist', x1: 0, y1: 0, x2: 0, y2: 1 }, [
         svg('stop', { offset: 0.3, class: 'band-mist-clear' }),
         svg('stop', { offset: 0.85, class: 'band-mist-thick' }),
+      ]),
+      // The soft light around the white stag (style.css).
+      svg('radialGradient', { id: 'band-halo' }, [
+        svg('stop', { offset: 0, class: 'band-halo-in' }),
+        svg('stop', { offset: 1, class: 'band-halo-out' }),
       ]),
       // One tile of rain; the sheet slides by exactly one tile, so it loops without a seam.
       svg(
@@ -165,7 +247,11 @@ export function createBand(): Band {
           svg('path', { d: 'M13 22 L11.5 25', class: 'band-drop' }),
         ],
       ),
-      ...SHAPE_IDS.flatMap((id) => [symbol(id, false), symbol(id, true)]),
+      ...SHAPE_IDS.flatMap((id) => [symbol(id, SHAPES[id], false), symbol(id, SHAPES[id], true)]),
+      ...ANIMAL_SHAPE_IDS.flatMap((id) => [
+        symbol(animalName(id), ANIMAL_SHAPES[id], false),
+        symbol(animalName(id), ANIMAL_SHAPES[id], true),
+      ]),
     ]),
     land(GROUND, 'ground', [
       svg('rect', { width: 100, height: 100, fill: 'url(#band-sky)' }),
@@ -176,10 +262,14 @@ export function createBand(): Band {
     back,
     // A veil of sky between the far trees and the rest gives the picture its depth.
     svg('rect', { width: '100%', height: '100%', class: paintClass('haze') }),
+    zones.sky,
     land(NEAR_GROUND, 'ground-near'),
     middle,
+    zones.ground,
     svg('rect', { class: 'band-mist', width: '100%', height: '100%', fill: 'url(#band-mist)' }),
     front,
+    zones.low,
+    zones.air,
     // Weather over everything: rain, and the flash of a thunderstorm (style.css).
     svg('g', { class: 'band-rain' }, [
       svg('rect', {
@@ -220,11 +310,39 @@ export function createBand(): Band {
     }
   };
 
+  /** Adds the animals past those drawn, or takes away the last ones. */
+  const regroup = (species: FaunaId, count: number, fades: boolean): void => {
+    const drawn = animals[species];
+    while (drawn.length > count) {
+      drawn.pop()?.remove();
+    }
+    while (drawn.length < count) {
+      drawn.push(herds[species].appendChild(animal(species, drawn.length, fades)));
+    }
+  };
+
+  /** The white stag walks in, in front of the other animals, and leaves with its event. */
+  const setWhiteStag = slot((shown: boolean) => {
+    if (shown) {
+      zones.ground.append(whiteStag);
+    } else {
+      whiteStag.remove();
+    }
+  });
+
   let loaded = false;
   return {
     element,
     render(state) {
-      setLook(lookOf(getDate(state).season, state.weather.kind));
+      const { season } = getDate(state);
+      setLook(lookOf(season, state.weather.kind));
+      const herdCounts = faunaCounts(state, season);
+      for (const id of FAUNA_IDS) {
+        if (herdCounts[id] !== animals[id].length) {
+          regroup(id, herdCounts[id], loaded);
+        }
+      }
+      setWhiteStag(showsWhiteStag(state));
       const counts = shownCounts(state);
       for (const id of PLANT_IDS) {
         const count = counts[id];

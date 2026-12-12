@@ -1188,6 +1188,159 @@ kbd {
   opacity: var(--b-growing);
 }
 
+/* Animals (animals.ts): the same colours all year round. */
+.b-fur-brown {
+  --p: #8c6e52;
+}
+
+.b-fur-red {
+  --p: #c0682e;
+}
+
+.b-fur-fawn {
+  --p: #a87a4f;
+}
+
+.b-fur-grey {
+  --p: #8d8a84;
+}
+
+.b-fur-dark {
+  --p: #4a3d33;
+}
+
+.b-fur-pale {
+  --p: #efe6d6;
+}
+
+.b-spines {
+  --p: #6b5646;
+}
+
+.b-eye {
+  --p: #231c17;
+}
+
+.b-horn {
+  --p: #4a3d33;
+}
+
+.b-antler {
+  --p: #f3eee2;
+}
+
+.b-horn,
+.b-antler {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.b-heron {
+  --p: #9aa3a8;
+}
+
+.b-beak {
+  --p: #d9b04a;
+}
+
+.b-tit-yellow {
+  --p: #e3cd4c;
+}
+
+.b-feather-blue {
+  --p: #4f86c0;
+}
+
+.b-feather-dark {
+  --p: #2b2b2e;
+}
+
+.b-jay {
+  --p: #c19a82;
+}
+
+.b-woodpecker-red {
+  --p: #c4382e;
+}
+
+.b-owl {
+  --p: #8f6a45;
+}
+
+.b-bee {
+  --p: #e2b33a;
+}
+
+.b-insect-wing {
+  --p: #ffffff;
+  opacity: 0.7;
+}
+
+.b-butterfly {
+  --p: #e88a2e;
+}
+
+/* Fireflies and the white stag shine: they do not sink into the night. */
+.b-firefly {
+  --c: #f6f2a0;
+}
+
+.b-firefly-glow {
+  --c: #f2ee8a;
+  opacity: 0.4;
+}
+
+.b-stag {
+  --c: #fbfbf6;
+}
+
+.b-stag-glow {
+  fill: url('#band-halo');
+}
+
+.band-halo-in,
+.band-halo-out {
+  stop-color: #fffbe6;
+  stop-opacity: 0.75;
+}
+
+.band-halo-out {
+  stop-opacity: 0;
+}
+
+/* Insects hover, birds glide, fireflies glow on and off; each starts at its own phase. */
+.band-hover {
+  animation: band-hover 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes band-hover {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.band-glide {
+  animation: band-glide 6s ease-in-out infinite alternate;
+}
+
+@keyframes band-glide {
+  to {
+    transform: translate(8px, -3px);
+  }
+}
+
+.band-twinkle {
+  animation: band-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes band-twinkle {
+  from {
+    opacity: 0.2;
+  }
+}
+
 /* A rare detail (a dead limb) only shows on the silhouettes chosen by the layout. */
 .band-rare-part {
   opacity: var(--b-rare, 0);
@@ -1210,7 +1363,10 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   .band-new,
-  .band-rain-sheet {
+  .band-rain-sheet,
+  .band-hover,
+  .band-glide,
+  .band-twinkle {
     animation: none;
   }
 

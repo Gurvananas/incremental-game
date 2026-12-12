@@ -63,18 +63,19 @@ export type BackdropPaint = (typeof BACKDROP_PAINTS)[number];
 /** Paints drawn as open lines: their parts carry a stroke width. */
 export const STROKE_PAINTS: readonly Paint[] = ['twig', 'cane', 'glow-line'];
 
-export interface ShapePart {
-  readonly paint: Paint;
+/** One part of a drawing. Plants use `Paint`; animals have their own list (animals.ts). */
+export interface ShapePart<P extends string = Paint> {
+  readonly paint: P;
   readonly tag: 'path' | 'circle' | 'ellipse' | 'rect';
   readonly attributes: Readonly<Record<string, number | string>>;
   /** Drawn on a share of the silhouettes only (layout.ts), so that a detail does not repeat. */
   readonly rare?: boolean;
 }
 
-export interface Shape {
+export interface Shape<P extends string = Paint> {
   readonly width: number;
   readonly height: number;
-  readonly parts: readonly ShapePart[];
+  readonly parts: readonly ShapePart<P>[];
 }
 
 export type ShapeId = PlantId | 'sprout';
