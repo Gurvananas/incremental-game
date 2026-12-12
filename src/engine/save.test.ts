@@ -10,7 +10,7 @@ import {
   serialize,
   type Migration,
 } from './save';
-import { createInitialState, noPlants } from './state';
+import { createInitialState, noPlants, type GameState } from './state';
 import { advance } from './tick';
 
 function reasonOf(action: () => unknown): string {
@@ -112,6 +112,54 @@ describe('serialize / deserialize', () => {
     expect(state.plants).toEqual({ ...noPlants(), moss: 3 });
     expect(state.seedlings).toEqual([{ plant: 'grass', daysLeft: 4 }]);
     expect(state.discoveries).toEqual(['symbiosis']);
+  });
+});
+
+describe('rare events in a save', () => {
+  it('keeps the one waiting and its random stream', () => {
+    const state: GameState = {
+      ...createInitialState(5),
+      days: 100,
+      windfall: { id: 2, kind: 'rareMushroom', until: 110 },
+      windfallCount: 2,
+      windfallRng: 1234,
+    };
+    const loaded = deserialize(serialize(state, 0)).state;
+    expect(loaded.windfall).toEqual(state.windfall);
+    expect(loaded.windfallCount).toBe(2);
+    expect(loaded.windfallRng).toBe(1234);
+  });
+
+  it('starts them for a save from before rare events', () => {
+    const older: Record<string, unknown> = { ...createInitialState(5) };
+    delete older.windfall;
+    delete older.windfallCount;
+    delete older.windfallRng;
+    const loaded = deserialize(
+      JSON.stringify({ version: SAVE_VERSION, savedAt: 0, state: older }),
+    ).state;
+    expect(loaded.windfall).toBeNull();
+    expect(loaded.windfallCount).toBe(0);
+    expect(loaded.windfallRng).toBe(createInitialState(5).windfallRng);
+  });
+
+  it('drops one that is unknown, already gone or not counted', () => {
+    const load = (windfall: unknown): GameState['windfall'] =>
+      deserialize(
+        JSON.stringify({
+          version: SAVE_VERSION,
+          savedAt: 0,
+          state: { ...createInitialState(5), days: 100, windfallCount: 3, windfall },
+        }),
+      ).state.windfall;
+    expect(load({ id: 1, kind: 'unicorn', until: 110 })).toBeNull();
+    expect(load({ id: 1, kind: 'windSeed', until: 90 })).toBeNull();
+    expect(load({ id: 9, kind: 'windSeed', until: 110 })).toBeNull();
+    expect(load({ id: 1, kind: 'windSeed', until: 110 })).toEqual({
+      id: 1,
+      kind: 'windSeed',
+      until: 110,
+    });
   });
 });
 

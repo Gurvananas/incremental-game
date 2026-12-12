@@ -10,9 +10,11 @@ import { RITUAL_IDS } from '../data/spirit';
 import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
 import { BIOME_IDS, type BiomeId } from '../data/territory';
 import { TRIAL_IDS, type TrialId } from '../data/trials';
+import { WINDFALL_DAYS, WINDFALL_KINDS, type WindfallKind } from '../data/windfalls';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
+  WINDFALL_SEED_MASK,
   NO_LEGACY,
   NO_RITUALS,
   noPerks,
@@ -28,6 +30,7 @@ import {
   type AgeingTree,
   type Seedling,
   type Weather,
+  type Windfall,
 } from './state';
 
 /**
@@ -259,6 +262,24 @@ function hydrateWeather(raw: unknown): Weather {
   return INITIAL_WEATHER;
 }
 
+/** The rare event waiting when the game was saved: it keeps the time it had left. */
+function hydrateWindfall(raw: unknown, days: number, count: number): Windfall | null {
+  if (
+    isRecord(raw) &&
+    (WINDFALL_KINDS as readonly unknown[]).includes(raw.kind) &&
+    typeof raw.id === 'number' &&
+    Number.isInteger(raw.id) &&
+    raw.id >= 1 &&
+    raw.id <= count &&
+    isNonNegativeNumber(raw.until) &&
+    raw.until > days &&
+    raw.until <= days + WINDFALL_DAYS
+  ) {
+    return { id: raw.id, kind: raw.kind as WindfallKind, until: raw.until };
+  }
+  return null;
+}
+
 export function serialize(state: GameState, savedAt: number): string {
   const file: SaveFile = { version: SAVE_VERSION, savedAt, state };
   return JSON.stringify(file);
@@ -315,6 +336,10 @@ function hydrate(raw: unknown): GameState {
   for (const id of PLANT_IDS) {
     old[id] = Math.min(old[id], plants[id]);
   }
+  const windfallCount =
+    isNonNegativeNumber(raw.windfallCount) && Number.isInteger(raw.windfallCount)
+      ? raw.windfallCount
+      : 0;
   return {
     days: raw.days,
     calendarShift:
@@ -359,7 +384,14 @@ function hydrate(raw: unknown): GameState {
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,
     legacy: hydrateLegacy(raw.legacy),
+    windfall: hydrateWindfall(raw.windfall, raw.days, windfallCount),
+    windfallCount,
     rng: raw.rng >>> 0,
+    // Saves from before rare events start their stream from the main one.
+    windfallRng:
+      typeof raw.windfallRng === 'number' && Number.isInteger(raw.windfallRng)
+        ? raw.windfallRng >>> 0
+        : (raw.rng ^ WINDFALL_SEED_MASK) >>> 0,
   };
 }
 

@@ -9,6 +9,7 @@ import type { BiomeId } from '../data/territory';
 import type { TrialId } from '../data/trials';
 import { SPECIES_IDS, type SpeciesId } from '../data/species';
 import type { WeatherKind } from '../data/weather';
+import type { WindfallKind } from '../data/windfalls';
 
 export type Resources = Readonly<Record<ResourceId, number>>;
 export type PlantCounts = Readonly<Record<PlantId, number>>;
@@ -34,6 +35,15 @@ export interface Weather {
   /** Already drawn, so it can be announced the day before. */
   readonly next: WeatherKind;
   readonly nextDays: number;
+}
+
+/** A rare event waiting in the journal for a click. */
+export interface Windfall {
+  /** Counts them through the run, so the journal tells one from the next. */
+  readonly id: number;
+  readonly kind: WindfallKind;
+  /** The game day it is gone (GameState.days). */
+  readonly until: number;
 }
 
 /** Something the engine did on its own, for the journal to tell. */
@@ -195,8 +205,14 @@ export interface GameState {
   readonly eventCount: number;
   /** Kept through the Fire. */
   readonly legacy: Legacy;
+  /** The rare event waiting for a click, if any. */
+  readonly windfall: Windfall | null;
+  /** Rare events so far in this run. */
+  readonly windfallCount: number;
   /** Internal state of the seeded RNG (see engine/rng.ts). */
   readonly rng: number;
+  /** A second stream for rare events, so catching one changes nothing else (engine/windfalls.ts). */
+  readonly windfallRng: number;
 }
 
 export function initialResources(): Record<ResourceId, number> {
@@ -230,6 +246,9 @@ export const INITIAL_WEATHER: Weather = {
   nextDays: 3,
 };
 
+/** Starts the rare events' random stream away from the main one (engine/windfalls.ts). */
+export const WINDFALL_SEED_MASK = 0x9e3779b9;
+
 /** The first mast comes in year 3. */
 export const FIRST_MAST_YEAR = 3;
 
@@ -258,6 +277,9 @@ export function createInitialState(seed: number): GameState {
     events: [],
     eventCount: 0,
     legacy: NO_LEGACY,
+    windfall: null,
+    windfallCount: 0,
     rng: seed >>> 0,
+    windfallRng: (seed ^ WINDFALL_SEED_MASK) >>> 0,
   };
 }

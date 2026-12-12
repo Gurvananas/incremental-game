@@ -48,6 +48,7 @@ import {
   VILLAGE_TRUST_LOSS_PER_YEAR,
 } from '../data/exchanges';
 import { isPlantUnlocked } from './unlocks';
+import { passWindfallDay } from './windfalls';
 import type { AgeingTree, GameEvent, GameState, Seedling, Weather } from './state';
 
 type EventBody = GameEvent extends infer E
@@ -392,7 +393,7 @@ export function runDay(state: GameState, day: number): GameState {
   };
   let eventCount = state.eventCount;
   const logged = events.map((event) => ({ ...event, id: ++eventCount, day }));
-  return {
+  const next: GameState = {
     ...state,
     plants,
     old,
@@ -411,4 +412,6 @@ export function runDay(state: GameState, day: number): GameState {
     eventCount,
     rng: dice.state,
   };
+  // Rare events last: they read the day's forest, on their own random stream.
+  return passWindfallDay(next, day);
 }
