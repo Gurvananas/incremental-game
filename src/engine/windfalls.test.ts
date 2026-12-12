@@ -29,12 +29,28 @@ describe('availableWindfalls', () => {
       'whiteStag',
     ]);
   });
+
+  it('skips those whose storage is full: they would give nothing', () => {
+    const state = makeState({ resources: { spores: 1, glow: 1 } });
+    const full = { ...state, resources: { ...state.resources, spores: getCaps(state).spores } };
+    expect(availableWindfalls(full)).toEqual(['whiteStag']);
+  });
 });
 
 describe('passWindfallDay', () => {
   it('draws nothing before any resource it gives has appeared', () => {
     const state = { ...makeState(), windfallRng: luckyStream() };
     expect(passWindfallDay(state, 10)).toBe(state);
+  });
+
+  it('draws nothing while every storage it could fill is full', () => {
+    const seeds = withSeeds();
+    const full = {
+      ...seeds,
+      resources: { ...seeds.resources, seeds: getCaps(seeds).seeds },
+      windfallRng: luckyStream(),
+    };
+    expect(passWindfallDay(full, 10)).toBe(full);
   });
 
   it('brings one out on a lucky day, for a while', () => {

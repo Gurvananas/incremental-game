@@ -854,7 +854,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.windfalls.p1':
     'De temps en temps, quelque chose de rare se produit dans la forêt et attend {wait} dans le journal : clique dessus pour l’attraper. Chaque jour de jeu, il y a {chance} de chances qu’il en vienne un quand aucun n’attend, soit environ un toutes les {every}. En manquer un ne coûte rien, et pendant que le jeu est fermé, ils passent sans qu’on les voie.',
   'wiki.windfalls.p2':
-    'Chacun ne peut venir qu’une fois apparue la ressource qu’il donne. Il donne une part du stockage de cette ressource, sans dépasser ce que le stockage peut encore contenir.',
+    'Chacun ne peut venir qu’une fois apparue la ressource qu’il donne, et tant que son stockage a de la place. Il donne une part de ce stockage, sans dépasser ce que le stockage peut encore contenir.',
   'wiki.windfalls.gives': '{percent} % du stockage de {resource}',
   'wiki.weather.days': '{min} à {max} jours',
   'wiki.weather.rain': 'pluie ×{factor}',

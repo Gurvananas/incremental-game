@@ -15,9 +15,14 @@ import { isResourceVisible } from './unlocks';
  * catching one or not, the weather, the threats and the rest of the forest stay the same.
  */
 
-/** Kinds that can come now: those whose resource has appeared. */
+/**
+ * Kinds that can come now: those whose resource has appeared and whose storage has room.
+ * One that would give nothing does not come at all.
+ */
 export function availableWindfalls(state: GameState): WindfallKind[] {
-  return WINDFALL_KINDS.filter((kind) => isResourceVisible(state, WINDFALLS[kind].resource));
+  return WINDFALL_KINDS.filter(
+    (kind) => isResourceVisible(state, WINDFALLS[kind].resource) && windfallReward(state, kind) > 0,
+  );
 }
 
 /**

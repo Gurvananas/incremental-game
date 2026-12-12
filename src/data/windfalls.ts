@@ -10,17 +10,20 @@ export const WINDFALL_KINDS = ['windSeed', 'rareMushroom', 'whiteStag'] as const
 export type WindfallKind = (typeof WINDFALL_KINDS)[number];
 
 export interface WindfallDef {
-  /** The resource it gives. It can only come once this resource has appeared. */
+  /**
+   * The resource it gives. It only comes once this resource has appeared, and while its
+   * storage has room: one that would give nothing does not come.
+   */
   readonly resource: ResourceId;
   /** Share of that resource's storage it gives, within the storage. */
   readonly storageShare: number;
 }
 
 export const WINDFALLS: Readonly<Record<WindfallKind, WindfallDef>> = {
-  // A seed carried by the wind: Seeds storage is worth about a quarter of an hour of production.
-  windSeed: { resource: 'seeds', storageShare: 0.25 },
+  // A seed carried by the wind: Seeds storage holds a quarter of an hour of production or so.
+  windSeed: { resource: 'seeds', storageShare: 0.5 },
   // A rare mushroom: Spores storage holds hours of production, so a smaller share.
-  rareMushroom: { resource: 'spores', storageShare: 0.05 },
+  rareMushroom: { resource: 'spores', storageShare: 0.1 },
   // A white stag passing: Glow is scarce outside summer.
   whiteStag: { resource: 'glow', storageShare: 0.2 },
 };

@@ -821,7 +821,7 @@ export const en = {
   'wiki.windfalls.p1':
     'Now and then, something rare happens in the forest and waits {wait} in the journal: click it to catch it. Each game day, there is a {chance} chance that one comes when none is waiting, about one every {every}. Missing one costs nothing, and while the game is closed they come and go unseen.',
   'wiki.windfalls.p2':
-    'Each one can only come once the resource it gives has appeared. It gives a share of that resource’s storage, no more than the storage can still hold.',
+    'Each one can only come once the resource it gives has appeared, and while its storage still has room. It gives a share of that storage, no more than the storage can still hold.',
   'wiki.windfalls.gives': '{percent}% of {resource} storage',
   'wiki.weather.days': '{min} to {max} days',
   'wiki.weather.rain': 'rain ×{factor}',
