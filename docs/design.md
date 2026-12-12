@@ -35,25 +35,27 @@ Sylve est un jeu incrémental textuel : le joueur incarne l'esprit d'une forêt,
 
 ## Ressources et chaînes de production
 
-Le jeu compte 15 ressources sur trois niveaux. Chaque niveau s'ouvre avec une ère, et chaque ressource a un plafond de stockage qu'il faut agrandir. Au départ, seules l'Eau et la Sève sont visibles.
+Le jeu compte 17 ressources sur trois niveaux. Chaque niveau s'ouvre avec une ère, et chaque ressource a un plafond de stockage qu'il faut agrandir. Au départ, seules l'Eau et la Sève sont visibles.
 
-| Ressource | Niveau      | Produite par                                                 | Sert à                                                                 | Plafond agrandi par                                           |
-| --------- | ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Eau       | Brute       | Pluie, rosée sur la mousse                                   | Toutes les plantes en consomment                                       | Mousse, Mare forestière                                       |
-| Sève      | Brute       | Photosynthèse des plantes (Eau × lumière de saison)          | Monnaie de base des plantations                                        | Chaque plantation adulte (+5)                                 |
-| Humus     | Brute       | Vers de terre (Litière → Humus), Lichen                      | Planter les grandes essences                                           | Profondeur du sol (adaptations)                               |
-| Litière   | Brute       | Feuilles mortes, herbes et fleurs fanées, surtout en automne | Nourrit vers et insectes, devient Humus                                | Tapis forestier (base 100)                                    |
-| Bois mort | Brute       | Vieux arbres qui tombent, tempêtes                           | Champignons, insectes, cavités                                         | Se décompose seul : 1 % par jour                              |
-| Nectar    | Transformée | Fleurs                                                       | Nourrit les pollinisateurs                                             | Prairie fleurie                                               |
-| Graines   | Transformée | Fleurs pollinisées, noisetiers, arbres                       | Monnaie des plantations à partir de l'Ère II                           | Fleurs (+10), Noisetier (+50), Dispersion (×2), Souche creuse |
-| Baies     | Transformée | Ronces, noisetiers, sureaux (été, automne)                   | Nourrit mésanges et renards quand leur nourriture principale manque    | Périssable : 2 % par jour                                     |
-| Insectes  | Transformée | Fleurs et ronces, puis litière et bois mort                  | Nourrit les insectivores ; trop nombreux, ils deviennent des ravageurs | Fleurs (+5), Ronces (+20)                                     |
-| Résine    | Transformée | Pins                                                         | Protège des parasites, devient Ambre                                   | Pin adulte                                                    |
-| Spores    | Avancée     | Lichen (un peu), champignons (beaucoup)                      | Recherche (équivalent de la science)                                   | Réseau mycélien                                               |
-| Chants    | Avancée     | Oiseaux                                                      | Appels pour attirer de nouvelles espèces (équivalent de la culture)    | Arbres à chanteurs                                            |
-| Lueur     | Avancée     | Lucioles, champignons luminescents, vieux arbres             | Rituels de l'Esprit (équivalent de la foi)                             | Clairière sacrée                                              |
-| Ambre     | Avancée     | Résine qui mûrit avec le temps                               | Structures anciennes (équivalent de l'acier)                           | Aucun                                                         |
-| Cernes    | Avancée     | Arbres vénérables, un par an et par arbre                    | Couche du temps (Mémoire)                                              | Aucun                                                         |
+| Ressource | Niveau      | Produite par                                                                           | Sert à                                                                 | Plafond agrandi par                                           |
+| --------- | ----------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Eau       | Brute       | Pluie, rosée sur la mousse                                                             | Toutes les plantes en consomment                                       | Mousse, Mare forestière                                       |
+| Sève      | Brute       | Photosynthèse des plantes (Eau × lumière de saison)                                    | Monnaie de base des plantations                                        | Chaque plantation adulte (+5)                                 |
+| Humus     | Brute       | Vers de terre (Litière → Humus), Lichen                                                | Planter les grandes essences                                           | Profondeur du sol (adaptations)                               |
+| Litière   | Brute       | Feuilles mortes, herbes et fleurs fanées, surtout en automne                           | Nourrit vers et insectes, devient Humus                                | Tapis forestier (base 100)                                    |
+| Azote     | Brute       | Trèfle, lichen, décomposition (vers, champignons, bois mort), animaux, orages, Rivière | Faire pousser les semis, surtout les arbres                            | Trèfle (+5), arbres adultes (+10)                             |
+| Bois mort | Brute       | Vieux arbres qui tombent, tempêtes                                                     | Champignons, insectes, cavités                                         | Se décompose seul : 1 % par jour                              |
+| Nectar    | Transformée | Fleurs                                                                                 | Nourrit les pollinisateurs                                             | Prairie fleurie                                               |
+| Graines   | Transformée | Fleurs pollinisées, noisetiers, arbres                                                 | Monnaie des plantations à partir de l'Ère II                           | Fleurs (+10), Noisetier (+50), Dispersion (×2), Souche creuse |
+| Baies     | Transformée | Ronces, noisetiers, sureaux (été, automne)                                             | Nourrit mésanges et renards quand leur nourriture principale manque    | Périssable : 2 % par jour                                     |
+| Insectes  | Transformée | Fleurs et ronces, puis litière et bois mort                                            | Nourrit les insectivores ; trop nombreux, ils deviennent des ravageurs | Fleurs (+5), Ronces (+20)                                     |
+| Résine    | Transformée | Pins                                                                                   | Protège des parasites, devient Ambre                                   | Pin adulte                                                    |
+| Spores    | Avancée     | Lichen (un peu), champignons (beaucoup)                                                | Recherche (équivalent de la science)                                   | Réseau mycélien                                               |
+| Chants    | Avancée     | Oiseaux                                                                                | Appels pour attirer de nouvelles espèces (équivalent de la culture)    | Arbres à chanteurs                                            |
+| Lueur     | Avancée     | Lucioles, champignons luminescents, vieux arbres                                       | Rituels de l'Esprit (équivalent de la foi)                             | Clairière sacrée                                              |
+| Ambre     | Avancée     | Résine qui mûrit avec le temps                                                         | Structures anciennes (équivalent de l'acier)                           | Aucun                                                         |
+| Cernes    | Avancée     | Arbres vénérables, un par an et par arbre                                              | Couche du temps (Mémoire)                                              | Aucun                                                         |
+| Minéraux  | Avancée     | La Montagne (Échanges)                                                                 | Coloniser le Territoire                                                | Aucun (stockage 1 000)                                        |
 
 Les conversions manuelles reprennent l'artisanat de Kittens Game. Par exemple, le joueur peut « composter » 100 Litière en 1 Humus avant que les vers de terre ne le fassent seuls.
 
@@ -65,6 +67,7 @@ flowchart LR
   P --> Baies --> |oiseaux| Chants
   P --> BoisMort[Bois mort] --> |champignons| Spores
   P --> Resine[Résine] --> |le temps| Ambre
+  P --> |trèfle, décomposition| Azote --> |croissance des semis| P
   Seve --> Planter
   Graines --> Planter
   Humus --> Planter
@@ -75,6 +78,19 @@ flowchart LR
 ```
 
 Les plantations produisent ; le vivant transforme ; le joueur dépense surtout pour replanter. Les Insectes, nés de la litière et du bois mort, nourrissent aussi les oiseaux. La Lueur et les Cernes arrivent en fin de partie, avec les lucioles et les vieux arbres.
+
+**Azote** (décision du 12/12/2026, pour la v1.0 ; chiffres de départ, à régler au simulateur). L'azote est l'élément qui manque le plus aux forêts tempérées. Il devient une ressource à part entière : il remplace le bonus d'Azote de la Rivière et donne un rôle au trèfle, à l'orage, à la décomposition et à la pluie. Il suit la succession : en terrain ouvert, le trèfle fixe l'azote de l'air ; sous une forêt fermée, l'azote vient surtout du recyclage (vers, champignons, bois mort, animaux), comme dans une vraie forêt mûre. Le joueur passe donc d'une source à l'autre au fil des ères.
+
+- **Apparition** : avec la Symbiose, puisque le trèfle vit en symbiose avec des bactéries qui fixent l'azote. Stockage de départ 100 ; +5 par trèfle adulte, +10 par arbre adulte (bouleau, pin, chêne, hêtre).
+- **Trèfle** : +0,01 Azote/s par adulte, × (1 − canopée) comme toute plante de soleil, et × (1 − part du stockage remplie) : un trèfle fixe d'autant moins que le sol est déjà riche (c'est vrai des légumineuses). Il garde son bonus de +5 % de Sève : ses voisines profitent de son azote.
+- **Autres sources** : Lichen +0,001 Azote/s (certains abritent des cyanobactéries) ; chaque ver de terre nourri +0,001 Azote/s ; Champignons +0,005 Azote/s, avec le même facteur d'ombre que leurs Spores ; chaque unité de Bois mort qui pourrit (1 % par jour) libère 0,2 Azote ; chaque animal (sauf les vers) +0,0002 Azote/s (déjections). **Rivière** : l'échange (50 Bois mort) donne 100 Azote au lieu de 30 jours de croissance accélérée, car les saumons qui remontent les rivières apportent l'azote de la mer.
+- **Croissance** : un semis consomme de l'azote pendant qu'il pousse, réparti sur toute sa croissance, et rien l'hiver. Azote pour pousser : Herbes folles et Trèfle 0, Fleurs sauvages 2, Ronces 5, Noisetier 10, Pin 10 (essence frugale), Bouleau 20, Hêtre 80, Chêne 120. Un semis de chêne boit donc 0,1 Azote par jour pendant 3 ans. Les semis plantés par les animaux en consomment aussi. Tant que le stock n'est pas vide, tout est servi ; stock vide, les semis se partagent la production et poussent à 50 % + 50 % × (part servie) de leur vitesse, comme les plantes privées d'Eau. Les Mycorhizes réduisent de 25 % l'azote des semis d'arbres (les champignons le leur apportent).
+- **Lessivage** : chaque jour de pluie ou d'orage, 1 % du stock part avec l'eau, y compris pendant l'Appel de la pluie.
+- **Sécheresse et pins** : pendant une sécheresse, vers, champignons et bois mort ne libèrent plus d'azote, car un sol sec ne décompose plus. La litière acide des pins réduit cet azote comme l'Humus : −5 % par pin, la moitié au plus.
+- **Sol saturé** (menace) : au-dessus de 90 % du stockage, lichens et mousses produisent moitié moins. C'est vrai : l'excès d'azote les tue, ce qui en fait des indicateurs de pollution. Le journal l'annonce dès 75 %. La parade : planter, puisque les semis consomment, et la pluie qui lessive.
+- **Orage fertile** (événement à cliquer) : chaque jour d'orage (environ 4 par an), une chance sur 3 que l'éclair ait fixé l'azote de l'air. L'événement attend 30 secondes dans le journal, et l'éclair dans la bande illustrée, comme les autres événements à cliquer, sans prendre leur place. Un clic donne 30 % du stockage d'Azote, dans la limite de la place ; sans clic, la pluie en lessive les trois quarts et le quart restant arrive seul. Dans la nature aussi, une petite part de l'azote vient de la foudre. L'orage devient un pari : risque de foudre et cadeau.
+- **Le Feu** fait partir l'azote en fumée : la forêt suivante repart de 0, et les trèfles le refixent vite.
+- **Sol pauvre** (Épreuve) divise aussi l'Azote par 2.
 
 ## Population : espèces et niches
 
@@ -127,7 +143,7 @@ Les bâtiments sont des plantations. Leur prix est multiplié par 1,15 à chaque
 | Herbes folles    | I   | 10 Sève                     | +0,2 Sève/s, boit 0,05 Eau/s                                                         | 10 jours                   | 1 Herbe                     |
 | Mousse           | I   | 15 Sève                     | +50 plafond d'Eau, +0,05 Eau/s (rosée)                                               | Immédiat                   | —                           |
 | Lichen           | I   | 25 Sève                     | +0,01 Humus/s, +0,012 Spores/s, +20 stockage de Spores                               | Immédiat                   | —                           |
-| Trèfle           | I   | 40 Sève, 5 Humus            | +5 % de Sève pour toutes les plantes (azote)                                         | 20 jours                   | 1 Sol                       |
+| Trèfle           | I   | 40 Sève, 5 Humus            | +5 % de Sève pour toutes les plantes, +0,01 Azote/s (voir Azote)                     | 20 jours                   | 1 Sol                       |
 | Fleurs sauvages  | II  | 60 Sève, 10 Graines         | +0,1 Nectar/s, +0,02 Graines/s                                                       | 1 saison                   | 2 Fleur                     |
 | Mare forestière  | II  | 100 Humus, 50 Graines       | +500 plafond d'Eau, +0,2 Eau/s (ruissellement)                                       | Immédiat                   | —                           |
 | Ronces           | III | 80 Graines, 20 Humus        | +0,05 Baies/s, protègent les semis voisins                                           | 1 saison                   | 1 Fourré, 1 Abri au sol     |
@@ -167,7 +183,7 @@ Un jour de jeu dure 2 secondes : « 10 jours » font 20 secondes et « 3 ans » 
 - **Clairière sacrée** (Ère VI, première structure ancienne) : 200 Lueur et 200 Ambre, ×1,25 par exemplaire ; +500 stockage de Lueur, 1 niche Clairière. Le design disait 500 Lueur, impossible à payer avec un stockage de 200. Elle ouvre la **Veille des anciens** (rituel de l'Esprit, 400 Lueur) : les chênes vieillissent deux fois plus vite pendant un an.
 - **Mémoire** (onglet ouvert par la Mémoire des cernes), rituels payés en Cernes, ×1,25 à chaque usage sans retour à la base avant le Feu. **Saison rêvée** : 25 Cernes, 100 jours passent d'un coup (comme hors ligne). **Long été** : 15 Cernes, le prochain été dure 20 jours de plus (quand l'automne devrait commencer, le calendrier recule de 20 jours).
 - **Pyrophytie** : 150 000 Spores et **1 000 Cernes** (au lieu de 500), soit tout le stockage de Cernes. La Clairière sacrée lève le plafond de Lueur qui bloquait les vénérables vers 7 ; avec 13 à 20 vénérables, les Cernes arrivent bien plus vite.
-- **Échanges** (onglet ouvert par la Migration). Les migrateurs passent les 10 premiers jours du printemps et de l'automne ; tant qu'ils sont là, on paie chaque voisin autant de fois qu'on veut. **Rivière** : 50 Bois mort → Azote, les semis d'arbres poussent 25 % plus vite pendant 30 jours (cumulable). **Marais** : 100 Insectes → 1 Limon, +10 % de stockage d'Eau et d'Humus chacun, 5 au plus. **Montagne** : 500 Graines → 50 Minéraux (nouvelle ressource, stockage 1 000). **Village** : 100 Baies → 1 nichoir, une niche Cavité. Confiance : 30 au départ sur 100, +5 par échange ; à partir de 50, le voisin donne 25 % de plus. **Corridor écologique** : 2 000 Graines et 500 Humus, un voisin reste ouvert toute l'année. Le village perd 5 de confiance chaque année ; sous 20, il coupe un arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).
+- **Échanges** (onglet ouvert par la Migration). Les migrateurs passent les 10 premiers jours du printemps et de l'automne ; tant qu'ils sont là, on paie chaque voisin autant de fois qu'on veut. **Rivière** : 50 Bois mort → Azote, les semis d'arbres poussent 25 % plus vite pendant 30 jours (cumulable) ; en v1.0, 100 Azote (voir Azote). **Marais** : 100 Insectes → 1 Limon, +10 % de stockage d'Eau et d'Humus chacun, 5 au plus. **Montagne** : 500 Graines → 50 Minéraux (nouvelle ressource, stockage 1 000). **Village** : 100 Baies → 1 nichoir, une niche Cavité. Confiance : 30 au départ sur 100, +5 par échange ; à partir de 50, le voisin donne 25 % de plus. **Corridor écologique** : 2 000 Graines et 500 Humus, un voisin reste ouvert toute l'année. Le village perd 5 de confiance chaque année ; sous 20, il coupe un arbre adulte à la lisière chaque saison (jamais un arbre-mère ni un vénérable).
 - **Territoire** (onglet ouvert par l'Essaimage, 80 000 Spores, après Migration et Mémoire des cernes). Trois terres à coloniser : Rivière, Marais, Montagne. La première coûte 500 Minéraux et 10 000 Graines, chaque terre colonisée rend la suivante ×1,25 plus chère. Chacune ajoute 25 de surface (la canopée se rouvre) et 3 niches pour son espèce. Une espèce par terre en v0.5 (le design en prévoit 3 ou 4, pour la v1.0) : **Castor** (Berge ; mange 0,5 Bois mort par jour ; +0,05 Eau/s, +50 stockage d'Eau), **Héron cendré** (Roselière ; 0,5 Insecte par jour ; un peu de Chants), **Chamois** (Éboulis ; 0,3 Sève par jour ; un peu d'Humus). Ils comptent dans l'Équilibre et dans les Graines dormantes.
 - **Épreuves** (avantage **Feux contrôlés**, 10 Graines dormantes). Une Épreuve se lance à la place d'un Incendie ordinaire (les gains du Feu sont les mêmes) ; la forêt suivante pousse sous sa contrainte jusqu'au Feu suivant. Elle est réussie en atteignant l'Ère V : récompense permanente et 3 Graines dormantes, une seule fois par Épreuve. Contraintes et récompenses du tableau des Épreuves ; Monoculture : une fois une essence plantée (bouleau, pin, chêne, hêtre), les autres ne peuvent plus l'être.
 - **Vieillissement des arbres** : chaque arbre tire sa durée de vie en devenant adulte, la moyenne de son essence ±20 % ; il vieillit à son terme (la Veille des anciens l'avance). Chêne : 40 ans en moyenne (entre 32 et 48), au lieu de 50 au hasard. Le hasard complet faisait varier l'Ère VI de 15 à 22 h selon la graine ; elle va maintenant de 19 à 23 h 30.
@@ -235,27 +251,27 @@ Les premières Spores viennent du Lichen, qui est l'association d'un champignon 
 
 **Découvertes**
 
-| Découverte         | Ère | Coût (Spores)          | Prérequis                     | Débloque                                                              |
-| ------------------ | --- | ---------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| Symbiose           | I   | 10                     | —                             | Trèfle, Ver de terre, onglet Faune                                    |
-| Enracinement       | I   | 25                     | Symbiose                      | Plafond de Sève × 2                                                   |
-| Floraison          | I   | 60                     | Enracinement                  | **Ère II** : Fleurs sauvages, Nectar, Graines (+25 d'un coup), Fourmi |
-| Pollinisation      | II  | 150                    | Floraison                     | Abeille sauvage, Papillon                                             |
-| Dispersion         | II  | 250                    | Pollinisation                 | Mare forestière, stockage de Graines et de Spores × 2                 |
-| Fructification     | II  | 400                    | Dispersion                    | **Ère III** : Ronces, Noisetier, Baies                                |
-| Chaîne alimentaire | III | 700                    | Fructification                | Mésange, Hérisson, Lapin, Équilibre (compte à partir d'ici), Appels   |
-| Prédation          | III | 1 200                  | Chaîne alimentaire            | Talus, Renard                                                         |
-| Lignification      | III | 2 000                  | Fructification                | **Ère IV** : Bouleau, Pin, onglet Adaptations                         |
-| Décomposition      | IV  | 3 500                  | Lignification                 | Champignons, Bois mort, Pic épeiche                                   |
-| Mycorhizes         | IV  | 6 000                  | Décomposition                 | Les arbres partagent leur Sève ; Spores × 2                           |
-| Migration          | IV  | 5 000                  | Lignification                 | Onglet Échanges, Geai, Écureuil                                       |
-| Canopée            | IV  | 9 000                  | Lignification                 | **Ère V** : Chêne, Hêtre, Chevreuil                                   |
-| Arbres-mères       | V   | 15 000                 | Mycorhizes, Canopée           | Arbre-mère                                                            |
-| Cascade trophique  | V   | 25 000                 | Prédation, Canopée            | Chouette hulotte, Loup                                                |
-| Bioluminescence    | V   | 30 000                 | Mycorhizes                    | Luciole, Lueur, onglet Esprit                                         |
-| Mémoire des cernes | V   | 125 000                | Arbres-mères                  | **Ère VI** : Cernes, Ambre, onglet Mémoire                            |
-| Essaimage          | VI  | 80 000                 | Migration, Mémoire des cernes | Onglet Territoire (biomes voisins)                                    |
-| Pyrophytie         | VI  | 150 000 + 1 000 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                      |
+| Découverte         | Ère | Coût (Spores)          | Prérequis                     | Débloque                                                                     |
+| ------------------ | --- | ---------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
+| Symbiose           | I   | 10                     | —                             | Trèfle, Ver de terre, onglet Faune, Azote                                    |
+| Enracinement       | I   | 25                     | Symbiose                      | Plafond de Sève × 2                                                          |
+| Floraison          | I   | 60                     | Enracinement                  | **Ère II** : Fleurs sauvages, Nectar, Graines (+25 d'un coup), Fourmi        |
+| Pollinisation      | II  | 150                    | Floraison                     | Abeille sauvage, Papillon                                                    |
+| Dispersion         | II  | 250                    | Pollinisation                 | Mare forestière, stockage de Graines et de Spores × 2                        |
+| Fructification     | II  | 400                    | Dispersion                    | **Ère III** : Ronces, Noisetier, Baies                                       |
+| Chaîne alimentaire | III | 700                    | Fructification                | Mésange, Hérisson, Lapin, Équilibre (compte à partir d'ici), Appels          |
+| Prédation          | III | 1 200                  | Chaîne alimentaire            | Talus, Renard                                                                |
+| Lignification      | III | 2 000                  | Fructification                | **Ère IV** : Bouleau, Pin, onglet Adaptations                                |
+| Décomposition      | IV  | 3 500                  | Lignification                 | Champignons, Bois mort, Pic épeiche                                          |
+| Mycorhizes         | IV  | 6 000                  | Décomposition                 | Les arbres partagent leur Sève ; Spores × 2 ; semis d'arbres : −25 % d'Azote |
+| Migration          | IV  | 5 000                  | Lignification                 | Onglet Échanges, Geai, Écureuil                                              |
+| Canopée            | IV  | 9 000                  | Lignification                 | **Ère V** : Chêne, Hêtre, Chevreuil                                          |
+| Arbres-mères       | V   | 15 000                 | Mycorhizes, Canopée           | Arbre-mère                                                                   |
+| Cascade trophique  | V   | 25 000                 | Prédation, Canopée            | Chouette hulotte, Loup                                                       |
+| Bioluminescence    | V   | 30 000                 | Mycorhizes                    | Luciole, Lueur, onglet Esprit                                                |
+| Mémoire des cernes | V   | 125 000                | Arbres-mères                  | **Ère VI** : Cernes, Ambre, onglet Mémoire                                   |
+| Essaimage          | VI  | 80 000                 | Migration, Mémoire des cernes | Onglet Territoire (biomes voisins)                                           |
+| Pyrophytie         | VI  | 150 000 + 1 000 Cernes | Mémoire des cernes            | L'Incendie volontaire (prestige)                                             |
 
 **Exemples d'Adaptations**
 
@@ -287,12 +303,12 @@ Un jour dure 2 secondes, une saison 100 jours et une année 4 saisons, soit envi
 - **Brouillard** : Spores × 1,5.
 - **Canicule** (été) : Sève × 1,2, Eau bue × 2.
 - **Gel tardif** (printemps) : Nectar à 0 pendant l'épisode.
-- **Orage** : Eau × 2 et risque de foudre (voir Menaces).
+- **Orage** : Eau × 2 et risque de foudre (voir Menaces), parfois un orage fertile (voir Azote).
 - **Tempête** (automne) : des vieux arbres tombent, ce qui donne Bois mort et clairières.
 
 **Années de glandée.** Comme les vrais chênes, la forêt produit en masse tous les 2 à 5 ans, de façon synchronisée. Cette année-là, les Graines sont multipliées par 3. L'année suivante, les rongeurs explosent et les prédateurs aussi. C'est l'équivalent des cycles planétaires de Kittens Game.
 
-**Événements à cliquer.** Des événements rares apparaissent dans le journal pendant 30 secondes (15 jours de jeu) : une graine portée par le vent (+50 % du stockage de Graines), un champignon rare (+10 % du stockage de Spores), un cerf blanc qui passe (+20 % du stockage de Lueur ; il se montre aussi dans la bande illustrée). Chaque jour de jeu, une chance sur 300 qu'il en apparaisse un (environ un toutes les 10 minutes), jamais deux à la fois, et seulement pour une ressource déjà découverte dont le stockage a de la place : un événement qui ne rapporterait rien ne vient pas. Le gain ne dépasse jamais ce que le stockage peut encore contenir (il peut se remplir pendant les 30 secondes). Leur tirage a sa propre suite de hasard : qu'il y en ait ou non ne change aucun autre tirage de la partie. Ils récompensent le joueur attentif sans pénaliser celui qui laisse tourner le jeu : le joueur de référence du simulateur n'en attrape aucun, et celui qui les attrape tous ne doit pas atteindre Pyrophytie plus de 10 % plus tôt. Mesure du 12 décembre (`npm run sim:windfalls`, graines 1 à 16, première partie jusqu'à 54 h, le joueur simulé achetant d'abord de quoi donner de l'Eau quand ses plantes en manquent) : environ 215 événements attrapés, chaque graine atteint Pyrophytie avec les deux joueurs, 7,6 % plus tôt en moyenne pour le joueur attentif (médiane 5,4 %, de 7 % plus tard à 26 % plus tôt ; 39,5 h contre 36,3 h en moyenne), et l'Ère V 10,3 % plus tôt (médiane 8,9 %). La mesure précédente ne donnait que 1,3 % : sur plusieurs graines, le joueur attentif simulé restait des heures à court d'Eau, ce qui effaçait le gain.
+**Événements à cliquer.** Des événements rares apparaissent dans le journal pendant 30 secondes (15 jours de jeu) : une graine portée par le vent (+50 % du stockage de Graines), un champignon rare (+10 % du stockage de Spores), un cerf blanc qui passe (+20 % du stockage de Lueur ; il se montre aussi dans la bande illustrée). Chaque jour de jeu, une chance sur 300 qu'il en apparaisse un (environ un toutes les 10 minutes), jamais deux à la fois, et seulement pour une ressource déjà découverte dont le stockage a de la place : un événement qui ne rapporterait rien ne vient pas. Le gain ne dépasse jamais ce que le stockage peut encore contenir (il peut se remplir pendant les 30 secondes). Leur tirage a sa propre suite de hasard : qu'il y en ait ou non ne change aucun autre tirage de la partie. L'orage fertile, qui ne vient que les jours d'orage, est décrit avec l'Azote. Ils récompensent le joueur attentif sans pénaliser celui qui laisse tourner le jeu : le joueur de référence du simulateur n'en attrape aucun, et celui qui les attrape tous ne doit pas atteindre Pyrophytie plus de 10 % plus tôt. Mesure du 12 décembre (`npm run sim:windfalls`, graines 1 à 16, première partie jusqu'à 54 h, le joueur simulé achetant d'abord de quoi donner de l'Eau quand ses plantes en manquent) : environ 215 événements attrapés, chaque graine atteint Pyrophytie avec les deux joueurs, 7,6 % plus tôt en moyenne pour le joueur attentif (médiane 5,4 %, de 7 % plus tard à 26 % plus tôt ; 39,5 h contre 36,3 h en moyenne), et l'Ère V 10,3 % plus tôt (médiane 8,9 %). La mesure précédente ne donnait que 1,3 % : sur plusieurs graines, le joueur attentif simulé restait des heures à court d'Eau, ce qui effaçait le gain.
 
 ## Ères de succession écologique
 
@@ -322,14 +338,15 @@ Les menaces naissent de déséquilibres que le joueur peut prévenir. Les voisin
 
 **Menaces**
 
-| Menace      | Déclencheur                                                  | Effet                                                            | Parade                               | Revers utile                             |
-| ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
-| Sécheresse  | Été et Eau sous 20 % du plafond                              | Production divisée par 2, semis qui meurent                      | Mousse, Mare, Feuilles cireuses      | —                                        |
-| Tempête     | Automne, aléatoire                                           | Des vieux arbres tombent                                         | Diversité des âges                   | Bois mort et clairières                  |
-| Scolytes    | Pins au-dessus de 40 % des arbres, aggravé par la sécheresse | Épidémie : des pins meurent chaque jour                          | Pic épeiche, Mésange, Écorce épaisse | Bois mort                                |
-| Surpâturage | Herbivores au-delà de leurs niches                           | Semis mangés, Équilibre en baisse                                | Renard, Loup, Ronces                 | —                                        |
-| Gel tardif  | Printemps, aléatoire                                         | Pas de Nectar pendant l'épisode                                  | Floraison tardive                    | —                                        |
-| Foudre      | Orage                                                        | Petit feu : quelques plantations brûlent, jamais toute une sorte | Mares, zones humides                 | Un peu de Cendre pour la partie en cours |
+| Menace      | Déclencheur                                                  | Effet                                                            | Parade                                                       | Revers utile                                                       |
+| ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Sécheresse  | Été et Eau sous 20 % du plafond                              | Production divisée par 2, semis qui meurent                      | Mousse, Mare, Feuilles cireuses                              | —                                                                  |
+| Tempête     | Automne, aléatoire                                           | Des vieux arbres tombent                                         | Diversité des âges                                           | Bois mort et clairières                                            |
+| Scolytes    | Pins au-dessus de 40 % des arbres, aggravé par la sécheresse | Épidémie : des pins meurent chaque jour                          | Pic épeiche, Mésange, Écorce épaisse                         | Bois mort                                                          |
+| Surpâturage | Herbivores au-delà de leurs niches                           | Semis mangés, Équilibre en baisse                                | Renard, Loup, Ronces                                         | —                                                                  |
+| Gel tardif  | Printemps, aléatoire                                         | Pas de Nectar pendant l'épisode                                  | Floraison tardive                                            | —                                                                  |
+| Foudre      | Orage                                                        | Petit feu : quelques plantations brûlent, jamais toute une sorte | Mares, zones humides                                         | Un peu de Cendre pour la partie en cours ; l'orage fertile (Azote) |
+| Sol saturé  | Azote au-dessus de 90 % du stockage                          | Lichens et mousses produisent moitié moins                       | Planter (les semis consomment l'Azote), la pluie qui lessive | —                                                                  |
 
 La règle de design : une menace s'annonce toujours dans le journal un peu avant de frapper, pour laisser le temps de réagir.
 
@@ -337,7 +354,7 @@ La règle de design : une menace s'annonce toujours dans le journal un peu avant
 
 | Voisin      | Espèces messagères      | Demande          | Donne                                                   |
 | ----------- | ----------------------- | ---------------- | ------------------------------------------------------- |
-| La Rivière  | Saumons, castors        | Bois mort        | Azote : croissance des arbres accélérée                 |
+| La Rivière  | Saumons, castors        | Bois mort        | Azote : les saumons apportent celui de la mer           |
 | Le Marais   | Grenouilles, hérons     | Insectes         | Limon : plafonds d'Eau et d'Humus                       |
 | La Montagne | Aigles, chamois         | Graines          | Minéraux : nécessaires aux structures anciennes         |
 | Le Village  | Herboriste, charbonnier | Baies, Bois mort | Nichoirs (niches en plus), protection contre les coupes |
@@ -386,7 +403,7 @@ Par exemple, un premier feu en Ère VI avec B = 3 500 et 22 espèces donne 25 Ce
 | -------------------- | ------------------------------------------------------------------------ | -------------------------------- |
 | Sécheresse éternelle | Eau × 0,5 (pluie, mousse, mares)                                         | +50 % d'Eau pour la Mousse       |
 | Printemps silencieux | Aucun pollinisateur                                                      | +10 % de Graines pour les fleurs |
-| Sol pauvre           | Humus × 0,5                                                              | +25 % pour les vers de terre     |
+| Sol pauvre           | Humus et Azote × 0,5                                                     | +25 % pour les vers de terre     |
 | Monoculture          | Une seule essence d'arbre                                                | Épidémies 50 % moins fortes      |
 | Sans prédateurs      | Ni Renard ni Loup ; les lapins prennent toutes les niches d'Herbe libres | Surpâturage 25 % moins fort      |
 
@@ -595,7 +612,7 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 5. **v0.4 — Le feu.** L'essentiel des Ères V et VI, Incendie, Cendre, Graines dormantes. Terminée quand une boucle complète de prestige fonctionne. _Fait : Ère V à 7 h 12, Ère VI à 12 h 10, Pyrophytie à 20 h 26 ; un Feu en Ère IV rend la partie suivante plus rapide (testé en CI)._
    _v0.4.1 : une première partie de 40 h. Ère V à 7 h 04, Ère VI à 18 h 13, Pyrophytie à 37 h 42, 56 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1, en CI)._
 6. **v0.5 — Les couches profondes.** Échanges, Esprit, Mémoire, Territoire, Épreuves. _Fait : Ère V à 7 h 05, Ère VI à 18 h 48, Pyrophytie à 40 h 13, 74 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1). Sur les graines 1 à 4 : Ère VI entre 18 h 48 et 23 h 30, Pyrophytie entre 40 h 13 et 44 h 01._
-7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète.
+7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète, Azote.
 
 **Questions ouvertes**
 
