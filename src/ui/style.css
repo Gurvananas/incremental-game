@@ -699,6 +699,12 @@ kbd {
   --b-sky-dim: 0%;
   --b-haze: 0.3;
 
+  /* The day's weather (`w-<kind>` below): clouds tint the sky, frost whitens the ground. */
+  --b-tint: #8f989c;
+  --b-tint-share: 0%;
+  --b-frost: 0%;
+  --b-drop: #557489;
+
   /* All year round. */
   --b-wood: #6a5040;
   --b-bark: #efebe0;
@@ -821,6 +827,124 @@ kbd {
   --b-glow: #ffe08a;
 }
 
+/* The weather of the day (band.ts sets `w-<kind>`). Display only. */
+.band.w-rain {
+  --b-tint-share: 30%;
+}
+
+.band.w-fog {
+  --b-tint: #e2e6e4;
+  --b-tint-share: 45%;
+  --b-haze: 0.7;
+}
+
+.band.w-thunderstorm {
+  --b-tint: #5a646b;
+  --b-tint-share: 55%;
+}
+
+.band.w-storm {
+  --b-tint: #6c767b;
+  --b-tint-share: 45%;
+}
+
+.band.w-heatwave {
+  --b-tint: #f4d99c;
+  --b-tint-share: 35%;
+}
+
+.band.w-lateFrost {
+  --b-tint: #dce8f0;
+  --b-tint-share: 40%;
+  --b-frost: 70%;
+}
+
+.band-sun,
+.band-mist,
+.band-rain,
+.band-flash {
+  display: none;
+}
+
+.w-heatwave .band-sun {
+  display: inline;
+  fill: color-mix(in oklab, #fff3c8, var(--b-night) var(--b-dim));
+}
+
+.w-fog .band-mist {
+  display: inline;
+}
+
+.band-mist-clear,
+.band-mist-thick {
+  stop-color: color-mix(in oklab, #eef0ee, var(--b-night) var(--b-sky-dim));
+  stop-opacity: 0;
+}
+
+.band-mist-thick {
+  stop-opacity: 0.75;
+}
+
+.w-rain .band-rain,
+.w-thunderstorm .band-rain,
+.w-storm .band-rain {
+  display: inline;
+}
+
+.band-drop {
+  fill: none;
+  stroke: color-mix(in oklab, var(--b-drop), var(--b-night) var(--b-dim));
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+/* The sheet slides by one tile of rain (RAIN_TILE in band.ts), so it loops without a seam. */
+.band-rain-sheet {
+  animation: band-rain 0.6s linear infinite;
+}
+
+@keyframes band-rain {
+  to {
+    transform: translate(-14px, 28px);
+  }
+}
+
+/* A storm drives the rain sideways, and faster. */
+.w-storm .band-rain {
+  transform: skewX(-20deg);
+}
+
+.w-storm .band-rain-sheet {
+  animation-duration: 0.35s;
+}
+
+.w-thunderstorm .band-flash {
+  display: inline;
+  fill: #fff;
+  opacity: 0;
+  animation: band-flash 9s linear infinite;
+}
+
+@keyframes band-flash {
+  0%,
+  90%,
+  92%,
+  93%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  91% {
+    opacity: 0.55;
+  }
+
+  94% {
+    opacity: 0.35;
+  }
+}
+
 @media (max-width: 860px) {
   .band {
     height: 80px;
@@ -833,28 +957,44 @@ kbd {
 }
 
 .b-sky-top {
-  stop-color: color-mix(in oklab, var(--b-sky-top), var(--b-night) var(--b-sky-dim));
+  stop-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-top), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
 }
 
 .b-sky-low {
-  stop-color: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+  stop-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-low), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
 }
 
 .b-haze {
-  fill: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+  fill: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-low), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
   opacity: var(--b-haze);
 }
 
 .b-hill {
-  --p: var(--b-hill);
+  --p: color-mix(in oklab, var(--b-hill), var(--b-snow) var(--b-frost));
 }
 
 .b-ground {
-  --p: var(--b-ground);
+  --p: color-mix(in oklab, var(--b-ground), var(--b-snow) var(--b-frost));
 }
 
 .b-ground-near {
-  --p: color-mix(in oklab, var(--b-ground), var(--b-wood) 12%);
+  --p: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-ground), var(--b-wood) 12%),
+    var(--b-snow) var(--b-frost)
+  );
 }
 
 .b-wood,
@@ -916,11 +1056,11 @@ kbd {
 }
 
 .b-grass {
-  --p: var(--b-grass);
+  --p: color-mix(in oklab, var(--b-grass), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-moss {
-  --p: var(--b-moss);
+  --p: color-mix(in oklab, var(--b-moss), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-lichen {
@@ -932,7 +1072,7 @@ kbd {
 }
 
 .b-clover {
-  --p: var(--b-clover);
+  --p: color-mix(in oklab, var(--b-clover), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-clover-flower {
@@ -1069,7 +1209,12 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .band-new {
+  .band-new,
+  .band-rain-sheet {
     animation: none;
+  }
+
+  .w-thunderstorm .band-flash {
+    display: none;
   }
 }

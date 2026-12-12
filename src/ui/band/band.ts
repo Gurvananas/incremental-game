@@ -1,5 +1,6 @@
 import { PLANT_IDS, type PlantId } from '../../data/plants';
 import type { Season } from '../../data/time';
+import type { WeatherKind } from '../../data/weather';
 import { getDate } from '../../engine/calendar';
 import type { GameState } from '../../engine/state';
 import { slot } from '../dom';
@@ -79,6 +80,14 @@ function land(d: string, paint: BackdropPaint, children: readonly Node[] = []): 
   );
 }
 
+/** Size of one tile of rain, in pixels: the rain sheet slides by one tile (style.css). */
+const RAIN_TILE = [14, 28] as const;
+
+/** Classes of the band: its season, and the weather of the day as `w-<kind>`. */
+export function lookOf(season: Season, weather: WeatherKind): string {
+  return `${season} w-${weather}`;
+}
+
 const percent = (share: number): string => `${(share * 100).toFixed(3)}%`;
 
 /** A new silhouette fades in; one already there when the game loads does not. */
@@ -137,22 +146,57 @@ export function createBand(): Band {
         svg('stop', { offset: 0, class: paintClass('sky-top') }),
         svg('stop', { offset: 1, class: paintClass('sky-low') }),
       ]),
+      // Fog lies low: clear above the trees, thick near the ground.
+      svg('linearGradient', { id: 'band-mist', x1: 0, y1: 0, x2: 0, y2: 1 }, [
+        svg('stop', { offset: 0.3, class: 'band-mist-clear' }),
+        svg('stop', { offset: 0.85, class: 'band-mist-thick' }),
+      ]),
+      // One tile of rain; the sheet slides by exactly one tile, so it loops without a seam.
+      svg(
+        'pattern',
+        {
+          id: 'band-rain-drops',
+          width: RAIN_TILE[0],
+          height: RAIN_TILE[1],
+          patternUnits: 'userSpaceOnUse',
+        },
+        [
+          svg('path', { d: 'M11 1 L7 9 M4 15 L1 21', class: 'band-drop' }),
+          svg('path', { d: 'M13 22 L11.5 25', class: 'band-drop' }),
+        ],
+      ),
       ...SHAPE_IDS.flatMap((id) => [symbol(id, false), symbol(id, true)]),
     ]),
     land(GROUND, 'ground', [
       svg('rect', { width: 100, height: 100, fill: 'url(#band-sky)' }),
       svg('path', { d: HILL, class: paintClass('hill') }),
     ]),
+    // A pale sun in a heatwave.
+    svg('circle', { class: 'band-sun', cx: '85%', cy: '26%', r: 11 }),
     back,
     // A veil of sky between the far trees and the rest gives the picture its depth.
     svg('rect', { width: '100%', height: '100%', class: paintClass('haze') }),
     land(NEAR_GROUND, 'ground-near'),
     middle,
+    svg('rect', { class: 'band-mist', width: '100%', height: '100%', fill: 'url(#band-mist)' }),
     front,
+    // Weather over everything: rain, and the flash of a thunderstorm (style.css).
+    svg('g', { class: 'band-rain' }, [
+      svg('rect', {
+        class: 'band-rain-sheet',
+        x: '-20%',
+        y: -2 * RAIN_TILE[1],
+        width: '140%',
+        height: BAND_HEIGHT_PX + 4 * RAIN_TILE[1],
+        fill: 'url(#band-rain-drops)',
+      }),
+    ]),
+    svg('rect', { class: 'band-flash', width: '100%', height: '100%' }),
   ]);
 
-  const setSeason = slot((season: Season) => {
-    element.setAttribute('class', `band ${season}`);
+  /** The season colours the band; the day's weather adds its sky, rain or fog (style.css). */
+  const setLook = slot((look: string) => {
+    element.setAttribute('class', `band ${look}`);
   });
 
   /** Puts adults, then sprouts, in the first slots of the kind; empties the rest. */
@@ -180,7 +224,7 @@ export function createBand(): Band {
   return {
     element,
     render(state) {
-      setSeason(getDate(state).season);
+      setLook(lookOf(getDate(state).season, state.weather.kind));
       const counts = shownCounts(state);
       for (const id of PLANT_IDS) {
         const count = counts[id];

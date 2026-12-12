@@ -1,4 +1,5 @@
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
+import { WEATHER_KINDS } from '../data/weather';
 import { WINDFALL_DAYS, WINDFALL_KINDS } from '../data/windfalls';
 import { getCaps } from './production';
 import type { GameState } from './state';
@@ -21,5 +22,22 @@ export function summonWindfall(state: GameState): GameState {
     ...state,
     windfall: { id, kind, until: state.days + WINDFALL_DAYS },
     windfallCount: id,
+  };
+}
+
+/** How long a weather picked from the debug panel lasts, at least: time to look at it. */
+const DEBUG_WEATHER_DAYS = 5;
+
+/** Debug helper: the next kind of weather, at once, for a few days. */
+export function nextWeather(state: GameState): GameState {
+  const index = WEATHER_KINDS.indexOf(state.weather.kind);
+  const kind = WEATHER_KINDS[(index + 1) % WEATHER_KINDS.length] ?? 'clear';
+  return {
+    ...state,
+    weather: {
+      ...state.weather,
+      kind,
+      daysLeft: Math.max(state.weather.daysLeft, DEBUG_WEATHER_DAYS),
+    },
   };
 }

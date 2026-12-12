@@ -921,6 +921,7 @@ export const en = {
   'debug.skipSeason': 'Skip a season',
   'debug.fill': 'Fill resources',
   'debug.windfall': 'Rare event',
+  'debug.weather': 'Next weather',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -956,4 +956,5 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'debug.skipSeason': 'Sauter une saison',
   'debug.fill': 'Remplir les ressources',
   'debug.windfall': 'Événement rare',
+  'debug.weather': 'Météo suivante',
 };
