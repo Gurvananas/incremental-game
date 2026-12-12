@@ -165,6 +165,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.rotting': 'Bois mort qui pourrit',
   'breakdown.droppings': 'Déjections ×{count}',
   'breakdown.seedlings': 'Semis en croissance ×{count}',
+  'breakdown.saturated': 'Sol saturé : lichens et mousses ×{factor}',
   'breakdown.nitrogenShortage': "Manque d'azote : les semis poussent à {percent} %",
   'breakdown.fixation': 'Sol riche : le trèfle fixe ×{factor}',
   'breakdown.noDecomposition': 'Sécheresse : les décomposeurs ne libèrent rien',
@@ -206,6 +207,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Chaque espèce compte désormais : plus la forêt est diverse, plus elle devient forte.',
   'journal.overgrazing': 'Trop de brouteurs : les semis se font manger.',
   'journal.pests': 'Les insectes pullulent sur les plantes. La Sève en souffre.',
+  'journal.nitrogenShort': 'Le sol n’a plus d’azote. Les semis qui en demandent ralentissent.',
+  'journal.richSoil':
+    'Le sol s’enrichit en azote. Trop riche, il fera souffrir lichens et mousses.',
+  'journal.saturated': 'Le sol est saturé d’azote : lichens et mousses dépérissent.',
   'journal.mycelium': 'Des filaments de champignon courent sous le lichen. Un réseau s’éveille.',
   'journal.discovery': 'Découverte : {name}.',
   'journal.drought': 'La terre est sèche. Les plantes assoiffées ralentissent.',
@@ -882,6 +887,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.nitrogen.decomposers':
     'Les décomposeurs ({decomposers}) libèrent l’azote de la matière morte, et chaque unité de {deadwood} qui pourrit en rend {amount}. Rien ne vient d’eux pendant une {drought}, car un sol sec ne décompose plus, et la litière acide des pins les freine comme l’Humus.',
   'wiki.list.or': ' ou ',
+  'wiki.list.and': ' et ',
   'wiki.nitrogen.reveal':
     'Il apparaît avec {discovery} : avant, rien n’en produit ni n’en consomme.',
   'wiki.nitrogen.growth':
@@ -942,6 +948,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.lightning.name': 'Foudre',
   'wiki.threat.overgrazing.name': 'Surpâturage',
   'wiki.threat.pests.name': 'Ravageurs',
+  'wiki.threat.saturation.name': 'Sol saturé',
   'wiki.threat.frost.name': 'Gel tardif',
   'wiki.threat.weatherDays': 'Météo : {weather}',
   'wiki.threat.shield': '{name} : −{percent} %',
@@ -970,6 +977,12 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.overgrazing.when': 'Les brouteurs occupent plus de {percent} % des niches {niche}',
   'wiki.threat.overgrazing.effect':
     'les semis poussent moins vite, jusqu’à ×{factor} quand les niches sont pleines',
+  'wiki.threat.saturation.when': '{nitrogen} au-dessus de {percent} % de son stockage',
+  'wiki.threat.saturation.effect':
+    '{plants} produisent ×{factor} : l’excès d’azote les tue, ce qui en fait des indicateurs de pollution',
+  'wiki.threat.saturation.warning': 'le journal prévient dès {percent} %',
+  'wiki.threat.saturation.counter':
+    'planter, puisque les semis le consomment en poussant, et laisser la pluie le lessiver (voir {nitrogen})',
   'wiki.threat.pests.when': '{insects} au-dessus de {percent} % de leur stockage',
   'wiki.threat.pests.effect': 'la {sap} baisse, jusqu’à −{percent} % quand le stockage est plein',
 

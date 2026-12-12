@@ -23,6 +23,9 @@ import {
   NITROGEN_FIXERS,
   NITROGEN_STARVED_GROWTH,
   NITROGEN_TO_GROW,
+  SATURATION_PRODUCTION,
+  SATURATION_SENSITIVE,
+  SATURATION_SHARE,
 } from '../data/nitrogen';
 import {
   ANCESTRAL_SONG_BONUS,
@@ -95,6 +98,10 @@ export interface Modifiers {
   readonly decomposition: number;
   /** Share of their nitrogen seedlings get (1 while there is stock). */
   readonly nitrogenSupply: number;
+  /** How full the Nitrogen storage is (0 to 1). */
+  readonly nitrogenShare: number;
+  /** Saturated soil: lichens and mosses suffer. */
+  readonly saturated: boolean;
   /** Growth speed of seedlings that need nitrogen, from that share. */
   readonly nitrogenGrowth: number;
   /** Summer drought: thirsty plants produce half. */
@@ -298,8 +305,11 @@ export function getProduction(state: GameState): Production {
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
   // Acid pine litter slows down decay: less Humus, and less nitrogen from decomposers.
   const acid = Math.max(1 - MAX_HUMUS_PENALTY, 1 - humusPenalty);
-  const fixation =
-    caps.nitrogen > 0 ? 1 - Math.min(1, Math.max(0, state.resources.nitrogen / caps.nitrogen)) : 0;
+  const nitrogenShare =
+    caps.nitrogen > 0 ? Math.min(1, Math.max(0, state.resources.nitrogen / caps.nitrogen)) : 0;
+  const fixation = caps.nitrogen > 0 ? 1 - nitrogenShare : 0;
+  // Excess nitrogen kills lichens and mosses.
+  const saturated = isResourceRevealed(state, 'nitrogen') && nitrogenShare > SATURATION_SHARE;
   const decomposition = drought ? 0 : acid;
   const plantNitrogen = (plant: PlantId): number =>
     (NITROGEN_FIXERS.includes(plant) ? fixation : 1) *
@@ -354,6 +364,9 @@ export function getProduction(state: GameState): Production {
         }
         if (id === 'nitrogen') {
           amount *= plantNitrogen(plant);
+        }
+        if (saturated && SATURATION_SENSITIVE.includes(plant)) {
+          amount *= SATURATION_PRODUCTION;
         }
         amount *= plantRewardFactor(state, plant, id);
         amount =
@@ -593,6 +606,8 @@ export function getProduction(state: GameState): Production {
       decomposition,
       nitrogenSupply,
       nitrogenGrowth,
+      nitrogenShare,
+      saturated,
       drought,
       mast,
       ash,

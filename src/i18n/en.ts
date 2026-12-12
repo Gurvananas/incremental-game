@@ -164,6 +164,7 @@ export const en = {
   'breakdown.rotting': 'Rotting dead wood',
   'breakdown.droppings': 'Droppings ×{count}',
   'breakdown.seedlings': 'Growing seedlings ×{count}',
+  'breakdown.saturated': 'Saturated soil: lichens and mosses ×{factor}',
   'breakdown.nitrogenShortage': 'Nitrogen shortage: seedlings grow at {percent}%',
   'breakdown.fixation': 'Rich soil: clover fixes ×{factor}',
   'breakdown.noDecomposition': 'Drought: decomposers release nothing',
@@ -203,6 +204,10 @@ export const en = {
     'Every species counts now: the more diverse the forest, the stronger it grows.',
   'journal.overgrazing': 'Too many grazers: seedlings are being eaten.',
   'journal.pests': 'Insects swarm over the plants. Sap suffers.',
+  'journal.nitrogenShort': 'The soil has no nitrogen left. Seedlings that need it slow down.',
+  'journal.richSoil':
+    'The soil grows rich in nitrogen. Too much, and lichens and mosses will suffer.',
+  'journal.saturated': 'The soil is saturated with nitrogen: lichens and mosses wither.',
   'journal.mycelium': 'Threads of fungus spread under the lichen. A network is waking up.',
   'journal.discovery': 'Discovered: {name}.',
   'journal.drought': 'The ground is dry. Thirsty plants slow down.',
@@ -849,6 +854,7 @@ export const en = {
   'wiki.nitrogen.decomposers':
     'Decomposers ({decomposers}) release the nitrogen of dead matter, and each unit of {deadwood} that rots away gives {amount}. Nothing comes from them during a {drought}, since a dry soil no longer decomposes, and acid pine litter slows them down as it does Humus.',
   'wiki.list.or': ' or ',
+  'wiki.list.and': ' and ',
   'wiki.nitrogen.reveal': 'It appears with {discovery}: before it, nothing makes or takes any.',
   'wiki.nitrogen.growth':
     'Seedlings take nitrogen as they grow, spread evenly over their growth: a tree needs much more than a flower (see each plant). They take none in winter, when they do not grow. While there is stock, each gets all it needs; with the stock empty, they share what comes in and grow at {starved}% of their speed, plus {rest}% in proportion to their share, as plants short of Water do.',
@@ -908,6 +914,7 @@ export const en = {
   'wiki.threat.lightning.name': 'Lightning',
   'wiki.threat.overgrazing.name': 'Overgrazing',
   'wiki.threat.pests.name': 'Pests',
+  'wiki.threat.saturation.name': 'Saturated soil',
   'wiki.threat.frost.name': 'Late frost',
   'wiki.threat.weatherDays': '{weather} days',
   'wiki.threat.shield': '{name}: −{percent}%',
@@ -934,6 +941,12 @@ export const en = {
   'wiki.threat.overgrazing.when': 'Grazers fill more than {percent}% of the {niche} niches',
   'wiki.threat.overgrazing.effect':
     'seedlings grow slower, down to ×{factor} when the niches are full',
+  'wiki.threat.saturation.when': '{nitrogen} above {percent}% of its storage',
+  'wiki.threat.saturation.effect':
+    '{plants} produce ×{factor}: excess nitrogen kills them, which makes them signs of pollution',
+  'wiki.threat.saturation.warning': 'the journal warns from {percent}% on',
+  'wiki.threat.saturation.counter':
+    'plant, since seedlings take it as they grow, and let rain wash it away (see {nitrogen})',
   'wiki.threat.pests.when': '{insects} above {percent}% of their storage',
   'wiki.threat.pests.effect': '{sap} falls, down to −{percent}% when the storage is full',
 

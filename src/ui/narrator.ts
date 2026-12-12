@@ -1,3 +1,4 @@
+import { SATURATION_WARNING_SHARE } from '../data/nitrogen';
 import { PLANT_IDS } from '../data/plants';
 import { RITUAL_IDS } from '../data/spirit';
 import { SPECIES_IDS } from '../data/species';
@@ -8,6 +9,7 @@ import type { GameState } from '../engine/state';
 import {
   getEra,
   isBalanceActive,
+  isResourceRevealed,
   isResourceVisible,
   isSpeciesUnlocked,
   ownedCount,
@@ -68,7 +70,14 @@ const SEASONAL_EVENTS = new Set(['planted', 'seedlingsLost', 'beetles-risk', 'fe
 export function createNarrator(journal: Journal): Narrator {
   let previous: GameState | undefined;
   // At most one message of each kind of trouble per season.
-  const lastWarned = { drought: -1, overgrazing: -1, pests: -1 };
+  const lastWarned = {
+    drought: -1,
+    overgrazing: -1,
+    pests: -1,
+    nitrogen: -1,
+    richSoil: -1,
+    saturated: -1,
+  };
   const lastTold = new Map<string, number>();
   let lastEvent = 0;
 
@@ -177,7 +186,8 @@ export function createNarrator(journal: Journal): Narrator {
       }
     }
 
-    const { waterSupply, grazing, pests } = getProduction(state).modifiers;
+    const { waterSupply, grazing, pests, nitrogenSupply, nitrogenShare, saturated } =
+      getProduction(state).modifiers;
     const warn = (kind: keyof typeof lastWarned, active: boolean, text: string): void => {
       if (active && lastWarned[kind] !== seasonIndex) {
         lastWarned[kind] = seasonIndex;
@@ -187,6 +197,15 @@ export function createNarrator(journal: Journal): Narrator {
     warn('drought', waterSupply < 1, t('journal.drought'));
     warn('overgrazing', grazing < 1, t('journal.overgrazing'));
     warn('pests', pests < 1, t('journal.pests'));
+    warn('nitrogen', nitrogenSupply < 1, t('journal.nitrogenShort'));
+    warn(
+      'richSoil',
+      !saturated &&
+        isResourceRevealed(state, 'nitrogen') &&
+        nitrogenShare >= SATURATION_WARNING_SHARE,
+      t('journal.richSoil'),
+    );
+    warn('saturated', saturated, t('journal.saturated'));
   };
 
   return {

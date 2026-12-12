@@ -1,4 +1,9 @@
-import { DECOMPOSER_PLANTS, DECOMPOSER_SPECIES } from '../data/nitrogen';
+import {
+  DECOMPOSER_PLANTS,
+  DECOMPOSER_SPECIES,
+  SATURATION_PRODUCTION,
+  SATURATION_SENSITIVE,
+} from '../data/nitrogen';
 import { PLANTS } from '../data/plants';
 import { RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { MAST_SEED_MULTIPLIER } from '../data/weather';
@@ -100,6 +105,14 @@ function breakdown(id: ResourceId, production: Production): string {
         t('breakdown.nitrogenShortage', { percent: formatPercent(nitrogenGrowth, { locale }) }),
       );
     }
+  }
+  if (
+    production.modifiers.saturated &&
+    production.lines[id].some((line) =>
+      (SATURATION_SENSITIVE as readonly string[]).includes(line.source),
+    )
+  ) {
+    lines.push(t('breakdown.saturated', { factor: factor(SATURATION_PRODUCTION) }));
   }
   if (id === 'water' && waterSupply < 1) {
     lines.push(t('breakdown.waterShortage', { percent: formatPercent(waterSupply, { locale }) }));

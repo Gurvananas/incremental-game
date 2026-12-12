@@ -37,6 +37,10 @@ import {
   NITROGEN_LEACHING,
   NITROGEN_STARVED_GROWTH,
   NITROGEN_TO_GROW,
+  SATURATION_PRODUCTION,
+  SATURATION_SENSITIVE,
+  SATURATION_SHARE,
+  SATURATION_WARNING_SHARE,
 } from '../../data/nitrogen';
 import {
   ASH_BIOMASS_PER_POINT,
@@ -252,6 +256,7 @@ const THREAT_IDS = [
   'overgrazing',
   'pests',
   'frost',
+  'saturation',
 ] as const;
 type ThreatId = (typeof THREAT_IDS)[number];
 
@@ -1510,6 +1515,25 @@ function threatFacts(id: ThreatId): Fact[] {
           ...derive
             .predatorsOf(derive.grazers())
             .map((predator) => rich('wiki.threat.predator', { name: speciesLink(predator) })),
+        ]),
+      ];
+    case 'saturation':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.saturation.when', {
+            nitrogen: resourceLink('nitrogen'),
+            percent: pct(SATURATION_SHARE),
+          }),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.saturation.effect', {
+            plants: joined(SATURATION_SENSITIVE.map(plantLink), 'wiki.list.and'),
+            factor: num(SATURATION_PRODUCTION),
+          }),
+          rich('wiki.threat.saturation.warning', { percent: pct(SATURATION_WARNING_SHARE) }),
+        ]),
+        ...fact('wiki.fact.counter', [
+          rich('wiki.threat.saturation.counter', { nitrogen: sectionLink('nitrogen') }),
         ]),
       ];
     case 'pests':

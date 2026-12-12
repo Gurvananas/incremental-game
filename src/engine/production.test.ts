@@ -11,6 +11,8 @@ import {
   DROPPINGS_NITROGEN,
   NITROGEN_STARVED_GROWTH,
   NITROGEN_TO_GROW,
+  SATURATION_PRODUCTION,
+  SATURATION_SHARE,
 } from '../data/nitrogen';
 import { PLANTS } from '../data/plants';
 import { RESOURCES } from '../data/resources';
@@ -265,5 +267,45 @@ describe('nitrogen for seedlings', () => {
     );
     expect(seedlingLine(empty)?.amount).toBeCloseTo(-income, 10);
     expect(getRates(empty).nitrogen).toBeCloseTo(0, 10);
+  });
+});
+
+describe('saturated soil', () => {
+  const soil = (nitrogen: number): GameState =>
+    makeState({
+      discoveries: ['symbiosis'],
+      plants: { lichen: 4, moss: 2, grass: 3 },
+      resources: { nitrogen },
+    });
+  const cap = getCaps(soil(0)).nitrogen;
+  const sourceOf = (state: GameState, resource: 'spores' | 'water' | 'sap', source: string) =>
+    getProduction(state).lines[resource].find((line) => line.source === source)?.amount ?? 0;
+
+  it('halves lichens and mosses above 90% of the Nitrogen storage', () => {
+    expect(SATURATION_SHARE).toBe(0.9);
+    const rich = soil(cap * 0.89);
+    const saturated = soil(cap * 0.95);
+    expect(getProduction(rich).modifiers.saturated).toBe(false);
+    expect(getProduction(saturated).modifiers.saturated).toBe(true);
+    expect(sourceOf(saturated, 'spores', 'lichen')).toBeCloseTo(
+      sourceOf(rich, 'spores', 'lichen') * SATURATION_PRODUCTION,
+      10,
+    );
+    expect(sourceOf(saturated, 'water', 'moss')).toBeCloseTo(
+      sourceOf(rich, 'water', 'moss') * SATURATION_PRODUCTION,
+      10,
+    );
+  });
+
+  it('spares the other plants', () => {
+    expect(sourceOf(soil(cap * 0.95), 'sap', 'grass')).toBeCloseTo(
+      sourceOf(soil(cap * 0.89), 'sap', 'grass'),
+      10,
+    );
+  });
+
+  it('cannot happen before Nitrogen is revealed', () => {
+    const early = { ...soil(cap), discoveries: [] };
+    expect(getProduction(early).modifiers.saturated).toBe(false);
   });
 });

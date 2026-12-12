@@ -46,3 +46,12 @@ export const NITROGEN_STARVED_GROWTH = 0.5;
 /** Share of the Nitrogen stock that rain washes away on each day of these weathers. */
 export const NITROGEN_LEACHING = 0.01;
 export const LEACHING_WEATHER: readonly WeatherKind[] = ['rain', 'thunderstorm'];
+
+/**
+ * Saturated soil (a threat): above this share of the Nitrogen storage, the plants that
+ * excess nitrogen kills produce this much. The journal warns from the lower share on.
+ */
+export const SATURATION_SHARE = 0.9;
+export const SATURATION_WARNING_SHARE = 0.75;
+export const SATURATION_SENSITIVE: readonly PlantId[] = ['lichen', 'moss'];
+export const SATURATION_PRODUCTION = 0.5;
