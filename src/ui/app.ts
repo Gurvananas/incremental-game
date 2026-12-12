@@ -2,6 +2,7 @@ import { getDate } from '../engine/calendar';
 import type { GameState } from '../engine/state';
 import { ADAPTATION_IDS } from '../data/adaptations';
 import { SPECIES_IDS } from '../data/species';
+import { murmur } from '../engine/actions';
 import { adultTrees } from '../engine/forest';
 import { getProduction } from '../engine/production';
 import {
@@ -29,6 +30,7 @@ import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
 import { createSettingsPanel, type SettingsControls } from './settingsPanel';
+import { readShortcut, type Shortcut } from './shortcuts';
 import { createExchangesTab, isExchangesOpen } from './exchangesTab';
 import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
@@ -42,6 +44,14 @@ type TabId =
   | 'memory'
   | 'territory'
   | 'fire';
+
+/** Keys typed into a field are text, not shortcuts. */
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  );
+}
 
 export interface App {
   /** Writes only what changed since the last render. */
@@ -240,6 +250,37 @@ export function mountApp(
     fire.render(state);
     narrate.observe(state);
   };
+
+  const runShortcut = (shortcut: Shortcut): boolean => {
+    switch (shortcut.kind) {
+      case 'tab': {
+        // The n-th tab shown, counted from the left.
+        const tab = tabs.filter((each) => open[each.id])[shortcut.index];
+        if (tab === undefined) {
+          return false;
+        }
+        active = tab.id;
+        applyTabs();
+        return true;
+      }
+      case 'murmur':
+        act(murmur);
+        return true;
+      case 'settings':
+        settingsPanel.open();
+        return true;
+    }
+  };
+  // Never while typing, nor behind the settings dialog (Escape closes it by itself).
+  document.addEventListener('keydown', (event) => {
+    if (!settings.get().shortcuts || settingsPanel.dialog.open || isTyping(event.target)) {
+      return;
+    }
+    const shortcut = readShortcut(event);
+    if (shortcut !== null && runShortcut(shortcut)) {
+      event.preventDefault();
+    }
+  });
 
   return {
     render,

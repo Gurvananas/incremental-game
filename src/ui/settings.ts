@@ -26,6 +26,7 @@ export interface Settings {
   readonly theme: Theme;
   readonly textSize: TextSize;
   readonly notation: Notation;
+  readonly shortcuts: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -33,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   textSize: 'normal',
   notation: 'short',
+  shortcuts: true,
 };
 
 function oneOf<T extends string>(values: readonly T[], value: unknown, fallback: T): T {
@@ -58,6 +60,8 @@ export function parseSettings(text: string | null): Settings {
     theme: oneOf(THEMES, record.theme, DEFAULT_SETTINGS.theme),
     textSize: oneOf(TEXT_SIZES, record.textSize, DEFAULT_SETTINGS.textSize),
     notation: oneOf(NOTATIONS, record.notation, DEFAULT_SETTINGS.notation),
+    shortcuts:
+      typeof record.shortcuts === 'boolean' ? record.shortcuts : DEFAULT_SETTINGS.shortcuts,
   };
 }
 

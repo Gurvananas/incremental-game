@@ -4,6 +4,7 @@ import { button, h, textSlot } from './dom';
 import { NOTATIONS, formatNumber } from './format';
 import { withLocale } from './pages';
 import { TEXT_SIZES, THEMES, type Settings } from './settings';
+import { SHORTCUT_LETTERS } from './shortcuts';
 
 export type ImportResult = 'imported' | SaveErrorReason;
 
@@ -90,6 +91,24 @@ export function takeReopenRequest(): boolean {
   }
   window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   return true;
+}
+
+/** The keys and what they do, under the on/off choice. */
+function shortcutList(): HTMLElement {
+  const rows: readonly (readonly [string, string])[] = [
+    [t('settings.key.digits'), t('settings.shortcuts.tabs')],
+    [SHORTCUT_LETTERS.murmur.toUpperCase(), t('action.murmur')],
+    [SHORTCUT_LETTERS.settings.toUpperCase(), t('settings.shortcuts.settings')],
+    [t('settings.key.escape'), t('settings.shortcuts.close')],
+  ];
+  return h(
+    'dl',
+    { className: 'shortcut-list' },
+    rows.flatMap(([key, action]) => [
+      h('dt', {}, [h('kbd', { text: key })]),
+      h('dd', { text: action }),
+    ]),
+  );
 }
 
 /**
@@ -210,7 +229,17 @@ export function createSettingsPanel(controls: SettingsControls): SettingsPanel {
         }
       },
     ),
+    choiceGroup(
+      t('settings.shortcuts'),
+      [true, false].map((value) => ({
+        value,
+        label: t(value ? 'settings.shortcuts.on' : 'settings.shortcuts.off'),
+      })),
+      () => controls.get().shortcuts,
+      (shortcuts) => update({ shortcuts }),
+    ),
   ];
+  groups[groups.length - 1]?.element.append(shortcutList());
 
   const dialog = h('dialog', { className: 'settings' });
   const closePanel = (): void => dialog.close();

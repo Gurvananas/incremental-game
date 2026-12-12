@@ -580,6 +580,13 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'settings.notation': 'Nombres',
   'settings.notation.short': 'Abrégés ({example})',
   'settings.notation.scientific': 'Scientifiques ({example})',
+  'settings.shortcuts': 'Raccourcis clavier',
+  'settings.shortcuts.on': 'Activés',
+  'settings.shortcuts.off': 'Désactivés',
+  'settings.shortcuts.tabs': 'Ouvrir les onglets, depuis la gauche',
+  'settings.shortcuts.settings': 'Ouvrir les réglages',
+  'settings.shortcuts.close': 'Fermer les réglages',
+  'settings.key.escape': 'Échap',
   'settings.note': 'Les réglages sont gardés dans ce navigateur, séparément de la forêt.',
   'settings.save': 'Sauvegarde',
   'settings.save.note':

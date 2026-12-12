@@ -171,6 +171,37 @@ body {
   font-size: calc(13px * var(--text-scale));
 }
 
+.shortcut-list {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+@media (max-width: 560px) {
+  .shortcut-list {
+    grid-column: 1;
+  }
+}
+
+.shortcut-list dd {
+  margin: 0;
+}
+
+kbd {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}
+
 .settings-save {
   margin-top: 16px;
   padding-top: 12px;

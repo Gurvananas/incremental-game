@@ -23,6 +23,7 @@ describe('parseSettings', () => {
       theme: 'dark',
       textSize: 'larger',
       notation: 'scientific',
+      shortcuts: false,
     };
     expect(parseSettings(serializeSettings(settings))).toEqual(settings);
   });
