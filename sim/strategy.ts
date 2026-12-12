@@ -135,7 +135,14 @@ function target(state: GameState, patience: number, oakOnly: boolean): PlantId |
       (affordability.kind === 'wait' && affordability.seconds <= patience)
     );
   });
-  // First a home for a species that has none yet, then storage that unblocks something.
+  // Water first when plants go short of it: thirsty plants slow down, and everything with
+  // them. Not when water is merely low against its storage: moss and ponds raise the
+  // storage, so the player would buy them forever. Then a home for a species that has
+  // none yet, then storage that unblocks something.
+  const watering =
+    production.modifiers.waterSupply < 1
+      ? candidates.filter((id) => (PLANTS[id].produces.water ?? 0) > 0)
+      : [];
   const homeless = NICHE_IDS.filter(
     (niche) =>
       getNiches(state)[niche] === 0 && speciesIn(niche).some((id) => isSpeciesUnlocked(state, id)),
@@ -146,7 +153,14 @@ function target(state: GameState, patience: number, oakOnly: boolean): PlantId |
   const unblocking = candidates.filter((id) =>
     RESOURCE_IDS.some((r) => blocked.has(r) && (PLANTS[id].storage[r] ?? 0) > 0),
   );
-  const pool = housing.length > 0 ? housing : unblocking.length > 0 ? unblocking : candidates;
+  const pool =
+    watering.length > 0
+      ? watering
+      : housing.length > 0
+        ? housing
+        : unblocking.length > 0
+          ? unblocking
+          : candidates;
   pool.sort((a, b) => ownedCount(state, a) - ownedCount(state, b));
   return pool[0];
 }
