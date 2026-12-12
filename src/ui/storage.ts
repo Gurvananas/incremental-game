@@ -6,10 +6,13 @@ import {
   type SaveFile,
 } from '../engine/save';
 import type { GameState } from '../engine/state';
+import { parseSettings, serializeSettings, type Settings } from './settings';
 
 const SAVE_KEY = 'sylve.save';
 /** An unreadable save is moved here instead of being destroyed. */
 const BACKUP_KEY = 'sylve.save.unreadable';
+/** The player's preferences, apart from the save: erasing a forest keeps them. */
+const SETTINGS_KEY = 'sylve.settings';
 
 export type LoadResult =
   | { readonly kind: 'none' }
@@ -51,5 +54,21 @@ export function clearSave(): void {
     localStorage.removeItem(SAVE_KEY);
   } catch {
     // storage blocked: nothing to clear
+  }
+}
+
+export function loadSettings(): Settings {
+  try {
+    return parseSettings(localStorage.getItem(SETTINGS_KEY));
+  } catch {
+    return parseSettings(null); // storage blocked: defaults for this visit
+  }
+}
+
+export function writeSettings(settings: Settings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, serializeSettings(settings));
+  } catch {
+    // storage blocked: the settings last until the page closes
   }
 }

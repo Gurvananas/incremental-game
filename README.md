@@ -23,4 +23,4 @@ npm run check    # types, lint, format, tests, simulation, build
 - Decision log: [`docs/decisions.md`](docs/decisions.md)
 - Working rules (for humans and AI assistants): [`CLAUDE.md`](CLAUDE.md)
 
-URL options: `?lang=fr` for French, `?debug` to show the debug panel in production.
+URL options: `?lang=fr` for French (also in the settings, then remembered), `?debug` to show the debug panel in production.

@@ -12,7 +12,7 @@ a {
   display: flex;
   gap: 8px;
   margin-left: auto;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .languages a[aria-current='page'] {
@@ -28,7 +28,7 @@ a {
 
 .wiki-layout {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: calc(200px * var(--text-scale)) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -76,7 +76,7 @@ a {
 /* Section titles read as titles here, not as the small panel labels of the game. */
 .panel.wiki-section > h2 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   text-transform: none;
   letter-spacing: 0;
   color: var(--accent);
@@ -103,14 +103,14 @@ a {
   border-radius: 6px;
   background: var(--bar);
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   overflow-x: auto;
   white-space: pre;
 }
 
 .entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(300px * var(--text-scale)), 1fr));
   gap: 8px;
   margin-top: 12px;
 }
@@ -124,13 +124,13 @@ a {
 
 .entry h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
 }
 
 .entry .summary {
   margin: 2px 0 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   font-style: italic;
 }
 
@@ -139,7 +139,7 @@ a {
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 2px 12px;
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .facts dt {
@@ -163,7 +163,7 @@ a {
 .wiki-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   font-variant-numeric: tabular-nums;
 }
 

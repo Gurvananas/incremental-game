@@ -538,7 +538,7 @@ L'interface garde la sobriété textuelle de Kittens Game : ressources à gauche
 
 **Les zones de l'écran**
 
-- **Bandeau** : date (« Printemps, jour 34, an 3 »), météo, Équilibre et canopée en %.
+- **Bandeau** : date (« Printemps, jour 34, an 3 »), météo, Équilibre et canopée en %, liens vers le wiki et les réglages.
 - **Bande illustrée** : entre le bandeau et les colonnes, sur toute la largeur (120 px de haut, 80 px sur mobile), un ciel léger au-dessus d'un sol. Chaque plantation adulte y pose sa silhouette en SVG, dessinée en aplats, sur trois plans : au fond les arbres (bouleau, pin, chêne, hêtre, et plus grands l'arbre-mère et le chêne vénérable), au plus 12 par essence ; au milieu noisetier, ronces, talus, souche creuse, tas de bois mort, champignons et clairière sacrée, puis devant herbe, mousse, lichen, trèfle, fleurs sauvages et mare, au plus 20 par plante. Un jeune plant est une petite pousse, à la place de l'adulte qu'il deviendra. La place d'une silhouette ne dépend que de sa sorte et de son numéro, sans hasard : rien ne bouge d'une image à l'autre ni au rechargement, une nouvelle plantation ne déplace pas les autres, et la bande se vide avec la forêt au Feu. Pour que les silhouettes d'une même sorte ne se répètent pas, leur taille varie, une sur deux est dessinée en miroir, et un détail rare (la branche morte du chêne vénérable) n'apparaît que sur un tiers d'entre elles. Les couleurs suivent la saison (printemps vert tendre et fleurs claires, été vert profond, automne roux et orangé sauf le pin, hiver aux feuillus nus, sans fleurs ni champignons, au sol enneigé) et le thème clair ou sombre. Elle est décorative : ni texte ni chiffre de jeu. Une nouvelle plantation y apparaît en fondu (sauf si le système demande moins d'animations) ; la forêt déjà là au chargement s'affiche d'un coup. La météo et les animaux y viendront plus tard.
 - **Colonne des ressources** : valeur, plafond, taux par seconde et barre de remplissage. L'infobulle détaille chaque source et chaque multiplicateur, ce qui rend la profondeur lisible.
 - **Onglet central** : boutons avec leur coût. Un coût qui dépasse le plafond s'affiche en rouge ; sinon, le bouton indique le temps restant avant de pouvoir payer.
@@ -559,9 +559,9 @@ L'interface garde la sobriété textuelle de Kittens Game : ressources à gauche
 | Territoire  | Essaimage                        | Biomes voisins à coloniser              |
 | Incendie    | Pyrophytie (aperçu dès l'Ère IV) | Gain prévu, Banque de graines, Épreuves |
 
-**Confort.** Thème clair et sombre, raccourcis clavier, taille de texte réglable. Nombres au format 1.2k et 3.4M (1,2 k et 3,4 M en français), ou en notation scientifique au choix.
+**Réglages.** Un bouton du bandeau ouvre une fenêtre de réglages : langue, thème (celui du système, clair ou sombre), taille du texte (petite, normale, grande, très grande : de 90 à 130 %, les colonnes s'élargissent avec), nombres au format 1.2k et 3.4M (1,2 k et 3,4 M en français) ou en notation scientifique (1.2e3). Le thème et la taille s'appliquent tout de suite ; la langue et la notation rechargent la page, qui rouvre les réglages. Ils sont gardés dans le navigateur, à part de la sauvegarde, et le wiki les suit. Raccourcis clavier : à venir.
 
-**Langues.** L'anglais d'abord, le français ensuite (décision du 25/11/2026).
+**Langues.** L'anglais d'abord, le français ensuite (décision du 25/11/2026). Le jeu s'ouvre dans la langue de l'adresse (`?lang=fr`), sinon dans la dernière choisie, sinon dans celle du navigateur, sinon en anglais.
 
 **Ton des textes.** Phrases courtes, au présent, faits naturalistes vrais, pas d'humour forcé. Quelques lignes de journal pour donner le ton :
 

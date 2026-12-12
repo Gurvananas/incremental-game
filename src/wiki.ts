@@ -1,5 +1,7 @@
-import { LOCALES, getLocale, setLocale } from './i18n';
-import { localeFromSearch, pageHref } from './ui/pages';
+import { LOCALES, getLocale } from './i18n';
+import { applyAppearance, applyLocale } from './ui/appearance';
+import { pageHref } from './ui/pages';
+import { loadSettings } from './ui/storage';
 import { buildWiki } from './ui/wiki/content';
 import { mountWiki } from './ui/wiki/render';
 import './ui/style.css';
@@ -7,9 +9,11 @@ import './ui/wiki/wiki.css';
 
 /** Entry point of the wiki page: everything on it is read from the game data. */
 
-setLocale(localeFromSearch(window.location.search));
+// The wiki looks like the game: same language, theme, text size and notation.
+const settings = loadSettings();
+applyLocale(settings);
+applyAppearance(settings);
 const locale = getLocale();
-document.documentElement.lang = locale;
 
 const wiki = buildWiki(__APP_VERSION__);
 document.title = wiki.title;

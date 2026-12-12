@@ -28,6 +28,7 @@ import { createNarrator } from './narrator';
 import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
+import { createSettingsPanel, type SettingsControls } from './settingsPanel';
 import { createExchangesTab, isExchangesOpen } from './exchangesTab';
 import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
@@ -47,10 +48,16 @@ export interface App {
   render(state: GameState): void;
   /** Replaces the whole state (import, reset) without narrating the difference. */
   replace(state: GameState): void;
+  openSettings(): void;
 }
 
 /** Builds the screen once; rendering then only writes what changed. */
-export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
+export function mountApp(
+  root: HTMLElement,
+  journal: Journal,
+  act: Act,
+  settings: SettingsControls,
+): App {
   const era = h('p', { className: 'era' });
   const setEra = textSlot(era);
   const date = h('p', { className: 'date' });
@@ -86,6 +93,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   );
   wikiLink.target = '_blank';
   wikiLink.rel = 'noopener';
+  const settingsPanel = createSettingsPanel(settings);
 
   let active: TabId = 'forest';
   const open: Record<TabId, boolean> = {
@@ -143,6 +151,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       date,
       h('span', { className: 'version', text: `v${__APP_VERSION__}` }),
       wikiLink,
+      settingsPanel.button,
     ]),
     band.element,
     h('main', { className: 'layout' }, [
@@ -160,6 +169,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
         journal.element,
       ]),
     ]),
+    settingsPanel.dialog,
   );
 
   const render = (state: GameState): void => {
@@ -237,5 +247,6 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       narrate.rebase(state);
       render(state);
     },
+    openSettings: () => settingsPanel.open(),
   };
 }

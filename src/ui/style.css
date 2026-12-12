@@ -1,27 +1,25 @@
 :root {
+  /* The theme: the system's until settings.ts sets data-theme on <html>. */
   color-scheme: light dark;
-  --bg: #f6f4ee;
-  --surface: #fffdf8;
-  --text: #24291f;
-  --muted: #6b705f;
-  --border: #d9d5c7;
-  --accent: #3f7a4a;
-  --bar: #e6e2d4;
-  --danger: #a5442f;
+  --bg: light-dark(#f6f4ee, #161a14);
+  --surface: light-dark(#fffdf8, #1e231b);
+  --text: light-dark(#24291f, #e4e6dc);
+  --muted: light-dark(#6b705f, #9ba08f);
+  --border: light-dark(#d9d5c7, #353b2f);
+  --accent: light-dark(#3f7a4a, #7fbf87);
+  --bar: light-dark(#e6e2d4, #2c3227);
+  --danger: light-dark(#a5442f, #e08a72);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Text size chosen in the settings: every font size is multiplied by it. */
+  --text-scale: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161a14;
-    --surface: #1e231b;
-    --text: #e4e6dc;
-    --muted: #9ba08f;
-    --border: #353b2f;
-    --accent: #7fbf87;
-    --bar: #2c3227;
-    --danger: #e08a72;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -37,11 +35,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.5 var(--font);
+  font: calc(15px * var(--text-scale)) / 1.5 var(--font);
 }
 
 #app {
-  max-width: 1200px;
+  max-width: calc(1200px * var(--text-scale));
   margin: 0 auto;
   padding: 16px;
 }
@@ -56,7 +54,7 @@ body {
 
 .top h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale));
   color: var(--accent);
 }
 
@@ -72,17 +70,114 @@ body {
 
 .version {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
 }
 
 .wiki-link {
   color: var(--accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
+}
+
+.settings-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The settings dialog (src/ui/settingsPanel.ts). */
+.settings {
+  width: min(calc(520px * var(--text-scale)), calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.settings::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.settings-body {
+  padding: 12px 20px 16px;
+}
+
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-size: calc(18px * var(--text-scale));
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 560px) {
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.setting-label {
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choice {
+  font: inherit;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--accent);
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale));
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  /* Side columns grow with the text, so names keep fitting on one line. */
+  grid-template-columns:
+    calc(240px * var(--text-scale))
+    minmax(0, 1fr)
+    calc(280px * var(--text-scale));
   gap: 16px;
 }
 
@@ -101,7 +196,7 @@ body {
 
 .panel h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -133,7 +228,7 @@ body {
 .resource .rate {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .bar {
@@ -226,7 +321,7 @@ body {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--text-scale)), 1fr));
   gap: 8px;
 }
 
@@ -276,14 +371,14 @@ body {
 
 .card-effect {
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .cost {
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,7 +409,7 @@ body {
 
 .done h3 {
   margin: 16px 0 4px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   color: var(--muted);
 }
 
@@ -326,7 +421,7 @@ body {
 .sky {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .balance {
@@ -334,7 +429,7 @@ body {
   padding: 0 8px;
   border-radius: 999px;
   background: var(--bar);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   cursor: help;
 }
 
@@ -344,13 +439,13 @@ body {
 
 .niche h3 {
   margin: 8px 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .niche-count {
   color: var(--muted);
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .species {
@@ -373,7 +468,7 @@ body {
 
 .species-status {
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .species-status.hungry {
@@ -418,7 +513,7 @@ body {
 
 .card-note {
   color: var(--danger);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .fire-gains {
@@ -438,7 +533,7 @@ body {
 
 .bank h3 {
   margin: 16px 0 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .ash {
@@ -583,13 +678,10 @@ body {
   --b-growing: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .band {
-    --b-dim: 30%;
-    --b-sky-dim: 72%;
-    --b-haze: 0.3;
-    --b-glow: #ffe08a;
-  }
+:root[data-theme='dark'] .band {
+  --b-dim: 30%;
+  --b-sky-dim: 72%;
+  --b-glow: #ffe08a;
 }
 
 @media (max-width: 860px) {
