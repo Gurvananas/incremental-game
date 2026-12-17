@@ -41,6 +41,8 @@ export interface DiscoveryDef {
   readonly revealsBalance?: boolean;
   /** Multiplies the Ash a Fire gives. */
   readonly ashMultiplier?: number;
+  /** Multiplies the Nitrogen tree seedlings need to grow. */
+  readonly treeSeedlingNitrogen?: number;
 }
 
 const BASE = { requires: [], storageMultiplier: {}, productionMultiplier: {}, grants: {} } as const;
@@ -78,6 +80,8 @@ export const DISCOVERIES: Readonly<Record<DiscoveryId, DiscoveryDef>> = {
     requires: ['decomposition'],
     productionMultiplier: { spores: 2 },
     storageMultiplier: { spores: 2 },
+    // The fungi bring nitrogen to the young trees they link.
+    treeSeedlingNitrogen: 0.75,
   },
   migration: { ...BASE, cost: { spores: 5000 }, requires: ['lignification'] },
   canopy: { ...BASE, cost: { spores: 9000 }, requires: ['lignification'], era: 5 },

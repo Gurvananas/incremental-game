@@ -22,6 +22,7 @@ npm run sim:runs -- --seeds=1,2 --runs=5 --rules=rate,early   # parties enchaîn
 npm run sim:perks -- --shifts=0,1 --forests=/tmp/sylve-forests --json=a.json   # valeur de chaque avantage (8 graines, ~40 min par décalage)
 npm run sim:perks -- --merge=a.json,b.json   # réunit plusieurs appels (4 décalages : la mesure de référence)
 npm run sim:trials   # chaque Épreuve, au 1er et au 4e Feu, jusqu'à l'Ère V (--until=pyrophytia : jusqu'au Feu rentable)
+npm run sim:windfalls -- --seeds=1,2,3,4,5,6,7,8   # événements à cliquer : joueur attentif contre joueur de référence, jusqu'à Pyrophytie (~20 min pour 8 graines)
 npm run format       # reformate le code
 ```
 
@@ -31,7 +32,7 @@ npm run format       # reformate le code
 src/
   data/     chiffres et définitions du jeu (ressources, temps, climat...). Aucune logique.
   engine/   logique pure : state, step/advance, production, calendrier, hors ligne, sauvegarde, RNG.
-  i18n/     textes de l'interface (en = référence, fr = traduction partielle avec repli).
+  i18n/     textes de l'interface (en = référence, fr = traduction complète, exigée par le typage).
   ui/       affichage, boucle temps réel, stockage navigateur, debug. Seule couche qui touche au DOM.
     wiki/   le wiki : derive.ts (lit les données), content.ts (pages, sans DOM), render.ts (affichage).
   main.ts   point d'entrée du jeu (index.html) : charge la sauvegarde, lance la boucle, l'autosave.
@@ -54,7 +55,7 @@ Flux : `data` → `engine` (calcule un nouvel état) → `ui` (affiche). Jamais 
 6. **Sauvegardes** : ajouter une ressource ne demande rien (`hydrate` complète). Renommer, supprimer
    ou changer le sens d'un champ : incrémenter `SAVE_VERSION` dans `engine/save.ts`, ajouter la
    migration dans `MIGRATIONS` et un test qui charge une sauvegarde de l'ancienne version.
-7. **Textes** : aucune chaîne visible en dur dans `ui/`. Ajouter la clé dans `en.ts` (et `fr.ts` si possible).
+7. **Textes** : aucune chaîne visible en dur dans `ui/`. Ajouter la clé dans `en.ts` et dans `fr.ts` (le typage refuse une clé sans français).
    Les `{placeholders}` doivent être identiques dans chaque langue (testé).
 8. **Nombres et durées affichés** : toujours via `ui/format.ts`.
 9. **Affichage** : construire le DOM une fois, puis n'écrire que ce qui change (`textSlot`).
@@ -70,8 +71,9 @@ Flux : `data` → `engine` (calcule un nouvel état) → `ui` (affiche). Jamais 
 - Une fonctionnalité à la fois, en petites étapes. Proposer un plan court avant un changement important.
 - `npm run check` avant chaque commit. Un commit par étape cohérente.
 - Vérifier dans le jeu (`npm run dev`, ou le build avec `?debug`) : le panneau de debug permet
-  d'accélérer le temps (×10, ×100), sauter une saison, remplir les ressources, exporter/importer, recommencer.
-- Langue du jeu dans l'URL : `?lang=fr`. Panneau de debug en production : `?debug`.
+  d'accélérer le temps (×10, ×100), sauter une saison, remplir les ressources ; exporter, importer
+  et recommencer sont dans les réglages, pour tous les joueurs.
+- Langue du jeu dans l'URL : `?lang=fr` (ou dans les réglages, gardée ensuite). Panneau de debug en production : `?debug`.
 - Si une décision de design change, mettre à jour `docs/design.md` et `docs/decisions.md` dans le même commit.
 - **Version** : le numéro affiché dans le jeu vient de `package.json`. Le monter à chaque version livrée
   (`npm pkg set version=0.2.0`), dans le commit qui termine la version.

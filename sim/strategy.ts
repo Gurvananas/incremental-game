@@ -28,7 +28,7 @@ import {
 import { canAfford, getAffordability, getPlantCost } from '../src/engine/costs';
 import { freeNiches, getNiches, speciesIn } from '../src/engine/habitat';
 import { buyPerk } from '../src/engine/prestige';
-import { getCaps, getProduction } from '../src/engine/production';
+import { getCaps, getProduction, type Production } from '../src/engine/production';
 import type { GameState } from '../src/engine/state';
 import {
   hasDiscovery,
@@ -57,6 +57,11 @@ export interface BotProfile {
    * and Pyrophytia) this many seconds, then settles for another tree to win the trial.
    */
   readonly waitForOakSeconds: number;
+  /**
+   * Catches every rare event as soon as it appears. The reference player never does: the
+   * game must not need it (docs/design.md, "Événements à cliquer").
+   */
+  readonly catchesWindfalls: boolean;
 }
 
 /** A reasonable first-time player: clicks for two minutes, then lets the game run. */
@@ -67,7 +72,11 @@ export const ACTIVE_PLAYER: BotProfile = {
   patienceGrowth: 0.03,
   rabbitShare: 0.5,
   waitForOakSeconds: 3 * 3600,
+  catchesWindfalls: false,
 };
+
+/** The same player, who also watches the journal and catches every rare event. */
+export const ATTENTIVE_PLAYER: BotProfile = { ...ACTIVE_PLAYER, catchesWindfalls: true };
 
 /** Resources whose storage is too small for something the player wants now. */
 function blockedStorage(state: GameState): Set<ResourceId> {
@@ -109,6 +118,16 @@ function isUseful(state: GameState, id: PlantId, blocked: Set<ResourceId>): bool
   }
 }
 
+/**
+ * Nitrogen one more plantation of this kind would bring now: what each one already
+ * brings (canopy, rich soil and drought included), or its base rate for a first one.
+ */
+function nitrogenYield(production: Production, id: PlantId): number {
+  const base = PLANTS[id].produces.nitrogen ?? 0;
+  const line = production.lines.nitrogen.find((l) => l.source === id);
+  return base > 0 && line !== undefined && line.count > 0 ? line.amount / line.count : base;
+}
+
 /** Picks the plantation to save for: the one owned the least, among those useful and reachable soon. */
 function target(state: GameState, patience: number, oakOnly: boolean): PlantId | undefined {
   const blocked = blockedStorage(state);
@@ -126,7 +145,24 @@ function target(state: GameState, patience: number, oakOnly: boolean): PlantId |
       (affordability.kind === 'wait' && affordability.seconds <= patience)
     );
   });
-  // First a home for a species that has none yet, then storage that unblocks something.
+  // Water first when plants go short of it: thirsty plants slow down, and everything with
+  // them. Not when water is merely low against its storage: moss and ponds raise the
+  // storage, so the player would buy them forever. Then a home for a species that has
+  // none yet, then storage that unblocks something.
+  const watering =
+    production.modifiers.waterSupply < 1
+      ? candidates.filter((id) => (PLANTS[id].produces.water ?? 0) > 0)
+      : [];
+  // Then nitrogen, when seedlings go short of it: whatever brings the most of it now
+  // (clover while the canopy is open, fungi under it).
+  if (watering.length === 0 && production.modifiers.nitrogenSupply < 1) {
+    const feeding = candidates
+      .filter((id) => nitrogenYield(production, id) > 0)
+      .sort((a, b) => nitrogenYield(production, b) - nitrogenYield(production, a));
+    if (feeding[0] !== undefined) {
+      return feeding[0];
+    }
+  }
   const homeless = NICHE_IDS.filter(
     (niche) =>
       getNiches(state)[niche] === 0 && speciesIn(niche).some((id) => isSpeciesUnlocked(state, id)),
@@ -137,7 +173,14 @@ function target(state: GameState, patience: number, oakOnly: boolean): PlantId |
   const unblocking = candidates.filter((id) =>
     RESOURCE_IDS.some((r) => blocked.has(r) && (PLANTS[id].storage[r] ?? 0) > 0),
   );
-  const pool = housing.length > 0 ? housing : unblocking.length > 0 ? unblocking : candidates;
+  const pool =
+    watering.length > 0
+      ? watering
+      : housing.length > 0
+        ? housing
+        : unblocking.length > 0
+          ? unblocking
+          : candidates;
   pool.sort((a, b) => ownedCount(state, a) - ownedCount(state, b));
   return pool[0];
 }
@@ -235,9 +278,10 @@ function wantsExchange(state: GameState, id: NeighborId): boolean {
   const caps = getCaps(state);
   const share = (resource: ResourceId): number => state.resources[resource] / caps[resource];
   switch (id) {
-    // Only what overflows: the rest is saved for plantations.
+    // What overflows, or nitrogen when seedlings go short of it: the rest of the dead
+    // wood is saved for plantations.
     case 'river':
-      return share('deadwood') >= 0.99;
+      return share('deadwood') >= 0.99 || getProduction(state).modifiers.nitrogenSupply < 1;
     // Insects over half the storage are pests.
     case 'marsh':
       return share('insects') >= 0.5 && state.exchanges.silt < SILT_MAX;

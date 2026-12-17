@@ -28,6 +28,21 @@ import {
 } from '../../data/forest';
 import { NICHE_IDS, type NicheAmounts, type NicheId } from '../../data/niches';
 import {
+  DEADWOOD_NITROGEN,
+  DECOMPOSER_PLANTS,
+  DECOMPOSER_SPECIES,
+  DROPPINGS_NITROGEN,
+  LEACHING_WEATHER,
+  NITROGEN_FIXERS,
+  NITROGEN_LEACHING,
+  NITROGEN_STARVED_GROWTH,
+  NITROGEN_TO_GROW,
+  SATURATION_PRODUCTION,
+  SATURATION_SENSITIVE,
+  SATURATION_SHARE,
+  SATURATION_WARNING_SHARE,
+} from '../../data/nitrogen';
+import {
   ASH_BIOMASS_PER_POINT,
   ASH_BIOMASS_THRESHOLD,
   ASH_AGEING_PER_POINT,
@@ -41,7 +56,13 @@ import {
   PERK_IDS,
 } from '../../data/prestige';
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../../data/plants';
-import { RESOURCES, RESOURCE_IDS, type Amounts, type ResourceId } from '../../data/resources';
+import {
+  RESOURCE_DEFS,
+  RESOURCES,
+  RESOURCE_IDS,
+  type Amounts,
+  type ResourceId,
+} from '../../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../data/species';
 import { RITUALS, RITUAL_COST_GROWTH, RITUAL_IDS, type RitualId } from '../../data/spirit';
 import { AMBER_MATURING_PER_DAY, AMBER_REQUIRES } from '../../data/memory';
@@ -102,6 +123,12 @@ import {
   WEATHER_KINDS,
   type WeatherKind,
 } from '../../data/weather';
+import {
+  WINDFALLS,
+  WINDFALL_CHANCE_PER_DAY,
+  WINDFALL_DAYS,
+  WINDFALL_KINDS,
+} from '../../data/windfalls';
 import { speciesIn } from '../../engine/habitat';
 import { elide, getLocale, t, type MessageKey } from '../../i18n';
 import {
@@ -178,7 +205,9 @@ export const SECTION_IDS = [
   'territory',
   'seasons',
   'weather',
+  'windfalls',
   'growth',
+  'nitrogen',
   'balance',
   'threats',
   'fire',
@@ -210,6 +239,7 @@ type AnchorKind =
   | 'biome'
   | 'trial'
   | 'weather'
+  | 'windfall'
   | 'threat'
   | 'perk';
 
@@ -226,6 +256,7 @@ const THREAT_IDS = [
   'overgrazing',
   'pests',
   'frost',
+  'saturation',
 ] as const;
 type ThreatId = (typeof THREAT_IDS)[number];
 
@@ -507,6 +538,11 @@ function resourceEntry(id: ResourceId): Entry {
   if (id === 'minerals') {
     madeBy.push([to(t('neighbor.mountain.name'), anchor('neighbor', 'mountain'))]);
   }
+  if (id === 'nitrogen') {
+    madeBy.push([to(t('wiki.resource.rotting'), 'nitrogen'), ' (', resourceLink('deadwood'), ')']);
+    madeBy.push([to(t('wiki.resource.droppings'), 'nitrogen')]);
+    madeBy.push([to(t('neighbor.river.name'), anchor('neighbor', 'river'))]);
+  }
   if (id === 'amber') {
     madeBy.push([to(t('wiki.resource.maturing'), 'memory'), ' (', resourceLink('resin'), ')']);
   }
@@ -636,6 +672,14 @@ function plantEntry(id: PlantId): Entry {
               duration: realTime(def.growthDays),
             })
           : rich('wiki.plant.instant'),
+        ...((NITROGEN_TO_GROW[id] ?? 0) > 0
+          ? [
+              rich('wiki.plant.nitrogen', {
+                amount: num(NITROGEN_TO_GROW[id] ?? 0),
+                nitrogen: resourceLink('nitrogen'),
+              }),
+            ]
+          : []),
       ]),
       ...fact('wiki.fact.produces', produces),
       ...fact(
@@ -682,6 +726,19 @@ function discoveryEntry(id: DiscoveryId): Entry {
     const gift = def.grants[resource];
     if (gift !== undefined) {
       effects.push(rich('effect.grants', { amount: num(gift), resource: resourceLink(resource) }));
+    }
+  }
+  if (def.treeSeedlingNitrogen !== undefined) {
+    effects.push(
+      rich('wiki.discovery.treeSeedlingNitrogen', {
+        percent: pct(1 - def.treeSeedlingNitrogen),
+        nitrogen: resourceLink('nitrogen'),
+      }),
+    );
+  }
+  for (const resource of RESOURCE_IDS) {
+    if (RESOURCE_DEFS[resource].revealedBy === id) {
+      effects.push(rich('wiki.discovery.reveals', { resource: resourceLink(resource) }));
     }
   }
   return {
@@ -1163,6 +1220,129 @@ function weatherSection(): Block[] {
   ];
 }
 
+function windfallsSection(): Block[] {
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.windfalls.p1', {
+        wait: realTime(WINDFALL_DAYS),
+        chance: t('wiki.percent', { percent: pct(WINDFALL_CHANCE_PER_DAY) }),
+        every: realTime(1 / WINDFALL_CHANCE_PER_DAY),
+      }),
+    },
+    { kind: 'paragraph', text: rich('wiki.windfalls.p2') },
+    ...WINDFALL_KINDS.flatMap((id): Block[] => {
+      const weather = WINDFALLS[id].weather;
+      return weather === undefined
+        ? []
+        : [
+            {
+              kind: 'paragraph',
+              text: rich('wiki.windfalls.weather', {
+                weather: weatherLink(weather.kind),
+                chance: t('wiki.percent', { percent: pct(weather.chancePerDay) }),
+                name: t(`windfall.${id}.name`),
+                missed: pct(WINDFALLS[id].missedShare),
+              }),
+            },
+          ];
+    }),
+    {
+      kind: 'table',
+      head: [t('wiki.head.windfall'), t('wiki.head.gives')],
+      rows: WINDFALL_KINDS.map((id) => ({
+        id: anchor('windfall', id),
+        cells: [
+          [[t(`windfall.${id}.name`)]],
+          [
+            rich('wiki.windfalls.gives', {
+              percent: pct(WINDFALLS[id].storageShare),
+              resource: resourceLink(WINDFALLS[id].resource),
+            }),
+            ...(WINDFALLS[id].missedShare > 0
+              ? [rich('wiki.windfalls.missed', { percent: pct(WINDFALLS[id].missedShare) })]
+              : []),
+          ],
+        ],
+      })),
+    },
+  ];
+}
+
+/** Links in a list: "a, b, c", or "a, b or c" when `last` is the word before the last one. */
+function joined(items: readonly Link[], last?: MessageKey): Rich {
+  return items.flatMap((item, i) =>
+    i === 0 ? [item] : [i === items.length - 1 && last !== undefined ? t(last) : ', ', item],
+  );
+}
+
+function nitrogenSection(): Block[] {
+  const decomposers = joined([
+    ...DECOMPOSER_PLANTS.map(plantLink),
+    ...DECOMPOSER_SPECIES.map(speciesLink),
+  ]);
+  return [
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.p1', {
+        nitrogen: resourceLink('nitrogen'),
+        fixers: joined(NITROGEN_FIXERS.map(plantLink)),
+      }),
+    },
+    ...(RESOURCE_DEFS.nitrogen.revealedBy === undefined
+      ? []
+      : [
+          {
+            kind: 'paragraph',
+            text: rich('wiki.nitrogen.reveal', {
+              discovery: discoveryLink(RESOURCE_DEFS.nitrogen.revealedBy),
+            }),
+          } satisfies Block,
+        ]),
+    { kind: 'paragraph', text: rich('wiki.nitrogen.fixers') },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.decomposers', {
+        decomposers,
+        deadwood: resourceLink('deadwood'),
+        amount: num(DEADWOOD_NITROGEN),
+        drought: threatLink('drought'),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.growth', {
+        starved: pct(NITROGEN_STARVED_GROWTH),
+        rest: pct(1 - NITROGEN_STARVED_GROWTH),
+      }),
+    },
+    ...DISCOVERY_IDS.filter((id) => DISCOVERIES[id].treeSeedlingNitrogen !== undefined).map(
+      (id): Block => ({
+        kind: 'paragraph',
+        text: rich('wiki.nitrogen.mycorrhizae', {
+          discovery: discoveryLink(id),
+          percent: pct(1 - (DISCOVERIES[id].treeSeedlingNitrogen ?? 1)),
+        }),
+      }),
+    ),
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.leaching', {
+        weathers: joined(LEACHING_WEATHER.map(weatherLink), 'wiki.list.or'),
+        percent: pct(NITROGEN_LEACHING),
+      }),
+    },
+    {
+      kind: 'paragraph',
+      text: rich('wiki.nitrogen.droppings', {
+        storm: to(t('windfall.fertileStorm.name'), anchor('windfall', 'fertileStorm')),
+        amount: num(DROPPINGS_NITROGEN * DAYS_PER_YEAR * SECONDS_PER_DAY),
+        river: to(t('neighbor.river.name'), anchor('neighbor', 'river')),
+      }),
+    },
+  ];
+}
+
 function growthSection(): Block[] {
   return [
     { kind: 'paragraph', text: rich('wiki.growth.stages', { percent: pct(YOUNG_PRODUCTION) }) },
@@ -1337,6 +1517,25 @@ function threatFacts(id: ThreatId): Fact[] {
             .map((predator) => rich('wiki.threat.predator', { name: speciesLink(predator) })),
         ]),
       ];
+    case 'saturation':
+      return [
+        ...fact('wiki.fact.when', [
+          rich('wiki.threat.saturation.when', {
+            nitrogen: resourceLink('nitrogen'),
+            percent: pct(SATURATION_SHARE),
+          }),
+        ]),
+        ...fact('wiki.fact.effect', [
+          rich('wiki.threat.saturation.effect', {
+            plants: joined(SATURATION_SENSITIVE.map(plantLink), 'wiki.list.and'),
+            factor: num(SATURATION_PRODUCTION),
+          }),
+          rich('wiki.threat.saturation.warning', { percent: pct(SATURATION_WARNING_SHARE) }),
+        ]),
+        ...fact('wiki.fact.counter', [
+          rich('wiki.threat.saturation.counter', { nitrogen: sectionLink('nitrogen') }),
+        ]),
+      ];
     case 'pests':
       return [
         ...fact('wiki.fact.when', [
@@ -1490,7 +1689,9 @@ const BUILDERS: Readonly<Record<SectionId, () => Block[]>> = {
   territory: territorySection,
   seasons: seasonsSection,
   weather: weatherSection,
+  windfalls: windfallsSection,
   growth: growthSection,
+  nitrogen: nitrogenSection,
   balance: balanceSection,
   threats: threatsSection,
   fire: fireSection,

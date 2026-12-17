@@ -2,11 +2,20 @@
 
 const SUFFIXES = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'] as const;
 
-export type Notation = 'short' | 'scientific';
+export const NOTATIONS = ['short', 'scientific'] as const;
+export type Notation = (typeof NOTATIONS)[number];
 
 export interface FormatOptions {
   readonly locale: string;
+  /** Defaults to the player's choice (setNotation). */
   readonly notation?: Notation;
+}
+
+let chosenNotation: Notation = 'short';
+
+/** The notation used when a call does not name one: the player's setting. */
+export function setNotation(notation: Notation): void {
+  chosenNotation = notation;
 }
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -38,7 +47,10 @@ function round3(value: number): number {
   return Number(value.toPrecision(3));
 }
 
-export function formatNumber(value: number, { locale, notation = 'short' }: FormatOptions): string {
+export function formatNumber(
+  value: number,
+  { locale, notation = chosenNotation }: FormatOptions,
+): string {
   if (Number.isNaN(value)) {
     return '?';
   }
@@ -46,8 +58,9 @@ export function formatNumber(value: number, { locale, notation = 'short' }: Form
     return value > 0 ? '∞' : '-∞';
   }
   const abs = Math.abs(value);
-  // Float leftovers such as 2e-18 are zero to the player.
-  if (abs < 0.001) {
+  // Float leftovers such as 2e-18 are zero to the player; one animal's droppings
+  // (0.0002/s) are not.
+  if (abs < 0.0001) {
     return '0';
   }
   const sign = value < 0 ? '-' : '';

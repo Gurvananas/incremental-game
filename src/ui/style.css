@@ -1,27 +1,25 @@
 :root {
+  /* The theme: the system's until appearance.ts sets data-theme on <html>. */
   color-scheme: light dark;
-  --bg: #f6f4ee;
-  --surface: #fffdf8;
-  --text: #24291f;
-  --muted: #6b705f;
-  --border: #d9d5c7;
-  --accent: #3f7a4a;
-  --bar: #e6e2d4;
-  --danger: #a5442f;
+  --bg: light-dark(#f6f4ee, #161a14);
+  --surface: light-dark(#fffdf8, #1e231b);
+  --text: light-dark(#24291f, #e4e6dc);
+  --muted: light-dark(#6b705f, #9ba08f);
+  --border: light-dark(#d9d5c7, #353b2f);
+  --accent: light-dark(#3f7a4a, #7fbf87);
+  --bar: light-dark(#e6e2d4, #2c3227);
+  --danger: light-dark(#a5442f, #e08a72);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Text size chosen in the settings: every font size is multiplied by it. */
+  --text-scale: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161a14;
-    --surface: #1e231b;
-    --text: #e4e6dc;
-    --muted: #9ba08f;
-    --border: #353b2f;
-    --accent: #7fbf87;
-    --bar: #2c3227;
-    --danger: #e08a72;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -37,11 +35,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.5 var(--font);
+  font: calc(15px * var(--text-scale)) / 1.5 var(--font);
 }
 
 #app {
-  max-width: 1200px;
+  max-width: calc(1200px * var(--text-scale));
   margin: 0 auto;
   padding: 16px;
 }
@@ -56,7 +54,7 @@ body {
 
 .top h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale));
   color: var(--accent);
 }
 
@@ -72,17 +70,191 @@ body {
 
 .version {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
 }
 
 .wiki-link {
   color: var(--accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
+}
+
+.settings-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The settings dialog (src/ui/settingsPanel.ts). */
+.settings {
+  width: min(calc(520px * var(--text-scale)), calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.settings::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.settings-body {
+  padding: 12px 20px 16px;
+}
+
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-size: calc(18px * var(--text-scale));
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 560px) {
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.setting-label {
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choice {
+  font: inherit;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--accent);
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.shortcut-list {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+@media (max-width: 560px) {
+  .shortcut-list {
+    grid-column: 1;
+  }
+}
+
+.shortcut-list dd {
+  margin: 0;
+}
+
+kbd {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}
+
+.settings-save {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-save h3 {
+  margin: 0;
+  font-size: calc(15px * var(--text-scale));
+}
+
+.settings-save .settings-note {
+  margin: 4px 0 8px;
+}
+
+.save-code {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    calc(12px * var(--text-scale)) / 1.4 ui-monospace,
+    monospace;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.choice.danger {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+.choice.danger:hover {
+  border-color: var(--danger);
+}
+
+.settings-status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  /* Side columns grow with the text, so names keep fitting on one line. */
+  grid-template-columns:
+    calc(240px * var(--text-scale))
+    minmax(0, 1fr)
+    calc(280px * var(--text-scale));
   gap: 16px;
 }
 
@@ -101,7 +273,7 @@ body {
 
 .panel h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -133,7 +305,7 @@ body {
 .resource .rate {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .bar {
@@ -162,6 +334,66 @@ body {
 
 .journal-list li:first-child {
   font-weight: 600;
+}
+
+/* A rare event waiting for a click (src/ui/windfallView.ts). */
+.journal-list li.windfall {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.windfall-catch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.windfall-catch:hover {
+  background: var(--bar);
+}
+
+.windfall-reward {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.windfall-bar {
+  align-self: stretch;
+  height: 3px;
+  background: var(--bar);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.windfall-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+}
+
+.journal-list li.caught {
+  font-weight: 600;
+}
+
+.journal-list li.missed {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .debug {
@@ -226,7 +458,7 @@ body {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--text-scale)), 1fr));
   gap: 8px;
 }
 
@@ -276,14 +508,14 @@ body {
 
 .card-effect {
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .cost {
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,7 +546,7 @@ body {
 
 .done h3 {
   margin: 16px 0 4px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   color: var(--muted);
 }
 
@@ -326,7 +558,7 @@ body {
 .sky {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .balance {
@@ -334,7 +566,7 @@ body {
   padding: 0 8px;
   border-radius: 999px;
   background: var(--bar);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   cursor: help;
 }
 
@@ -344,13 +576,13 @@ body {
 
 .niche h3 {
   margin: 8px 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .niche-count {
   color: var(--muted);
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .species {
@@ -373,7 +605,7 @@ body {
 
 .species-status {
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .species-status.hungry {
@@ -418,7 +650,7 @@ body {
 
 .card-note {
   color: var(--danger);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 
 .fire-gains {
@@ -438,7 +670,7 @@ body {
 
 .bank h3 {
   margin: 16px 0 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .ash {
@@ -466,6 +698,12 @@ body {
   --b-dim: 0%;
   --b-sky-dim: 0%;
   --b-haze: 0.3;
+
+  /* The day's weather (`w-<kind>` below): clouds tint the sky, frost whitens the ground. */
+  --b-tint: #8f989c;
+  --b-tint-share: 0%;
+  --b-frost: 0%;
+  --b-drop: #557489;
 
   /* All year round. */
   --b-wood: #6a5040;
@@ -583,12 +821,147 @@ body {
   --b-growing: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .band {
-    --b-dim: 30%;
-    --b-sky-dim: 72%;
-    --b-haze: 0.3;
-    --b-glow: #ffe08a;
+:root[data-theme='dark'] .band {
+  --b-dim: 30%;
+  --b-sky-dim: 72%;
+  --b-glow: #ffe08a;
+}
+
+/* The weather of the day (band.ts sets `w-<kind>`). Display only. */
+.band.w-rain {
+  --b-tint-share: 30%;
+}
+
+.band.w-fog {
+  --b-tint: #e2e6e4;
+  --b-tint-share: 45%;
+  --b-haze: 0.7;
+}
+
+.band.w-thunderstorm {
+  --b-tint: #5a646b;
+  --b-tint-share: 55%;
+}
+
+.band.w-storm {
+  --b-tint: #6c767b;
+  --b-tint-share: 45%;
+}
+
+.band.w-heatwave {
+  --b-tint: #f4d99c;
+  --b-tint-share: 35%;
+}
+
+.band.w-lateFrost {
+  --b-tint: #dce8f0;
+  --b-tint-share: 40%;
+  --b-frost: 70%;
+}
+
+.band-sun,
+.band-mist,
+.band-rain,
+.band-flash {
+  display: none;
+}
+
+.w-heatwave .band-sun {
+  display: inline;
+  fill: color-mix(in oklab, #fff3c8, var(--b-night) var(--b-dim));
+}
+
+.w-fog .band-mist {
+  display: inline;
+}
+
+.band-mist-clear,
+.band-mist-thick {
+  stop-color: color-mix(in oklab, #eef0ee, var(--b-night) var(--b-sky-dim));
+  stop-opacity: 0;
+}
+
+.band-mist-thick {
+  stop-opacity: 0.75;
+}
+
+.w-rain .band-rain,
+.w-thunderstorm .band-rain,
+.w-storm .band-rain {
+  display: inline;
+}
+
+.band-drop {
+  fill: none;
+  stroke: color-mix(in oklab, var(--b-drop), var(--b-night) var(--b-dim));
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+/* The sheet slides by one tile of rain (RAIN_TILE in band.ts), so it loops without a seam. */
+.band-rain-sheet {
+  animation: band-rain 0.6s linear infinite;
+}
+
+@keyframes band-rain {
+  to {
+    transform: translate(-14px, 28px);
+  }
+}
+
+/* A storm drives the rain sideways, and faster. */
+.w-storm .band-rain {
+  transform: skewX(-20deg);
+}
+
+.w-storm .band-rain-sheet {
+  animation-duration: 0.35s;
+}
+
+/* The bolt of a fertile storm flickers while its event waits. */
+.band-bolt {
+  fill: #fffbe0;
+  stroke: #f4e27a;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 4px #fff3a8);
+  animation: band-bolt 2.4s ease-in-out infinite;
+}
+
+@keyframes band-bolt {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.w-thunderstorm .band-flash {
+  display: inline;
+  fill: #fff;
+  opacity: 0;
+  animation: band-flash 9s linear infinite;
+}
+
+@keyframes band-flash {
+  0%,
+  90%,
+  92%,
+  93%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  91% {
+    opacity: 0.55;
+  }
+
+  94% {
+    opacity: 0.35;
   }
 }
 
@@ -604,28 +977,44 @@ body {
 }
 
 .b-sky-top {
-  stop-color: color-mix(in oklab, var(--b-sky-top), var(--b-night) var(--b-sky-dim));
+  stop-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-top), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
 }
 
 .b-sky-low {
-  stop-color: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+  stop-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-low), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
 }
 
 .b-haze {
-  fill: color-mix(in oklab, var(--b-sky-low), var(--b-night) var(--b-sky-dim));
+  fill: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-sky-low), var(--b-tint) var(--b-tint-share)),
+    var(--b-night) var(--b-sky-dim)
+  );
   opacity: var(--b-haze);
 }
 
 .b-hill {
-  --p: var(--b-hill);
+  --p: color-mix(in oklab, var(--b-hill), var(--b-snow) var(--b-frost));
 }
 
 .b-ground {
-  --p: var(--b-ground);
+  --p: color-mix(in oklab, var(--b-ground), var(--b-snow) var(--b-frost));
 }
 
 .b-ground-near {
-  --p: color-mix(in oklab, var(--b-ground), var(--b-wood) 12%);
+  --p: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--b-ground), var(--b-wood) 12%),
+    var(--b-snow) var(--b-frost)
+  );
 }
 
 .b-wood,
@@ -687,11 +1076,11 @@ body {
 }
 
 .b-grass {
-  --p: var(--b-grass);
+  --p: color-mix(in oklab, var(--b-grass), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-moss {
-  --p: var(--b-moss);
+  --p: color-mix(in oklab, var(--b-moss), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-lichen {
@@ -703,7 +1092,7 @@ body {
 }
 
 .b-clover {
-  --p: var(--b-clover);
+  --p: color-mix(in oklab, var(--b-clover), var(--b-snow) calc(var(--b-frost) * 0.6));
 }
 
 .b-clover-flower {
@@ -819,6 +1208,159 @@ body {
   opacity: var(--b-growing);
 }
 
+/* Animals (animals.ts): the same colours all year round. */
+.b-fur-brown {
+  --p: #8c6e52;
+}
+
+.b-fur-red {
+  --p: #c0682e;
+}
+
+.b-fur-fawn {
+  --p: #a87a4f;
+}
+
+.b-fur-grey {
+  --p: #8d8a84;
+}
+
+.b-fur-dark {
+  --p: #4a3d33;
+}
+
+.b-fur-pale {
+  --p: #efe6d6;
+}
+
+.b-spines {
+  --p: #6b5646;
+}
+
+.b-eye {
+  --p: #231c17;
+}
+
+.b-horn {
+  --p: #4a3d33;
+}
+
+.b-antler {
+  --p: #f3eee2;
+}
+
+.b-horn,
+.b-antler {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.b-heron {
+  --p: #9aa3a8;
+}
+
+.b-beak {
+  --p: #d9b04a;
+}
+
+.b-tit-yellow {
+  --p: #e3cd4c;
+}
+
+.b-feather-blue {
+  --p: #4f86c0;
+}
+
+.b-feather-dark {
+  --p: #2b2b2e;
+}
+
+.b-jay {
+  --p: #c19a82;
+}
+
+.b-woodpecker-red {
+  --p: #c4382e;
+}
+
+.b-owl {
+  --p: #8f6a45;
+}
+
+.b-bee {
+  --p: #e2b33a;
+}
+
+.b-insect-wing {
+  --p: #ffffff;
+  opacity: 0.7;
+}
+
+.b-butterfly {
+  --p: #e88a2e;
+}
+
+/* Fireflies and the white stag shine: they do not sink into the night. */
+.b-firefly {
+  --c: #f6f2a0;
+}
+
+.b-firefly-glow {
+  --c: #f2ee8a;
+  opacity: 0.4;
+}
+
+.b-stag {
+  --c: #fbfbf6;
+}
+
+.b-stag-glow {
+  fill: url('#band-halo');
+}
+
+.band-halo-in,
+.band-halo-out {
+  stop-color: #fffbe6;
+  stop-opacity: 0.75;
+}
+
+.band-halo-out {
+  stop-opacity: 0;
+}
+
+/* Insects hover, birds glide, fireflies glow on and off; each starts at its own phase. */
+.band-hover {
+  animation: band-hover 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes band-hover {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.band-glide {
+  animation: band-glide 6s ease-in-out infinite alternate;
+}
+
+@keyframes band-glide {
+  to {
+    transform: translate(8px, -3px);
+  }
+}
+
+.band-twinkle {
+  animation: band-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes band-twinkle {
+  from {
+    opacity: 0.2;
+  }
+}
+
 /* A rare detail (a dead limb) only shows on the silhouettes chosen by the layout. */
 .band-rare-part {
   opacity: var(--b-rare, 0);
@@ -840,7 +1382,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .band-new {
+  .band-new,
+  .band-rain-sheet,
+  .band-hover,
+  .band-glide,
+  .band-twinkle {
+    animation: none;
+  }
+
+  .w-thunderstorm .band-flash {
+    display: none;
+  }
+
+  .band-bolt {
     animation: none;
   }
 }

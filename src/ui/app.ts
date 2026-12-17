@@ -2,6 +2,7 @@ import { getDate } from '../engine/calendar';
 import type { GameState } from '../engine/state';
 import { ADAPTATION_IDS } from '../data/adaptations';
 import { SPECIES_IDS } from '../data/species';
+import { murmur } from '../engine/actions';
 import { adultTrees } from '../engine/forest';
 import { getProduction } from '../engine/production';
 import {
@@ -28,6 +29,9 @@ import { createNarrator } from './narrator';
 import { pageHref } from './pages';
 import { createResourcesPanel } from './resourcesPanel';
 import { createRitualsTab, isRitualsTabOpen } from './ritualsTab';
+import { createSettingsPanel, type SettingsControls } from './settingsPanel';
+import { readShortcut, type Shortcut } from './shortcuts';
+import { createWindfallView } from './windfallView';
 import { createExchangesTab, isExchangesOpen } from './exchangesTab';
 import { createTerritoryTab, isTerritoryOpen } from './territoryTab';
 
@@ -42,15 +46,29 @@ type TabId =
   | 'territory'
   | 'fire';
 
+/** Keys typed into a field are text, not shortcuts. */
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  );
+}
+
 export interface App {
   /** Writes only what changed since the last render. */
   render(state: GameState): void;
   /** Replaces the whole state (import, reset) without narrating the difference. */
   replace(state: GameState): void;
+  openSettings(): void;
 }
 
 /** Builds the screen once; rendering then only writes what changed. */
-export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
+export function mountApp(
+  root: HTMLElement,
+  journal: Journal,
+  act: Act,
+  settings: SettingsControls,
+): App {
   const era = h('p', { className: 'era' });
   const setEra = textSlot(era);
   const date = h('p', { className: 'date' });
@@ -79,6 +97,8 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   const territory = createTerritoryTab(act);
   const fire = createFireTab(act);
   const narrate = createNarrator(journal);
+  const windfalls = createWindfallView(journal, act, (state) => state.windfall);
+  const weatherWindfalls = createWindfallView(journal, act, (state) => state.weatherWindfall);
   // The wiki opens beside the game, which keeps growing meanwhile.
   const wikiLink = link(
     { className: 'wiki-link', text: t('wiki.link') },
@@ -86,6 +106,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
   );
   wikiLink.target = '_blank';
   wikiLink.rel = 'noopener';
+  const settingsPanel = createSettingsPanel(settings);
 
   let active: TabId = 'forest';
   const open: Record<TabId, boolean> = {
@@ -143,6 +164,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       date,
       h('span', { className: 'version', text: `v${__APP_VERSION__}` }),
       wikiLink,
+      settingsPanel.button,
     ]),
     band.element,
     h('main', { className: 'layout' }, [
@@ -160,6 +182,7 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
         journal.element,
       ]),
     ]),
+    settingsPanel.dialog,
   );
 
   const render = (state: GameState): void => {
@@ -229,7 +252,40 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
     territory.render(state);
     fire.render(state);
     narrate.observe(state);
+    windfalls.render(state);
+    weatherWindfalls.render(state);
   };
+
+  const runShortcut = (shortcut: Shortcut): boolean => {
+    switch (shortcut.kind) {
+      case 'tab': {
+        // The n-th tab shown, counted from the left.
+        const tab = tabs.filter((each) => open[each.id])[shortcut.index];
+        if (tab === undefined) {
+          return false;
+        }
+        active = tab.id;
+        applyTabs();
+        return true;
+      }
+      case 'murmur':
+        act(murmur);
+        return true;
+      case 'settings':
+        settingsPanel.open();
+        return true;
+    }
+  };
+  // Never while typing, nor behind the settings dialog (Escape closes it by itself).
+  document.addEventListener('keydown', (event) => {
+    if (!settings.get().shortcuts || settingsPanel.dialog.open || isTyping(event.target)) {
+      return;
+    }
+    const shortcut = readShortcut(event);
+    if (shortcut !== null && runShortcut(shortcut)) {
+      event.preventDefault();
+    }
+  });
 
   return {
     render,
@@ -237,5 +293,6 @@ export function mountApp(root: HTMLElement, journal: Journal, act: Act): App {
       narrate.rebase(state);
       render(state);
     },
+    openSettings: () => settingsPanel.open(),
   };
 }

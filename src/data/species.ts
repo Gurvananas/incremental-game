@@ -94,7 +94,8 @@ export const SPECIES: Readonly<Record<SpeciesId, SpeciesDef>> = {
     ...BASE,
     niche: 'soil',
     diet: [{ resource: 'litter', perDay: 0.06 }],
-    produces: { humus: 0.03 },
+    // Turning litter into soil releases its nitrogen.
+    produces: { humus: 0.03, nitrogen: 0.001 },
     storage: { humus: 5 },
     requires: ['symbiosis'],
   },

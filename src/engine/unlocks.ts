@@ -2,7 +2,7 @@ import { ADAPTATIONS, type AdaptationId } from '../data/adaptations';
 import { DISCOVERIES, type DiscoveryId } from '../data/discoveries';
 import type { Era } from '../data/eras';
 import { PLANTS, PLANT_IDS, type PlantId, type Requirement } from '../data/plants';
-import { RESOURCES, type ResourceId } from '../data/resources';
+import { RESOURCE_DEFS, RESOURCES, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import { TRIALS } from '../data/trials';
 import type { GameState } from './state';
@@ -91,8 +91,17 @@ export function isBalanceActive(state: GameState): boolean {
   return state.discoveries.some((id) => DISCOVERIES[id].revealsBalance === true);
 }
 
+/** A resource with a `revealedBy` discovery takes no part in the game before it. */
+export function isResourceRevealed(state: GameState, id: ResourceId): boolean {
+  const discovery = RESOURCE_DEFS[id].revealedBy;
+  return discovery === undefined || hasDiscovery(state, discovery);
+}
+
 /** A resource shows once it exists or something produces it, and stays visible after. */
 export function isResourceVisible(state: GameState, id: ResourceId): boolean {
+  if (!isResourceRevealed(state, id)) {
+    return false;
+  }
   if (RESOURCES[id].startsVisible || state.resources[id] > 0) {
     return true;
   }

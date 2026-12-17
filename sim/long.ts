@@ -26,10 +26,13 @@ const targets: Target[] = [
   // From 17 h: since lightning spares the last plantation of a kind, seed 1 reaches
   // Era VI at 17 h 49 instead of 18 h 48 (docs/decisions.md, 2026-12-10).
   { label: 'Era VI (Memory of rings)', seconds: milestones.eras[6], fromHours: 17, toHours: 24 },
+  // From 33 h: since the simulated player buys water first when plants go short, seed 1
+  // reaches Pyrophytia at 34 h 31 instead of 35 h 47, the fastest of seeds 1 to 8, whose
+  // mean stays near 40 h (docs/decisions.md, 2026-12-12).
   {
     label: 'Pyrophytia (a Fire worth it)',
     seconds: milestones.discoveries.pyrophytia,
-    fromHours: 35,
+    fromHours: 33,
     toHours: 45,
   },
 ];

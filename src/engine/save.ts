@@ -10,9 +10,11 @@ import { RITUAL_IDS } from '../data/spirit';
 import { NEIGHBOR_IDS, TRUST_MAX, type NeighborId } from '../data/exchanges';
 import { BIOME_IDS, type BiomeId } from '../data/territory';
 import { TRIAL_IDS, type TrialId } from '../data/trials';
+import { WINDFALLS, WINDFALL_DAYS, WINDFALL_KINDS, type WindfallKind } from '../data/windfalls';
 import {
   FIRST_MAST_YEAR,
   INITIAL_WEATHER,
+  WINDFALL_SEED_MASK,
   NO_LEGACY,
   NO_RITUALS,
   noPerks,
@@ -28,6 +30,7 @@ import {
   type AgeingTree,
   type Seedling,
   type Weather,
+  type Windfall,
 } from './state';
 
 /**
@@ -37,7 +40,7 @@ import {
  * Adding a new resource, plant or discovery, or a new field with a safe
  * default, does NOT need a migration: hydrate() fills the gaps.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveFile {
   readonly version: number;
@@ -63,8 +66,36 @@ type RawSave = Record<string, unknown>;
 /** Upgrades a raw save object from version n to version n + 1. */
 export type Migration = (save: RawSave) => RawSave;
 
+/**
+ * Version 1 gave river nitrogen as days of faster tree growth: one trade gave
+ * 30 days. Version 2 gives it as the Nitrogen resource: one trade gives 100.
+ * The days left are turned into Nitrogen at that rate.
+ */
+const V1_NITROGEN_PER_DAY = 100 / 30;
+
+function v1NitrogenToResource(save: RawSave): RawSave {
+  const state = save.state;
+  if (!isRecord(state) || !isRecord(state.exchanges)) {
+    return save;
+  }
+  const { nitrogenDays, ...exchanges } = state.exchanges;
+  const days = isNonNegativeNumber(nitrogenDays) ? nitrogenDays : 0;
+  const resources = isRecord(state.resources) ? state.resources : {};
+  const nitrogen = isNonNegativeNumber(resources.nitrogen) ? resources.nitrogen : 0;
+  return {
+    ...save,
+    state: {
+      ...state,
+      exchanges,
+      resources: { ...resources, nitrogen: nitrogen + days * V1_NITROGEN_PER_DAY },
+    },
+  };
+}
+
 /** MIGRATIONS[n] upgrades a save from version n to version n + 1. Each one needs a test. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: v1NitrogenToResource,
+};
 
 function isRecord(value: unknown): value is RawSave {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -224,7 +255,7 @@ function hydrateRituals(raw: unknown): Rituals {
 function hydrateExchanges(raw: unknown): Exchanges {
   const trust = startingTrust();
   if (!isRecord(raw)) {
-    return { trust, corridors: [], nitrogenDays: 0, silt: 0, nestBoxes: 0 };
+    return { trust, corridors: [], silt: 0, nestBoxes: 0 };
   }
   if (isRecord(raw.trust)) {
     for (const id of NEIGHBOR_IDS) {
@@ -240,7 +271,6 @@ function hydrateExchanges(raw: unknown): Exchanges {
   return {
     trust,
     corridors: Array.isArray(raw.corridors) ? [...new Set(raw.corridors.filter(isNeighbor))] : [],
-    nitrogenDays: amount(raw.nitrogenDays),
     silt: amount(raw.silt),
     nestBoxes: amount(raw.nestBoxes),
   };
@@ -257,6 +287,31 @@ function hydrateWeather(raw: unknown): Weather {
     return { kind: raw.kind, next: raw.next, daysLeft: raw.daysLeft, nextDays: raw.nextDays };
   }
   return INITIAL_WEATHER;
+}
+
+/** The rare event waiting when the game was saved: it keeps the time it had left. */
+/** A waiting rare event; `weather` tells which place it is read from (engine/windfalls.ts). */
+function hydrateWindfall(
+  raw: unknown,
+  days: number,
+  count: number,
+  weather: boolean,
+): Windfall | null {
+  if (
+    isRecord(raw) &&
+    (WINDFALL_KINDS as readonly unknown[]).includes(raw.kind) &&
+    (WINDFALLS[raw.kind as WindfallKind].weather !== undefined) === weather &&
+    typeof raw.id === 'number' &&
+    Number.isInteger(raw.id) &&
+    raw.id >= 1 &&
+    raw.id <= count &&
+    isNonNegativeNumber(raw.until) &&
+    raw.until > days &&
+    raw.until <= days + WINDFALL_DAYS
+  ) {
+    return { id: raw.id, kind: raw.kind as WindfallKind, until: raw.until };
+  }
+  return null;
 }
 
 export function serialize(state: GameState, savedAt: number): string {
@@ -315,6 +370,10 @@ function hydrate(raw: unknown): GameState {
   for (const id of PLANT_IDS) {
     old[id] = Math.min(old[id], plants[id]);
   }
+  const windfallCount =
+    isNonNegativeNumber(raw.windfallCount) && Number.isInteger(raw.windfallCount)
+      ? raw.windfallCount
+      : 0;
   return {
     days: raw.days,
     calendarShift:
@@ -359,7 +418,15 @@ function hydrate(raw: unknown): GameState {
     events: [],
     eventCount: isNonNegativeNumber(raw.eventCount) ? Math.floor(raw.eventCount) : 0,
     legacy: hydrateLegacy(raw.legacy),
+    windfall: hydrateWindfall(raw.windfall, raw.days, windfallCount, false),
+    weatherWindfall: hydrateWindfall(raw.weatherWindfall, raw.days, windfallCount, true),
+    windfallCount,
     rng: raw.rng >>> 0,
+    // Saves from before rare events start their stream from the main one.
+    windfallRng:
+      typeof raw.windfallRng === 'number' && Number.isInteger(raw.windfallRng)
+        ? raw.windfallRng >>> 0
+        : (raw.rng ^ WINDFALL_SEED_MASK) >>> 0,
   };
 }
 

@@ -2,7 +2,8 @@ import { ADAPTATIONS, type AdaptationId } from '../data/adaptations';
 import { DISCOVERIES, type DiscoveryId } from '../data/discoveries';
 import { NICHE_IDS, type NicheId } from '../data/niches';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
-import { RESOURCE_IDS, type ResourceId } from '../data/resources';
+import { NITROGEN_TO_GROW } from '../data/nitrogen';
+import { RESOURCE_DEFS, RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species';
 import {
   DEEP_ROOTS_STORAGE,
@@ -24,7 +25,6 @@ import { RITUALS, RITUAL_IDS, type RitualId } from '../data/spirit';
 import {
   NEIGHBORS,
   NEST_BOXES_MAX,
-  NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
   type NeighborId,
@@ -123,34 +123,41 @@ export function isSpeciesSource(source: RateSource): source is SpeciesId {
   return (SPECIES_IDS as readonly string[]).includes(source);
 }
 
-function producesLines(produces: Partial<Record<ResourceId, number>>): string[] {
+function producesLines(
+  produces: Partial<Record<ResourceId, number>>,
+  hidden: readonly ResourceId[] = [],
+): string[] {
   return RESOURCE_IDS.flatMap((resource) => {
     const value = produces[resource];
-    return value === undefined
+    return value === undefined || hidden.includes(resource)
       ? []
       : [t('effect.produces', { amount: amount(value), resource: resourceName(resource) })];
   });
 }
 
-function storageLines(storage: Partial<Record<ResourceId, number>>): string[] {
+function storageLines(
+  storage: Partial<Record<ResourceId, number>>,
+  hidden: readonly ResourceId[] = [],
+): string[] {
   return RESOURCE_IDS.flatMap((resource) => {
     const value = storage[resource];
-    return value === undefined
+    return value === undefined || hidden.includes(resource)
       ? []
       : [t('effect.storage', { amount: amount(value), resource: resourceName(resource) })];
   });
 }
 
-export function describePlantEffects(id: PlantId): string[] {
+/** What a plant does; `hidden` lists the resources not revealed yet. */
+export function describePlantEffects(id: PlantId, hidden: readonly ResourceId[] = []): string[] {
   const def = PLANTS[id];
-  const lines = producesLines(def.produces);
+  const lines = producesLines(def.produces, hidden);
   if (def.sapBonus > 0) {
     lines.push(t('effect.sapBonus', { percent: percent(def.sapBonus) }));
   }
   if (def.drinks > 0) {
     lines.push(t('effect.drinks', { amount: amount(def.drinks), resource: resourceName('water') }));
   }
-  lines.push(...storageLines(def.storage));
+  lines.push(...storageLines(def.storage, hidden));
   lines.push(...nicheLines(def.niches));
   if (def.grazingShield > 0) {
     lines.push(t('effect.grazingShield'));
@@ -177,6 +184,10 @@ export function describePlantEffects(id: PlantId): string[] {
   }
   if (def.growthDays > 0) {
     lines.push(t('effect.growth', { days: def.growthDays }));
+  }
+  const nitrogen = NITROGEN_TO_GROW[id] ?? 0;
+  if (nitrogen > 0 && !hidden.includes('nitrogen')) {
+    lines.push(t('effect.nitrogenToGrow', { amount: amount(nitrogen) }));
   }
   if (def.lifespanDays > 0) {
     lines.push(t('effect.lifespan', { years: Math.round(def.lifespanDays / DAYS_PER_YEAR) }));
@@ -268,6 +279,16 @@ export function describeDiscoveryEffects(id: DiscoveryId): string[] {
   }
   if (def.ashMultiplier !== undefined) {
     lines.push(t('effect.ashMultiplier', { factor: amount(def.ashMultiplier) }));
+  }
+  if (def.treeSeedlingNitrogen !== undefined) {
+    lines.push(
+      t('effect.treeSeedlingNitrogen', { percent: percent(1 - def.treeSeedlingNitrogen) }),
+    );
+  }
+  for (const resource of RESOURCE_IDS) {
+    if (RESOURCE_DEFS[resource].revealedBy === id) {
+      lines.push(t('effect.reveals', { resource: resourceName(resource) }));
+    }
   }
   if (def.era !== undefined) {
     lines.push(t('effect.era', { numeral: roman(def.era) }));
@@ -367,6 +388,9 @@ export function describeTrialConstraint(id: TrialId): string {
   if (def.humus !== 1) {
     parts.push(t('trial.humus', { factor: amount(def.humus) }));
   }
+  if (def.nitrogen !== 1) {
+    parts.push(t('trial.nitrogen', { factor: amount(def.nitrogen) }));
+  }
   if (def.banned.length > 0) {
     parts.push(t('trial.banned', { names: def.banned.map(speciesName).join(', ') }));
   }
@@ -403,13 +427,9 @@ export function describeTrialReward(id: TrialId): string {
 
 /** What one exchange with this neighbour gives, numbers from the data. */
 export function describeGift(id: NeighborId, gift: number): string {
-  const days = amount(gift);
   switch (NEIGHBORS[id].gives) {
     case 'nitrogen':
-      return t('exchange.gift.nitrogen', {
-        days,
-        percent: percent(NITROGEN_GROWTH - 1),
-      });
+      return t('exchange.gift.nitrogen', { amount: amount(gift) });
     case 'silt':
       return t('exchange.gift.silt', {
         amount: amount(gift),

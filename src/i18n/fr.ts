@@ -1,7 +1,7 @@
 import type { MessageKey } from './en';
 
-/** French texts. A missing key falls back to English. */
-export const fr: Partial<Record<MessageKey, string>> = {
+/** French texts: every key, as the type requires (the game is fully translated since v1.0). */
+export const fr: Readonly<Record<MessageKey, string>> = {
   'game.title': 'Sylve',
 
   'era.label': 'Ère {numeral} · {name}',
@@ -21,6 +21,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'resource.water': 'Eau',
   'resource.sap': 'Sève',
   'resource.humus': 'Humus',
+  'resource.nitrogen': 'Azote',
   'resource.spores': 'Spores',
   'resource.litter': 'Litière',
   'resource.nectar': 'Nectar',
@@ -136,6 +137,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'effect.storage': '+{amount} de stockage de {resource}',
   'effect.sapBonus': '+{percent} % de Sève pour chaque plante',
   'effect.growth': 'adulte en {days} jours',
+  'effect.nitrogenToGrow': 'demande {amount} Azote pour pousser',
+  'effect.treeSeedlingNitrogen': "les semis d'arbres demandent {percent} % d'Azote en moins",
+  'effect.reveals': 'fait apparaître : {resource}',
   'effect.storageMultiplier': 'stockage de {resource} ×{factor}',
   'effect.unlocks': 'débloque {name}',
   'effect.era': 'ouvre l’Ère {numeral}',
@@ -158,6 +162,14 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'breakdown.waterShortage': "Manque d'eau : plantes à {percent} %",
   'breakdown.decay': 'Pourriture',
   'breakdown.maturing': 'Maturation',
+  'breakdown.rotting': 'Bois mort qui pourrit',
+  'breakdown.droppings': 'Déjections ×{count}',
+  'breakdown.seedlings': 'Semis en croissance ×{count}',
+  'breakdown.saturated': 'Sol saturé : lichens et mousses ×{factor}',
+  'breakdown.nitrogenShortage': "Manque d'azote : les semis poussent à {percent} %",
+  'breakdown.fixation': 'Sol riche : le trèfle fixe ×{factor}',
+  'breakdown.noDecomposition': 'Sécheresse : les décomposeurs ne libèrent rien',
+  'breakdown.acidLitter': 'Litière acide des pins : décomposeurs ×{factor}',
   'breakdown.balance': 'Équilibre : ×{factor}',
   'breakdown.pests': 'Ravageurs : ×{factor}',
   'breakdown.seedBonus': 'Pollinisateurs : ×{factor}',
@@ -169,7 +181,6 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.tooNew':
     "Cette sauvegarde vient d'une version plus récente du jeu. Une nouvelle forêt commence.",
   'journal.imported': 'Sauvegarde importée.',
-  'journal.importFailed': 'Ce code de sauvegarde est illisible.',
   'journal.season.spring': 'Le printemps revient. Tout recommence.',
   'journal.season.summer': "L'été. La pluie se fait rare.",
   'journal.season.autumn': "L'automne. La pluie revient.",
@@ -196,6 +207,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Chaque espèce compte désormais : plus la forêt est diverse, plus elle devient forte.',
   'journal.overgrazing': 'Trop de brouteurs : les semis se font manger.',
   'journal.pests': 'Les insectes pullulent sur les plantes. La Sève en souffre.',
+  'journal.nitrogenShort': 'Le sol n’a plus d’azote. Les semis qui en demandent ralentissent.',
+  'journal.richSoil':
+    'Le sol s’enrichit en azote. Trop riche, il fera souffrir lichens et mousses.',
+  'journal.saturated': 'Le sol est saturé d’azote : lichens et mousses dépérissent.',
   'journal.mycelium': 'Des filaments de champignon courent sous le lichen. Un réseau s’éveille.',
   'journal.discovery': 'Découverte : {name}.',
   'journal.drought': 'La terre est sèche. Les plantes assoiffées ralentissent.',
@@ -410,12 +425,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Deux fois par an, les migrateurs relient la forêt à ses voisins. Chaque échange construit la confiance ; à partir de {from}, un voisin donne {percent} % de plus.',
   'exchanges.here': 'Les migrateurs sont là : encore {days} jours pour échanger.',
   'exchanges.away': 'Les migrateurs reviennent dans {days} jours.',
-  'exchanges.nitrogen': 'Azote : encore {days} jours',
   'exchanges.silt': 'Limon : {amount} sur {max}',
   'exchanges.nestBoxes': 'Nichoirs : {amount} sur {max}',
   'exchange.trust': 'confiance {value}/{max}',
-  'exchange.gift.nitrogen':
-    'les semis d’arbres poussent {percent} % plus vite pendant {days} jours',
+  'exchange.gift.nitrogen': '+{amount} Azote',
   'exchange.gift.silt':
     '{amount} limon : +{percent} % de stockage d’Eau et d’Humus chacun, {max} au plus',
   'exchange.gift.minerals': '+{amount} Minéraux',
@@ -518,6 +531,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'trials.running': 'en cours',
   'trial.water': 'Eau ×{factor}',
   'trial.humus': 'Humus ×{factor}',
+  'trial.nitrogen': 'Azote ×{factor}',
   'trial.banned': 'sans : {names}',
   'trial.singleTree': 'une seule essence d’arbre',
   'trial.wildGrazers': 'les brouteurs prennent toutes les niches d’Herbe libres',
@@ -557,6 +571,28 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'journal.migrants.leave': 'Les derniers migrateurs sont partis. Les voisins se taisent.',
   'journal.villageCut':
     'Des haches résonnent à la lisière : le village prend {count} {name}. Il n’a plus confiance en la forêt.',
+  'windfall.gain': '+{amount} {resource}',
+  'windfall.full': 'stockage de {resource} plein',
+  'windfall.windSeed.name': 'Graine au vent',
+  'windfall.windSeed.appears': 'Une graine ailée passe au-dessus de la forêt.',
+  'windfall.windSeed.action': 'L’attraper',
+  'windfall.windSeed.caught': 'La graine se pose parmi les autres : {gain}.',
+  'windfall.windSeed.missed': 'La graine s’éloigne avec le vent.',
+  'windfall.rareMushroom.name': 'Champignon rare',
+  'windfall.rareMushroom.appears': 'Un champignon rare perce la mousse. Il ne durera pas.',
+  'windfall.rareMushroom.action': 'Recueillir ses spores',
+  'windfall.rareMushroom.caught': 'Ses spores se dispersent dans le sol : {gain}.',
+  'windfall.rareMushroom.missed': 'Le champignon s’est flétri.',
+  'windfall.whiteStag.name': 'Cerf blanc',
+  'windfall.whiteStag.appears': 'Un cerf blanc sort d’entre les arbres.',
+  'windfall.whiteStag.action': 'Le suivre',
+  'windfall.whiteStag.caught': 'Le cerf regarde la forêt, puis s’en va : {gain}.',
+  'windfall.whiteStag.missed': 'Le cerf blanc a disparu.',
+  'windfall.fertileStorm.name': 'Orage fertile',
+  'windfall.fertileStorm.appears': 'Un éclair déchire le ciel : il a fixé l’azote de l’air.',
+  'windfall.fertileStorm.action': 'Le recueillir',
+  'windfall.fertileStorm.caught': 'Le sol boit ce que l’éclair a donné : {gain}.',
+  'windfall.fertileStorm.missed': 'La pluie en a lessivé l’essentiel ; un peu a gagné le sol.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Wiki de Sylve',
   'wiki.intro':
@@ -564,6 +600,49 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.play': 'Jouer',
   'wiki.contents': 'Sommaire',
   'wiki.languages': 'Langue',
+  'language.en': 'English',
+  'language.fr': 'Français',
+
+  'settings.open': 'Réglages',
+  'settings.title': 'Réglages',
+  'settings.close': 'Fermer',
+  'settings.language': 'Langue',
+  'settings.theme': 'Thème',
+  'settings.theme.system': 'Système',
+  'settings.theme.light': 'Clair',
+  'settings.theme.dark': 'Sombre',
+  'settings.textSize': 'Taille du texte',
+  'settings.textSize.small': 'Petite',
+  'settings.textSize.normal': 'Normale',
+  'settings.textSize.large': 'Grande',
+  'settings.textSize.larger': 'Très grande',
+  'settings.notation': 'Nombres',
+  'settings.notation.short': 'Abrégés ({example})',
+  'settings.notation.scientific': 'Scientifiques ({example})',
+  'settings.shortcuts': 'Raccourcis clavier',
+  'settings.shortcuts.on': 'Activés',
+  'settings.shortcuts.off': 'Désactivés',
+  'settings.shortcuts.tabs': 'Ouvrir les onglets, depuis la gauche',
+  'settings.shortcuts.settings': 'Ouvrir les réglages',
+  'settings.shortcuts.close': 'Fermer les réglages',
+  'settings.key.digits': '1 – 9',
+  'settings.key.escape': 'Échap',
+  'settings.note': 'Les réglages sont gardés dans ce navigateur, séparément de la forêt.',
+  'settings.save': 'Sauvegarde',
+  'settings.save.note':
+    'La forêt se sauvegarde seule dans ce navigateur. Exporte-la pour en garder une copie, ou pour l’emporter dans un autre navigateur.',
+  'settings.save.code': 'Code de sauvegarde',
+  'settings.save.placeholder': 'Exporte pour obtenir un code, ou colles-en un ici puis importe-le.',
+  'settings.save.export': 'Exporter',
+  'settings.save.import': 'Importer',
+  'settings.save.reset': 'Recommencer',
+  'settings.save.exported': 'Copie ce code et garde-le en lieu sûr.',
+  'settings.save.copied': 'Code copié. Garde-le en lieu sûr.',
+  'settings.save.empty': 'Colle d’abord un code de sauvegarde.',
+  'settings.save.unreadable': 'Ce code est illisible. Rien n’a changé.',
+  'settings.save.tooNew': 'Ce code vient d’une version plus récente du jeu. Rien n’a changé.',
+  'settings.save.resetConfirm':
+    'Effacer cette forêt et recommencer ? Exporte-la d’abord si tu veux en garder une copie.',
 
   'wiki.section.start': 'Premiers pas',
   'wiki.section.eras': 'Ères',
@@ -579,6 +658,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.section.memory': 'Mémoire',
   'wiki.section.seasons': 'Temps et saisons',
   'wiki.section.weather': 'Météo',
+  'wiki.section.windfalls': 'Événements rares',
+  'wiki.section.nitrogen': 'Azote',
   'wiki.section.growth': 'Croissance, eau et lumière',
   'wiki.section.balance': 'Équilibre',
   'wiki.section.threats': 'Menaces',
@@ -597,6 +678,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.head.weather': 'Météo',
   'wiki.head.lasts': 'Durée',
   'wiki.head.effects': 'Effets',
+  'wiki.head.windfall': 'Événement',
+  'wiki.head.gives': 'Donne',
   'wiki.head.light': 'Lumière',
   'wiki.head.production': 'Production',
   'wiki.head.plants': 'Plantes',
@@ -671,6 +754,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.resource.rain': 'Pluie',
   'wiki.resource.fallen': 'Arbres tombés',
   'wiki.resource.maturing': 'Maturation',
+  'wiki.resource.rotting': 'Bois mort qui pourrit',
+  'wiki.resource.droppings': 'Déjections des animaux',
   'wiki.resource.calls': 'Appels',
   'wiki.resource.rots': '{percent} % du stock se perd chaque jour',
   'wiki.season.factor': '{season} ×{factor}',
@@ -679,6 +764,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'La lumière et l’eau changées en sucre : la première monnaie de la forêt.',
   'wiki.resource.humus.desc':
     'Une terre riche, faite par le lichen et les vers de terre. Les grandes plantes en ont besoin.',
+  'wiki.resource.nitrogen.desc':
+    'Ce qui manque le plus aux forêts tempérées. En terrain ouvert, le trèfle le fixe dans l’air ; sous une forêt fermée, il revient de la matière morte et des animaux.',
   'wiki.resource.litter.desc':
     'Feuilles mortes et tiges sèches, surtout en automne. Les vers de terre s’en nourrissent.',
   'wiki.resource.spores.desc':
@@ -707,6 +794,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.plants.p1':
     'Les plantations sont les bâtiments de la forêt. Chacune coûte plus cher que la précédente, semis compris. Leur production s’entend par adulte et par seconde, avant saisons, météo et Équilibre.',
   'wiki.plant.costGrowth': '×{factor} par exemplaire possédé',
+  'wiki.plant.nitrogen': 'consomme {amount} {nitrogen} en poussant',
   'wiki.plant.instant': 'Adulte tout de suite',
   'wiki.plant.growth': '{days} jours ({duration}) jusqu’à l’âge adulte',
   'wiki.plant.ageing': 'vieillit entre {min} et {max} ans (environ {duration})',
@@ -720,6 +808,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.discoveries.p1':
     'Les découvertes se paient en {spores}, dans l’onglet Mycélium, une fois faites celles qu’elles demandent.',
   'wiki.discovery.era': 'ouvre l’{era}',
+  'wiki.discovery.treeSeedlingNitrogen':
+    'les semis d’arbres demandent {percent} % de {nitrogen} en moins',
+  'wiki.discovery.reveals': 'fait apparaître : {resource}',
   'wiki.discovery.balance': 'active l’{balance}',
 
   'wiki.fauna.p1':
@@ -792,6 +883,32 @@ export const fr: Partial<Record<MessageKey, string>> = {
 
   'wiki.weather.p1':
     'Chaque jour a sa météo, tirée au hasard pour quelques jours. Le journal annonce la veille les météos menaçantes. Les chances sont celles de chaque nouvelle météo tirée dans la saison.',
+  'wiki.nitrogen.p1':
+    'L’{nitrogen} est ce qui manque le plus aux forêts tempérées. Il suit la succession : en terrain ouvert, les fixateurs d’azote ({fixers}) le prennent dans l’air ; sous une forêt fermée, il revient surtout de la matière morte et des animaux, comme dans une vraie vieille forêt.',
+  'wiki.nitrogen.fixers':
+    'Le trèfle vit avec des bactéries dans ses racines, qui fixent l’azote de l’air. Comme toute plante de soleil, il en fixe moins sous la canopée, et d’autant moins que le sol est riche : son débit est multiplié par la part du stockage encore vide, si bien qu’il ne le remplit jamais seul.',
+  'wiki.nitrogen.decomposers':
+    'Les décomposeurs ({decomposers}) libèrent l’azote de la matière morte, et chaque unité de {deadwood} qui pourrit en rend {amount}. Rien ne vient d’eux pendant une {drought}, car un sol sec ne décompose plus, et la litière acide des pins les freine comme l’Humus.',
+  'wiki.list.or': ' ou ',
+  'wiki.list.and': ' et ',
+  'wiki.nitrogen.reveal':
+    'Il apparaît avec {discovery} : avant, rien n’en produit ni n’en consomme.',
+  'wiki.nitrogen.growth':
+    'Les semis consomment de l’azote en poussant, réparti sur toute leur croissance : un arbre en demande bien plus qu’une fleur (voir chaque plante). Ils n’en prennent pas l’hiver, quand ils ne poussent pas. Tant qu’il y a du stock, chacun reçoit tout ce qu’il lui faut ; stock vide, ils se partagent ce qui arrive et poussent à {starved} % de leur vitesse, plus {rest} % selon leur part.',
+  'wiki.nitrogen.mycorrhizae':
+    'Avec {discovery}, les champignons apportent l’azote aux jeunes arbres qu’ils relient : les semis d’arbres en demandent {percent} % de moins.',
+  'wiki.nitrogen.leaching':
+    'La pluie lessive l’azote du sol : chaque jour de {weathers}, {percent} % du stock part avec l’eau.',
+  'wiki.nitrogen.droppings':
+    'Chaque autre animal en rend {amount} par an dans ses déjections. La {river} en échange aussi : les saumons qui remontent les rivières apportent l’azote de la mer. Et un {storm} en apporte parfois : l’éclair le fixe dans l’air.',
+  'wiki.windfalls.p1':
+    'De temps en temps, quelque chose de rare se produit dans la forêt et attend {wait} dans le journal : clique dessus pour l’attraper. Chaque jour de jeu, il y a {chance} de chances qu’il en vienne un quand aucun n’attend, soit environ un toutes les {every}. En manquer un ne coûte rien, et pendant que le jeu est fermé, ils passent sans qu’on les voie.',
+  'wiki.windfalls.p2':
+    'Chacun ne peut venir qu’une fois apparue la ressource qu’il donne, et tant que son stockage a de la place. Il donne une part de ce stockage, sans dépasser ce que le stockage peut encore contenir.',
+  'wiki.windfalls.gives': '{percent} % du stockage de {resource}',
+  'wiki.windfalls.missed': 'manqué, {percent} % en arrive quand même',
+  'wiki.windfalls.weather':
+    'Certains ne viennent qu’avec leur météo, à une place à eux : ils n’attendent pas les autres et ne les empêchent pas de venir. Chaque jour de {weather}, {chance} de chances d’un {name}. Manqué, il donne quand même {missed} % de ce qu’il aurait donné.',
   'wiki.weather.days': '{min} à {max} jours',
   'wiki.weather.rain': 'pluie ×{factor}',
   'wiki.weather.drinking': 'les plantes boivent ×{factor}',
@@ -834,6 +951,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.lightning.name': 'Foudre',
   'wiki.threat.overgrazing.name': 'Surpâturage',
   'wiki.threat.pests.name': 'Ravageurs',
+  'wiki.threat.saturation.name': 'Sol saturé',
   'wiki.threat.frost.name': 'Gel tardif',
   'wiki.threat.weatherDays': 'Météo : {weather}',
   'wiki.threat.shield': '{name} : −{percent} %',
@@ -841,7 +959,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.predator': '{name} chasse les brouteurs',
   'wiki.threat.drought.when': 'En été, quand l’{water} passe sous {percent} % de son stockage',
   'wiki.threat.drought.effect':
-    'les plantes assoiffées produisent ×{factor}, et {percent} % des semis sèchent chaque jour',
+    'les plantes assoiffées produisent ×{factor}, et {percent} % des semis sèchent chaque jour, mais une sorte qui n’a encore aucun adulte garde toujours son dernier semis',
   'wiki.threat.storm.effect':
     'chaque jour de tempête, un vieil arbre tombe avec {old} % de chance, un arbre adulte avec {adult} %',
   'wiki.threat.storm.counter': 'des arbres d’âges variés',
@@ -862,6 +980,12 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.threat.overgrazing.when': 'Les brouteurs occupent plus de {percent} % des niches {niche}',
   'wiki.threat.overgrazing.effect':
     'les semis poussent moins vite, jusqu’à ×{factor} quand les niches sont pleines',
+  'wiki.threat.saturation.when': '{nitrogen} au-dessus de {percent} % de son stockage',
+  'wiki.threat.saturation.effect':
+    '{plants} produisent ×{factor} : l’excès d’azote les tue, ce qui en fait des indicateurs de pollution',
+  'wiki.threat.saturation.warning': 'le journal prévient dès {percent} %',
+  'wiki.threat.saturation.counter':
+    'planter, puisque les semis le consomment en poussant, et laisser la pluie le lessiver (voir {nitrogen})',
   'wiki.threat.pests.when': '{insects} au-dessus de {percent} % de leur stockage',
   'wiki.threat.pests.effect': 'la {sap} baisse, jusqu’à −{percent} % quand le stockage est plein',
 
@@ -891,10 +1015,6 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'debug.speed': 'Vitesse',
   'debug.skipSeason': 'Sauter une saison',
   'debug.fill': 'Remplir les ressources',
-  'debug.export': 'Exporter',
-  'debug.import': 'Importer',
-  'debug.importPrompt': 'Colle un code de sauvegarde :',
-  'debug.exportPrompt': 'Copie ce code de sauvegarde :',
-  'debug.reset': 'Recommencer',
-  'debug.resetConfirm': 'Effacer cette forêt et recommencer ?',
+  'debug.windfall': 'Événement rare',
+  'debug.weather': 'Météo suivante',
 };

@@ -1,14 +1,16 @@
 import { simulateOffline } from './engine/offline';
 import { SaveError, decodeSave, deserialize, encodeSave, serialize } from './engine/save';
 import { createInitialState, type GameState } from './engine/state';
-import { getLocale, setLocale, t } from './i18n';
+import { t } from './i18n';
 import { mountApp } from './ui/app';
+import { applyAppearance, applyLocale } from './ui/appearance';
 import { mountDebugPanel } from './ui/debug';
 import { formatDuration } from './ui/format';
 import { createJournal } from './ui/journal';
 import { startLoop } from './ui/loop';
-import { localeFromSearch } from './ui/pages';
-import { clearSave, loadSave, writeSave } from './ui/storage';
+import type { Settings } from './ui/settings';
+import { takeReopenRequest } from './ui/settingsPanel';
+import { clearSave, loadSave, loadSettings, writeSave, writeSettings } from './ui/storage';
 import './ui/style.css';
 
 const AUTOSAVE_MS = 30_000;
@@ -16,8 +18,14 @@ const AUTOSAVE_MS = 30_000;
 const WELCOME_BACK_MIN_SECONDS = 60;
 
 const params = new URLSearchParams(window.location.search);
-setLocale(localeFromSearch(window.location.search));
-document.documentElement.lang = getLocale();
+let settings: Settings = loadSettings();
+const urlLocale = applyLocale(settings);
+if (urlLocale !== null && urlLocale !== settings.locale) {
+  // The language last used in the game is the one it opens in next time.
+  settings = { ...settings, locale: urlLocale };
+  writeSettings(settings);
+}
+applyAppearance(settings);
 document.title = t('game.title');
 
 function newSeed(): number {
@@ -48,14 +56,48 @@ if (root === null) {
   throw new Error('Missing #app element');
 }
 
-const app = mountApp(root, journal, (update) => {
-  const next = update(state);
-  if (next !== state) {
-    state = next;
-    save();
-    app.render(state);
-  }
-});
+const app = mountApp(
+  root,
+  journal,
+  (update) => {
+    const next = update(state);
+    if (next !== state) {
+      state = next;
+      save();
+      app.render(state);
+    }
+  },
+  {
+    get: () => settings,
+    set: (next) => {
+      settings = next;
+      writeSettings(settings);
+      applyAppearance(settings);
+    },
+    exportSave: () => encodeSave(serialize(state, Date.now())),
+    importSave: (code) => {
+      try {
+        state = deserialize(decodeSave(code)).state;
+      } catch (error) {
+        if (!(error instanceof SaveError)) {
+          throw error;
+        }
+        return error.reason; // the panel says why; the forest is untouched
+      }
+      save();
+      journal.add(t('journal.imported'));
+      app.replace(state);
+      return 'imported';
+    },
+    startOver: () => {
+      clearSave();
+      state = createInitialState(newSeed());
+      save();
+      journal.add(t('journal.newGame'));
+      app.replace(state);
+    },
+  },
+);
 const render = (current: GameState): void => app.render(current);
 const save = (): void => writeSave(state, Date.now());
 
@@ -70,31 +112,13 @@ if (import.meta.env.DEV || params.has('debug')) {
     setSpeed: (next) => {
       speed = next;
     },
-    exportCode: () => encodeSave(serialize(state, Date.now())),
-    importCode: (code) => {
-      try {
-        state = deserialize(decodeSave(code)).state;
-        save();
-        journal.add(t('journal.imported'));
-      } catch (error) {
-        if (!(error instanceof SaveError)) {
-          throw error;
-        }
-        journal.add(t('journal.importFailed'));
-      }
-      app.replace(state);
-    },
-    reset: () => {
-      clearSave();
-      state = createInitialState(newSeed());
-      save();
-      journal.add(t('journal.newGame'));
-      app.replace(state);
-    },
   });
 }
 
 render(state);
+if (takeReopenRequest()) {
+  app.openSettings();
+}
 startLoop({
   getState: () => state,
   setState: (next) => {

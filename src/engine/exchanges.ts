@@ -5,7 +5,6 @@ import {
   MIGRATION_SEASONS,
   NEIGHBORS,
   NEST_BOXES_MAX,
-  NITROGEN_GROWTH,
   SILT_MAX,
   SILT_STORAGE,
   TRUST_BONUS,
@@ -61,13 +60,13 @@ export function exchange(state: GameState, id: NeighborId): GameState {
   const exchanges: Exchanges = {
     ...before,
     trust: { ...before.trust, [id]: Math.min(TRUST_MAX, before.trust[id] + TRUST_PER_EXCHANGE) },
-    nitrogenDays: before.nitrogenDays + (def.gives === 'nitrogen' ? amount : 0),
     silt: before.silt + (def.gives === 'silt' ? amount : 0),
     nestBoxes: before.nestBoxes + (def.gives === 'nestBoxes' ? amount : 0),
   };
+  // Minerals and nitrogen go to the stocks (the storage trims any excess on the next step).
   const resources =
-    def.gives === 'minerals'
-      ? { ...paid.resources, minerals: paid.resources.minerals + amount }
+    def.gives === 'minerals' || def.gives === 'nitrogen'
+      ? { ...paid.resources, [def.gives]: paid.resources[def.gives] + amount }
       : paid.resources;
   return { ...paid, resources, exchanges };
 }
@@ -86,11 +85,6 @@ export function buildCorridor(state: GameState, id: NeighborId): GameState {
     ...paid,
     exchanges: { ...paid.exchanges, corridors: [...paid.exchanges.corridors, id] },
   };
-}
-
-/** Tree seedlings grow faster while the river's nitrogen lasts. */
-export function nitrogenGrowth(state: GameState): number {
-  return state.exchanges.nitrogenDays > 0 ? NITROGEN_GROWTH : 1;
 }
 
 /** Marsh silt: a multiplier on the Water and Humus storage. */

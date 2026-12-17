@@ -5,13 +5,23 @@ export type Page = 'game' | 'wiki';
 
 const FILES: Readonly<Record<Page, string>> = { game: './', wiki: './wiki.html' };
 
-/** Relative link to a page in a language. English is the default and needs no parameter. */
+/**
+ * Relative link to a page in a language. The language is always written, so that it wins
+ * over the one remembered in the settings.
+ */
 export function pageHref(page: Page, locale: Locale): string {
-  return locale === 'en' ? FILES[page] : `${FILES[page]}?lang=${locale}`;
+  return `${FILES[page]}?lang=${locale}`;
 }
 
-/** The language asked for in the URL (?lang=fr), English otherwise. */
-export function localeFromSearch(search: string): Locale {
+/** The language asked for in the URL (?lang=fr), if any. */
+export function localeInSearch(search: string): Locale | null {
   const lang = new URLSearchParams(search).get('lang');
-  return lang !== null && isLocale(lang) ? lang : 'en';
+  return lang !== null && isLocale(lang) ? lang : null;
+}
+
+/** The same URL query in another language, other parameters (?debug) kept. */
+export function withLocale(search: string, locale: Locale): string {
+  const params = new URLSearchParams(search);
+  params.set('lang', locale);
+  return `?${params.toString()}`;
 }

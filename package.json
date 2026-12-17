@@ -1,7 +1,7 @@
 {
   "name": "sylve",
   "private": true,
-  "version": "0.5.0",
+  "version": "1.0.0",
   "description": "Sylve: an incremental game where you grow a forest from bare ground to old-growth, then let it burn.",
   "type": "module",
   "engines": {
@@ -22,7 +22,8 @@
     "sim:long": "tsx sim/long.ts",
     "sim:runs": "tsx sim/runs.ts",
     "sim:perks": "tsx sim/perks.ts",
-    "sim:trials": "tsx sim/trials.ts"
+    "sim:trials": "tsx sim/trials.ts",
+    "sim:windfalls": "tsx sim/windfalls.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

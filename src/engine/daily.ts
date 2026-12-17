@@ -5,6 +5,7 @@ import {
   EVENT_LOG_SIZE,
   LIFESPAN_SPREAD,
 } from '../data/forest';
+import { LEACHING_WEATHER, NITROGEN_LEACHING } from '../data/nitrogen';
 import { PLANTS, PLANT_IDS, type PlantId } from '../data/plants';
 import { SPECIES, SPECIES_IDS } from '../data/species';
 import {
@@ -48,6 +49,7 @@ import {
   VILLAGE_TRUST_LOSS_PER_YEAR,
 } from '../data/exchanges';
 import { isPlantUnlocked } from './unlocks';
+import { passWindfallDay } from './windfalls';
 import type { AgeingTree, GameEvent, GameState, Seedling, Weather } from './state';
 
 type EventBody = GameEvent extends infer E
@@ -273,16 +275,22 @@ export function runDay(state: GameState, day: number): GameState {
       }
     }
   }
-  if (exchanges.nitrogenDays > 0) {
-    exchanges = { ...exchanges, nitrogenDays: Math.max(0, exchanges.nitrogenDays - 1) };
-  }
-
   // Summer drought: some seedlings dry out.
   const caps = getCaps(state);
   const drought = season === 'summer' && state.resources.water < DROUGHT_WATER_SHARE * caps.water;
   if (drought && seedlings.length > 0) {
     const before = seedlings.length;
-    seedlings = seedlings.filter(() => dice.next() >= DROUGHT_SEEDLING_DEATH_PER_DAY);
+    const dried = seedlings.filter(() => dice.next() < DROUGHT_SEEDLING_DEATH_PER_DAY);
+    // Like lightning, a drought never wipes out a kind: the last seedling of a kind
+    // that has no adult yet holds on (the first flowers are the only source of Seeds).
+    const spared = PLANT_IDS.flatMap((plant) => {
+      const lost = dried.filter((s) => s.plant === plant);
+      const all = seedlings.filter((s) => s.plant === plant);
+      return plants[plant] === 0 && lost.length > 0 && lost.length === all.length
+        ? lost.slice(0, 1)
+        : [];
+    });
+    seedlings = seedlings.filter((s) => !dried.includes(s) || spared.includes(s));
     if (seedlings.length < before) {
       events.push({ kind: 'seedlingsLost', count: before - seedlings.length });
     }
@@ -386,13 +394,16 @@ export function runDay(state: GameState, day: number): GameState {
     }
   }
 
+  // Rain washes some nitrogen out of the soil.
+  const leaching = LEACHING_WEATHER.includes(weather.kind) ? NITROGEN_LEACHING : 0;
   const resources = {
     ...state.resources,
     deadwood: Math.min(caps.deadwood, state.resources.deadwood + deadwood),
+    nitrogen: state.resources.nitrogen * (1 - leaching),
   };
   let eventCount = state.eventCount;
   const logged = events.map((event) => ({ ...event, id: ++eventCount, day }));
-  return {
+  const next: GameState = {
     ...state,
     plants,
     old,
@@ -411,4 +422,6 @@ export function runDay(state: GameState, day: number): GameState {
     eventCount,
     rng: dice.state,
   };
+  // Rare events last: they read the day's forest, on their own random stream.
+  return passWindfallDay(next, day);
 }

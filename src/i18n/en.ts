@@ -22,6 +22,7 @@ export const en = {
   'resource.water': 'Water',
   'resource.sap': 'Sap',
   'resource.humus': 'Humus',
+  'resource.nitrogen': 'Nitrogen',
   'resource.spores': 'Spores',
   'resource.litter': 'Litter',
   'resource.nectar': 'Nectar',
@@ -135,6 +136,9 @@ export const en = {
   'effect.storage': '+{amount} {resource} storage',
   'effect.sapBonus': '+{percent}% Sap from every plant',
   'effect.growth': 'adult in {days} days',
+  'effect.nitrogenToGrow': 'takes {amount} Nitrogen to grow',
+  'effect.treeSeedlingNitrogen': 'tree seedlings need {percent}% less Nitrogen',
+  'effect.reveals': 'reveals {resource}',
   'effect.storageMultiplier': '{resource} storage ×{factor}',
   'effect.unlocks': 'unlocks {name}',
   'effect.era': 'opens Era {numeral}',
@@ -157,6 +161,14 @@ export const en = {
   'breakdown.waterShortage': 'Water shortage: plants at {percent}%',
   'breakdown.decay': 'Rotting',
   'breakdown.maturing': 'Maturing',
+  'breakdown.rotting': 'Rotting dead wood',
+  'breakdown.droppings': 'Droppings ×{count}',
+  'breakdown.seedlings': 'Growing seedlings ×{count}',
+  'breakdown.saturated': 'Saturated soil: lichens and mosses ×{factor}',
+  'breakdown.nitrogenShortage': 'Nitrogen shortage: seedlings grow at {percent}%',
+  'breakdown.fixation': 'Rich soil: clover fixes ×{factor}',
+  'breakdown.noDecomposition': 'Drought: decomposers release nothing',
+  'breakdown.acidLitter': 'Acid pine litter: decomposers ×{factor}',
   'breakdown.balance': 'Balance: ×{factor}',
   'breakdown.pests': 'Pests: ×{factor}',
   'breakdown.seedBonus': 'Pollinators: ×{factor}',
@@ -166,7 +178,6 @@ export const en = {
   'journal.loadError': 'The save could not be read. It was kept aside, and a new forest begins.',
   'journal.tooNew': 'This save comes from a newer version of the game. A new forest begins.',
   'journal.imported': 'Save imported.',
-  'journal.importFailed': 'This save code could not be read.',
   'journal.season.spring': 'Spring returns. Everything starts again.',
   'journal.season.summer': 'Summer. The rain grows scarce.',
   'journal.season.autumn': 'Autumn. The rain comes back.',
@@ -193,6 +204,10 @@ export const en = {
     'Every species counts now: the more diverse the forest, the stronger it grows.',
   'journal.overgrazing': 'Too many grazers: seedlings are being eaten.',
   'journal.pests': 'Insects swarm over the plants. Sap suffers.',
+  'journal.nitrogenShort': 'The soil has no nitrogen left. Seedlings that need it slow down.',
+  'journal.richSoil':
+    'The soil grows rich in nitrogen. Too much, and lichens and mosses will suffer.',
+  'journal.saturated': 'The soil is saturated with nitrogen: lichens and mosses wither.',
   'journal.mycelium': 'Threads of fungus spread under the lichen. A network is waking up.',
   'journal.discovery': 'Discovered: {name}.',
   'journal.drought': 'The ground is dry. Thirsty plants slow down.',
@@ -394,11 +409,10 @@ export const en = {
     'Twice a year, migrants link the forest to its neighbours. Each exchange builds trust; from {from} on, a neighbour gives {percent}% more.',
   'exchanges.here': 'The migrants are here: {days} days left to exchange.',
   'exchanges.away': 'The migrants come back in {days} days.',
-  'exchanges.nitrogen': 'Nitrogen: {days} days left',
   'exchanges.silt': 'Silt: {amount} of {max}',
   'exchanges.nestBoxes': 'Nest boxes: {amount} of {max}',
   'exchange.trust': 'trust {value}/{max}',
-  'exchange.gift.nitrogen': 'tree seedlings grow {percent}% faster for {days} days',
+  'exchange.gift.nitrogen': '+{amount} Nitrogen',
   'exchange.gift.silt': '{amount} silt: +{percent}% Water and Humus storage each, {max} at most',
   'exchange.gift.minerals': '+{amount} Minerals',
   'exchange.gift.nestBoxes': '+{amount} nest boxes (Cavity niches), {max} at most',
@@ -497,6 +511,7 @@ export const en = {
   'trials.running': 'under way',
   'trial.water': 'Water ×{factor}',
   'trial.humus': 'Humus ×{factor}',
+  'trial.nitrogen': 'Nitrogen ×{factor}',
   'trial.banned': 'no {names}',
   'trial.singleTree': 'a single kind of tree',
   'trial.wildGrazers': 'grazers take every free grassland niche',
@@ -532,6 +547,28 @@ export const en = {
   'journal.migrants.leave': 'The last migrants are gone. The neighbours fall silent.',
   'journal.villageCut':
     'Axes ring at the edge of the wood: the village takes {count} {name}. It no longer trusts the forest.',
+  'windfall.gain': '+{amount} {resource}',
+  'windfall.full': '{resource} storage is full',
+  'windfall.windSeed.name': 'Seed on the wind',
+  'windfall.windSeed.appears': 'A winged seed drifts over the forest.',
+  'windfall.windSeed.action': 'Catch it',
+  'windfall.windSeed.caught': 'The seed comes down among the others: {gain}.',
+  'windfall.windSeed.missed': 'The seed drifts away on the wind.',
+  'windfall.rareMushroom.name': 'Rare mushroom',
+  'windfall.rareMushroom.appears': 'A rare mushroom pushes through the moss. It will not last.',
+  'windfall.rareMushroom.action': 'Gather its spores',
+  'windfall.rareMushroom.caught': 'Its spores spread through the soil: {gain}.',
+  'windfall.rareMushroom.missed': 'The mushroom has withered.',
+  'windfall.whiteStag.name': 'White stag',
+  'windfall.whiteStag.appears': 'A white stag steps out from the trees.',
+  'windfall.whiteStag.action': 'Follow it',
+  'windfall.whiteStag.caught': 'The stag looks at the forest, then goes: {gain}.',
+  'windfall.whiteStag.missed': 'The white stag is gone.',
+  'windfall.fertileStorm.name': 'Fertile storm',
+  'windfall.fertileStorm.appears': 'Lightning splits the sky: it has fixed nitrogen from the air.',
+  'windfall.fertileStorm.action': 'Gather it',
+  'windfall.fertileStorm.caught': 'The soil takes in what the lightning gave: {gain}.',
+  'windfall.fertileStorm.missed': 'The rain washed most of it away; a little reached the soil.',
   'wiki.link': 'Wiki',
   'wiki.title': 'Sylve wiki',
   'wiki.intro':
@@ -541,6 +578,47 @@ export const en = {
   'wiki.languages': 'Language',
   'language.en': 'English',
   'language.fr': 'Français',
+
+  'settings.open': 'Settings',
+  'settings.title': 'Settings',
+  'settings.close': 'Close',
+  'settings.language': 'Language',
+  'settings.theme': 'Theme',
+  'settings.theme.system': 'System',
+  'settings.theme.light': 'Light',
+  'settings.theme.dark': 'Dark',
+  'settings.textSize': 'Text size',
+  'settings.textSize.small': 'Small',
+  'settings.textSize.normal': 'Normal',
+  'settings.textSize.large': 'Large',
+  'settings.textSize.larger': 'Larger',
+  'settings.notation': 'Numbers',
+  'settings.notation.short': 'Short ({example})',
+  'settings.notation.scientific': 'Scientific ({example})',
+  'settings.shortcuts': 'Keyboard shortcuts',
+  'settings.shortcuts.on': 'On',
+  'settings.shortcuts.off': 'Off',
+  'settings.shortcuts.tabs': 'Open the tabs, from the left',
+  'settings.shortcuts.settings': 'Open the settings',
+  'settings.shortcuts.close': 'Close the settings',
+  'settings.key.digits': '1 – 9',
+  'settings.key.escape': 'Esc',
+  'settings.note': 'Settings are kept in this browser, separately from the forest.',
+  'settings.save': 'Save',
+  'settings.save.note':
+    'The forest saves itself in this browser. Export it to keep a copy, or to carry it to another browser.',
+  'settings.save.code': 'Save code',
+  'settings.save.placeholder': 'Export to get a code, or paste one here and import it.',
+  'settings.save.export': 'Export',
+  'settings.save.import': 'Import',
+  'settings.save.reset': 'Start over',
+  'settings.save.exported': 'Copy this code and keep it somewhere safe.',
+  'settings.save.copied': 'Code copied. Keep it somewhere safe.',
+  'settings.save.empty': 'Paste a save code first.',
+  'settings.save.unreadable': 'This code could not be read. Nothing has changed.',
+  'settings.save.tooNew': 'This code comes from a newer version of the game. Nothing has changed.',
+  'settings.save.resetConfirm':
+    'Erase this forest and start over? Export it first if you want to keep a copy.',
 
   'wiki.section.start': 'Getting started',
   'wiki.section.eras': 'Eras',
@@ -556,6 +634,8 @@ export const en = {
   'wiki.section.memory': 'Memory',
   'wiki.section.seasons': 'Time and seasons',
   'wiki.section.weather': 'Weather',
+  'wiki.section.windfalls': 'Rare events',
+  'wiki.section.nitrogen': 'Nitrogen',
   'wiki.section.growth': 'Growth, water and light',
   'wiki.section.balance': 'Balance',
   'wiki.section.threats': 'Threats',
@@ -574,6 +654,8 @@ export const en = {
   'wiki.head.weather': 'Weather',
   'wiki.head.lasts': 'Lasts',
   'wiki.head.effects': 'Effects',
+  'wiki.head.windfall': 'Event',
+  'wiki.head.gives': 'Gives',
   'wiki.head.light': 'Light',
   'wiki.head.production': 'Production',
   'wiki.head.plants': 'Plants',
@@ -646,6 +728,8 @@ export const en = {
   'wiki.resource.rain': 'Rain',
   'wiki.resource.fallen': 'Fallen trees',
   'wiki.resource.maturing': 'Maturing',
+  'wiki.resource.rotting': 'Rotting dead wood',
+  'wiki.resource.droppings': 'Droppings of the animals',
   'wiki.resource.calls': 'Calls',
   'wiki.resource.rots': '{percent}% of the stock is lost each day',
   'wiki.season.factor': '{season} ×{factor}',
@@ -653,6 +737,8 @@ export const en = {
   'wiki.resource.sap.desc': 'Light and water turned into sugar: the first currency of the forest.',
   'wiki.resource.humus.desc':
     'Rich soil, made by lichen and earthworms. The bigger plants need it.',
+  'wiki.resource.nitrogen.desc':
+    'What temperate forests lack most. Clover fixes it from the air in open ground; under a closed forest, it comes back from dead matter and animals.',
   'wiki.resource.litter.desc':
     'Fallen leaves and dead stems, most of all in autumn. Earthworms feed on it.',
   'wiki.resource.spores.desc':
@@ -679,6 +765,7 @@ export const en = {
   'wiki.plants.p1':
     'Plantations are the buildings of the forest. Each one costs more than the last, seedlings included. What they produce is per adult and per second, before seasons, weather and Balance.',
   'wiki.plant.costGrowth': '×{factor} for each one owned',
+  'wiki.plant.nitrogen': 'takes {amount} {nitrogen} as it grows',
   'wiki.plant.instant': 'Adult at once',
   'wiki.plant.growth': '{days} days ({duration}) to adulthood',
   'wiki.plant.ageing': 'grows old between {min} and {max} years (about {duration})',
@@ -691,6 +778,8 @@ export const en = {
   'wiki.discoveries.p1':
     'Discoveries are paid in {spores}, in the Mycelium tab, once the discoveries they need are made.',
   'wiki.discovery.era': 'opens {era}',
+  'wiki.discovery.treeSeedlingNitrogen': 'tree seedlings need {percent}% less {nitrogen}',
+  'wiki.discovery.reveals': 'reveals {resource}',
   'wiki.discovery.balance': 'turns on the {balance}',
 
   'wiki.fauna.p1':
@@ -758,6 +847,31 @@ export const en = {
 
   'wiki.weather.p1':
     'Each day has a weather, drawn at random for a few days. The journal announces threatening weather the day before. The chances are those of each new weather drawn in that season.',
+  'wiki.nitrogen.p1':
+    '{nitrogen} is what temperate forests lack most. It follows the succession: in open ground, nitrogen fixers ({fixers}) take it from the air; under a closed forest, it comes back mostly from dead matter and animals, as in a real old forest.',
+  'wiki.nitrogen.fixers':
+    'Clover lives with bacteria in its roots that fix nitrogen from the air. Like every sun plant, it fixes less under the canopy, and it fixes less as the soil fills up: its rate is multiplied by the share of the storage still empty, so it never fills it alone.',
+  'wiki.nitrogen.decomposers':
+    'Decomposers ({decomposers}) release the nitrogen of dead matter, and each unit of {deadwood} that rots away gives {amount}. Nothing comes from them during a {drought}, since a dry soil no longer decomposes, and acid pine litter slows them down as it does Humus.',
+  'wiki.list.or': ' or ',
+  'wiki.list.and': ' and ',
+  'wiki.nitrogen.reveal': 'It appears with {discovery}: before it, nothing makes or takes any.',
+  'wiki.nitrogen.growth':
+    'Seedlings take nitrogen as they grow, spread evenly over their growth: a tree needs much more than a flower (see each plant). They take none in winter, when they do not grow. While there is stock, each gets all it needs; with the stock empty, they share what comes in and grow at {starved}% of their speed, plus {rest}% in proportion to their share.',
+  'wiki.nitrogen.mycorrhizae':
+    'With {discovery}, the fungi bring nitrogen to the young trees they link: tree seedlings need {percent}% less.',
+  'wiki.nitrogen.leaching':
+    'Rain washes nitrogen out of the soil: each day of {weathers}, {percent}% of the stock leaves with the water.',
+  'wiki.nitrogen.droppings':
+    'Every other animal gives back {amount} a year in its droppings. The {river} trades it too: salmon going up the rivers bring the sea’s nitrogen to the forest. And a {storm} sometimes brings some: lightning fixes it from the air.',
+  'wiki.windfalls.p1':
+    'Now and then, something rare happens in the forest and waits {wait} in the journal: click it to catch it. Each game day, there is a {chance} chance that one comes when none is waiting, about one every {every}. Missing one costs nothing, and while the game is closed they come and go unseen.',
+  'wiki.windfalls.p2':
+    'Each one can only come once the resource it gives has appeared, and while its storage still has room. It gives a share of that storage, no more than the storage can still hold.',
+  'wiki.windfalls.gives': '{percent}% of {resource} storage',
+  'wiki.windfalls.missed': 'missed, {percent}% of that arrives anyway',
+  'wiki.windfalls.weather':
+    'Some come only with their weather, in a place of their own: they neither wait for the others nor keep them away. Each day of {weather}, there is a {chance} chance of a {name}. Missed, it still gives {missed}% of what it would have.',
   'wiki.weather.days': '{min} to {max} days',
   'wiki.weather.rain': 'rain ×{factor}',
   'wiki.weather.drinking': 'plants drink ×{factor}',
@@ -800,6 +914,7 @@ export const en = {
   'wiki.threat.lightning.name': 'Lightning',
   'wiki.threat.overgrazing.name': 'Overgrazing',
   'wiki.threat.pests.name': 'Pests',
+  'wiki.threat.saturation.name': 'Saturated soil',
   'wiki.threat.frost.name': 'Late frost',
   'wiki.threat.weatherDays': '{weather} days',
   'wiki.threat.shield': '{name}: −{percent}%',
@@ -807,7 +922,7 @@ export const en = {
   'wiki.threat.predator': '{name} hunts the grazers',
   'wiki.threat.drought.when': 'In summer, when {water} falls below {percent}% of its storage',
   'wiki.threat.drought.effect':
-    'thirsty plants produce ×{factor}, and {percent}% of seedlings dry out each day',
+    'thirsty plants produce ×{factor}, and {percent}% of seedlings dry out each day, but a kind with no adult yet always keeps its last seedling',
   'wiki.threat.storm.effect':
     'each storm day, an old tree falls with {old}% chance, an adult tree with {adult}%',
   'wiki.threat.storm.counter': 'trees of mixed ages',
@@ -826,6 +941,12 @@ export const en = {
   'wiki.threat.overgrazing.when': 'Grazers fill more than {percent}% of the {niche} niches',
   'wiki.threat.overgrazing.effect':
     'seedlings grow slower, down to ×{factor} when the niches are full',
+  'wiki.threat.saturation.when': '{nitrogen} above {percent}% of its storage',
+  'wiki.threat.saturation.effect':
+    '{plants} produce ×{factor}: excess nitrogen kills them, which makes them signs of pollution',
+  'wiki.threat.saturation.warning': 'the journal warns from {percent}% on',
+  'wiki.threat.saturation.counter':
+    'plant, since seedlings take it as they grow, and let rain wash it away (see {nitrogen})',
   'wiki.threat.pests.when': '{insects} above {percent}% of their storage',
   'wiki.threat.pests.effect': '{sap} falls, down to −{percent}% when the storage is full',
 
@@ -855,12 +976,8 @@ export const en = {
   'debug.speed': 'Speed',
   'debug.skipSeason': 'Skip a season',
   'debug.fill': 'Fill resources',
-  'debug.export': 'Export save',
-  'debug.import': 'Import save',
-  'debug.importPrompt': 'Paste a save code:',
-  'debug.exportPrompt': 'Copy this save code:',
-  'debug.reset': 'Reset',
-  'debug.resetConfirm': 'Erase this forest and start over?',
+  'debug.windfall': 'Rare event',
+  'debug.weather': 'Next weather',
 } as const;
 
 export type MessageKey = keyof typeof en;

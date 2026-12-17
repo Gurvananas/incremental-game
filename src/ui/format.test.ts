@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { formatDuration, formatNumber, formatRate } from './format';
+import { afterEach, describe, expect, it } from 'vitest';
+import { formatDuration, formatNumber, formatRate, setNotation } from './format';
 
 const en = { locale: 'en' } as const;
 const fr = { locale: 'fr' } as const;
@@ -20,6 +20,7 @@ describe('formatNumber', () => {
   it('shows float leftovers as zero', () => {
     expect(formatNumber(2e-18, en)).toBe('0');
     expect(formatNumber(-1e-9, en)).toBe('0');
+    expect(formatNumber(0.0002, en)).toBe('0.0002');
   });
 
   it('uses the decimal comma in French', () => {
@@ -43,6 +44,21 @@ describe('formatNumber', () => {
   it('switches to scientific notation past the last suffix, or on request', () => {
     expect(formatNumber(1e36, en)).toBe('1e36');
     expect(formatNumber(1.5e6, { locale: 'en', notation: 'scientific' })).toBe('1.5e6');
+  });
+
+  describe("with the player's notation", () => {
+    afterEach(() => setNotation('short'));
+
+    it('follows it when a call names none', () => {
+      setNotation('scientific');
+      expect(formatNumber(1234, en)).toBe('1.23e3');
+      expect(formatNumber(12.5, fr)).toBe('12,5');
+    });
+
+    it('gives way to a notation named by the call', () => {
+      setNotation('scientific');
+      expect(formatNumber(1234, { locale: 'en', notation: 'short' })).toBe('1.23k');
+    });
   });
 
   it('handles values that are not finite', () => {
