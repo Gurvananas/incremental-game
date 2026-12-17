@@ -616,7 +616,7 @@ La première version jouable couvre l'Ère I en 15 minutes de jeu. Le prestige a
 5. **v0.4 — Le feu.** L'essentiel des Ères V et VI, Incendie, Cendre, Graines dormantes. Terminée quand une boucle complète de prestige fonctionne. _Fait : Ère V à 7 h 12, Ère VI à 12 h 10, Pyrophytie à 20 h 26 ; un Feu en Ère IV rend la partie suivante plus rapide (testé en CI)._
    _v0.4.1 : une première partie de 40 h. Ère V à 7 h 04, Ère VI à 18 h 13, Pyrophytie à 37 h 42, 56 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1, en CI)._
 6. **v0.5 — Les couches profondes.** Échanges, Esprit, Mémoire, Territoire, Épreuves. _Fait : Ère V à 7 h 05, Ère VI à 18 h 48, Pyrophytie à 40 h 13, 74 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1). Sur les graines 1 à 4 : Ère VI entre 18 h 48 et 23 h 30, Pyrophytie entre 40 h 13 et 44 h 01._
-7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète, Azote.
+7. **v1.0 — La sortie.** Équilibrage complet au simulateur, bande illustrée, version française complète, Azote. _Fait : Ère V à 7 h 53, Ère VI à 21 h 57, Pyrophytie à 41 h 47, 98 Cendre pour un Feu à 45 h (`npm run sim:long`, graine 1). Sur les graines 1 à 8 : Pyrophytie entre 40 h 24 et 42 h 54, Feu de la 1re partie à 44 h en moyenne, puis 18,8 h, 15,4 h, 12,8 h et 10,9 h pour les quatre suivantes. Le français couvre tous les textes, le typage l'exige._
 
 **Questions ouvertes**
 

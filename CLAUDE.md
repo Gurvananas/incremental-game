@@ -32,7 +32,7 @@ npm run format       # reformate le code
 src/
   data/     chiffres et définitions du jeu (ressources, temps, climat...). Aucune logique.
   engine/   logique pure : state, step/advance, production, calendrier, hors ligne, sauvegarde, RNG.
-  i18n/     textes de l'interface (en = référence, fr = traduction partielle avec repli).
+  i18n/     textes de l'interface (en = référence, fr = traduction complète, exigée par le typage).
   ui/       affichage, boucle temps réel, stockage navigateur, debug. Seule couche qui touche au DOM.
     wiki/   le wiki : derive.ts (lit les données), content.ts (pages, sans DOM), render.ts (affichage).
   main.ts   point d'entrée du jeu (index.html) : charge la sauvegarde, lance la boucle, l'autosave.
@@ -55,7 +55,7 @@ Flux : `data` → `engine` (calcule un nouvel état) → `ui` (affiche). Jamais 
 6. **Sauvegardes** : ajouter une ressource ne demande rien (`hydrate` complète). Renommer, supprimer
    ou changer le sens d'un champ : incrémenter `SAVE_VERSION` dans `engine/save.ts`, ajouter la
    migration dans `MIGRATIONS` et un test qui charge une sauvegarde de l'ancienne version.
-7. **Textes** : aucune chaîne visible en dur dans `ui/`. Ajouter la clé dans `en.ts` (et `fr.ts` si possible).
+7. **Textes** : aucune chaîne visible en dur dans `ui/`. Ajouter la clé dans `en.ts` et dans `fr.ts` (le typage refuse une clé sans français).
    Les `{placeholders}` doivent être identiques dans chaque langue (testé).
 8. **Nombres et durées affichés** : toujours via `ui/format.ts`.
 9. **Affichage** : construire le DOM une fois, puis n'écrire que ce qui change (`textSlot`).

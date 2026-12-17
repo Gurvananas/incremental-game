@@ -1,7 +1,7 @@
 import type { MessageKey } from './en';
 
-/** French texts. A missing key falls back to English. */
-export const fr: Partial<Record<MessageKey, string>> = {
+/** French texts: every key, as the type requires (the game is fully translated since v1.0). */
+export const fr: Readonly<Record<MessageKey, string>> = {
   'game.title': 'Sylve',
 
   'era.label': 'Ère {numeral} · {name}',
@@ -600,6 +600,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'wiki.play': 'Jouer',
   'wiki.contents': 'Sommaire',
   'wiki.languages': 'Langue',
+  'language.en': 'English',
+  'language.fr': 'Français',
 
   'settings.open': 'Réglages',
   'settings.title': 'Réglages',
@@ -623,6 +625,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'settings.shortcuts.tabs': 'Ouvrir les onglets, depuis la gauche',
   'settings.shortcuts.settings': 'Ouvrir les réglages',
   'settings.shortcuts.close': 'Fermer les réglages',
+  'settings.key.digits': '1 – 9',
   'settings.key.escape': 'Échap',
   'settings.note': 'Les réglages sont gardés dans ce navigateur, séparément de la forêt.',
   'settings.save': 'Sauvegarde',
