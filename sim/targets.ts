@@ -17,7 +17,9 @@ export const RUN_HOURS: Readonly<Record<number, readonly [number, number]>> = {
   // 16 to 28 h since the simulated player buys water first (docs/decisions.md, 2026-12-12).
   2: [16, 28],
   3: [15, 25],
-  4: [13, 17],
+  // From 12 h: since nitrogen, run 4 burns near 12 h 50 on average, its Pyrophytia
+  // unchanged at 11 h (docs/decisions.md, 2026-12-17).
+  4: [12, 17],
   5: [10, 13],
 };
 
